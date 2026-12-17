@@ -390,6 +390,77 @@
     );
   }
 
+  // ------------------------------------------------------------- License
+
+  // Only the updates depend on the key, so the wording never suggests that
+  // the site itself is at risk.
+  function License(props) {
+    var dataState = useState(null);
+    var data = dataState[0], setData = dataState[1];
+    var keyState = useState('');
+    var key = keyState[0], setKey = keyState[1];
+    var editState = useState(false);
+    var editing = editState[0], setEditing = editState[1];
+    var busyState = useState('');
+    var busy = busyState[0], setBusy = busyState[1];
+    var errorState = useState('');
+    var error = errorState[0], setError = errorState[1];
+
+    var run = function (name, options) {
+      setBusy(name);
+      setError('');
+      props.api('/license', options)
+        .then(function (r) { setData(r); setKey(''); setEditing(false); })
+        .catch(function (e) { setError(e.message); })
+        .then(function () { setBusy(''); });
+    };
+
+    useEffect(function () { run('load'); }, []);
+
+    // Updates come from somewhere else here (wp-config.php says so).
+    if (!data || !data.license) return error ? el(c.Notice, { status: 'error', isDismissible: false }, error) : null;
+
+    var license = data.license;
+    var good = license.status === 'active';
+    var asking = editing || license.status === 'missing';
+
+    var text = good
+      ? (data.update
+        ? 'Version ' + data.available + ' is ready. Install it from Dashboard → Updates.'
+        : 'This site gets new versions in Dashboard → Updates.' + (data.channel === 'beta' ? ' It also gets test versions, if its license allows that.' : ''))
+      : license.status === 'missing' ? 'Enter this site\'s key to get new versions. Everything else works without it.'
+      : license.status === 'unchecked' ? 'The key is saved, but the license server has not answered yet. It is tried again within the hour.'
+      : license.message + ' The site keeps working, but gets no new versions.';
+
+    return el('div', { className: 'rcr-license' },
+      el('p', null, text),
+      error && el(c.Notice, { status: 'error', isDismissible: false }, error),
+      asking
+        ? el('form', {
+          className: 'rcr-license__form',
+          onSubmit: function (e) { e.preventDefault(); run('save', { method: 'POST', data: { key: key } }); },
+        },
+          el(c.TextControl, {
+            label: 'License key',
+            value: key,
+            placeholder: 'RSO-XXXXX-XXXXX-XXXXX-XXXXX',
+            autoComplete: 'off',
+            spellCheck: false,
+            onChange: setKey,
+            __nextHasNoMarginBottom: true,
+            __next40pxDefaultSize: true,
+          }),
+          el(c.Button, { variant: 'primary', type: 'submit', isBusy: busy === 'save', disabled: !!busy || !key.trim(), __next40pxDefaultSize: true }, 'Save key'),
+          editing && el(c.Button, { variant: 'tertiary', disabled: !!busy, onClick: function () { setEditing(false); setError(''); }, __next40pxDefaultSize: true }, 'Cancel')
+        )
+        : el('div', { className: 'rcr-license__key' },
+          el('code', null, license.key),
+          el(c.Button, { variant: 'link', disabled: !!busy, onClick: function () { setEditing(true); } }, 'Change key'),
+          el(c.Button, { variant: 'link', isDestructive: true, isBusy: busy === 'remove', disabled: !!busy, onClick: function () { run('remove', { method: 'DELETE' }); } }, 'Remove key')
+        )
+    );
+  }
+
   // ------------------------------------------------------------- Easy view
   //
   // One page for people who manage a site but do not build it: is the site
@@ -412,6 +483,7 @@
     kinsta_purge: ['Rhythm Speed Optimizer cannot clear Kinsta\'s cache', 'After you change the design, visitors may keep seeing the old version for a while.', 'After design changes, clear the cache in MyKinsta as well, and ask Kinsta support to check their "MU plugin".'],
     divi: ['Divi was not found', 'Rhythm Speed Optimizer works best with the Divi theme. Without it, the Divi-specific speed features stay off.', 'Nothing to do if this site does not use Divi.'],
     updates: ['Plugin updates', 'A newer version of Rhythm Speed Optimizer may be available.', 'Update Rhythm Speed Optimizer from Dashboard → Updates.'],
+    license: ['This site is not getting updates', 'Its license key is missing or not accepted. The site stays just as fast, but new versions do not show up.', 'Enter the key under "License and updates" below.'],
     uploads: ['Rhythm Speed Optimizer cannot save files', 'The uploads folder cannot be written to, so fonts and some speed features cannot work.', 'Ask your host to fix the permissions of the wp-content/uploads folder.'],
     safe_mode: ['Safe mode is on', 'Rhythm Speed Optimizer is not speeding up the site for visitors right now.', 'Once the problem that led to it is sorted, turn Rhythm Speed Optimizer back on below.'],
     modules: ['All speed features are off', 'Nothing is being optimized.', 'Choose a level below, such as Recommended.'],
@@ -545,6 +617,11 @@
       el(Health, { api: props.api }),
 
       el('section', { className: 'rcr-easy__card' },
+        el('h2', null, 'License and updates'),
+        el(License, { api: props.api })
+      ),
+
+      el('section', { className: 'rcr-easy__card' },
         el('h2', null, 'How hard should Rhythm Speed Optimizer work?'),
         current === 'custom' && el('p', { className: 'rcr-note' }, 'Someone has fine-tuned the settings by hand, so none of these is selected. Choosing one replaces those changes (your exclusions are kept).'),
         props.dirty && el(c.Notice, { status: 'warning', isDismissible: false }, 'You have unsaved changes in Advanced. Save or discard them first.'),
@@ -601,5 +678,5 @@
     );
   }
 
-  window.RCRocketPanels = { Preload: Preload, Housekeeping: Housekeeping, PresetBar: PresetBar, HeroDetection: HeroDetection, EasyHome: EasyHome };
+  window.RCRocketPanels = { Preload: Preload, Housekeeping: Housekeeping, PresetBar: PresetBar, HeroDetection: HeroDetection, License: License, EasyHome: EasyHome };
 })();

@@ -4,7 +4,7 @@ Tags: divi, performance, core web vitals, assets, kinsta
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.12.9
+Stable tag: 0.13.0
 License: GPLv2 or later
 
 Performance tuning built around Divi 4 and Divi 5, including managed hosts that
@@ -108,6 +108,14 @@ database cleanup is marked destructive, so clients ask before running it.
 Switch it off under Safety.
 
 == Changelog ==
+
+= 0.13.0 =
+* New: license keys. Updates now come from our own license server instead of
+  GitHub, so the source code can stay private. Each site has its own key,
+  which is normally already inside the zip. Without a key everything keeps
+  working; the site is just not offered new versions.
+* System check says when a site cannot get updates, and why, where it used to
+  say "the latest available" after a failed check.
 
 = 0.12.9 =
 * Renamed: the plugin is now called Rhythm Speed Optimizer in WordPress (plugin list, admin menu, editor box, notices, update screen). Folder, settings, update channel and wp-config constants are unchanged, so nothing needs reconfiguring.

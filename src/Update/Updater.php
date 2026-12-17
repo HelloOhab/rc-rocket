@@ -17,7 +17,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Dashboard → Updates on every site, updates with one click, and supports
  * WordPress's own automatic updates.
  *
- * Two sources, both plain HTTPS, no third-party library and no Composer:
+ * Updates come from our own license server, the way WP Rocket's do: each
+ * site has a license key (see License) and the server only answers valid
+ * ones. The source code stays in a private repository.
+ *
+ * Two other sources exist for the odd site that needs them. Both are plain
+ * HTTPS, with no third-party library and no Composer:
  *
  *   Manifest — a static JSON file you host anywhere. Simplest and dependency
  *   free; if you can put a file on a URL, you have an update server.
@@ -26,14 +31,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   work with a token, which is downloaded with an auth header rather than
  *   being embedded in a URL that would end up in logs.
  *
- * Nothing to configure: with no constants defined, updates come from the
- * public GitHub repository below, like any other plugin's updates. A site
- * is put on the beta channel from the plugin's own settings ("Get test
- * versions early"), which also offers GitHub pre-releases, so a release can
- * reach a few test sites first. Every other site only sees full releases.
+ * A site is put on the beta channel from the plugin's own settings ("Get
+ * test versions early"), so a release can reach a few test sites first. Its
+ * license has to allow that too. Every other site only sees released versions.
  *
- * wp-config.php constants still override everything, for the odd site that
- * needs it:
+ * wp-config.php constants override the license server:
  *
  *   define( 'RC_ROCKET_UPDATE_URL', 'https://updates.example.com/rc-rocket.json' );
  *   define( 'RC_ROCKET_UPDATE_GITHUB', 'youragency/rc-rocket' ); // '' switches updates off
@@ -42,17 +44,21 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Updater {
 
-	/** Where releases come from when wp-config.php says nothing. */
-	public const DEFAULT_REPOSITORY = 'HelloOhab/rc-rocket';
+	/**
+	 * Private since December 2026. Sites set up before 0.12.3 still name it in
+	 * wp-config.php, where it can no longer answer without a token.
+	 */
+	private const RETIRED_REPOSITORY = 'HelloOhab/rc-rocket';
 
-	private const TRANSIENT = 'rcrocket_update_check';
+	public const TRANSIENT = 'rcrocket_update_check';
 	private const TTL       = 6 * HOUR_IN_SECONDS;
 
 	public function __construct(
 		private string $file,
 		private string $version,
 		private Logger $logger,
-		private ?\RCRocket\Support\Settings $settings = null
+		private ?\RCRocket\Support\Settings $settings = null,
+		private ?License $license = null
 	) {}
 
 	public function hooks(): void {
@@ -87,7 +93,22 @@ final class Updater {
 	}
 
 	public function configured(): bool {
-		return '' !== $this->manifest_url() || '' !== $this->repository();
+		return '' !== $this->source();
+	}
+
+	/** @return 'github'|'manifest'|'license'|'' Empty when updates are switched off. */
+	private function source(): string {
+		if ( '' !== $this->repository() ) {
+			return 'github';
+		}
+
+		if ( '' !== $this->manifest_url() ) {
+			return 'manifest';
+		}
+
+		$off = defined( 'RC_ROCKET_UPDATE_GITHUB' ) && '' === (string) RC_ROCKET_UPDATE_GITHUB;
+
+		return $off || ! $this->license ? '' : 'license';
 	}
 
 	public function slug(): string {
@@ -106,12 +127,12 @@ final class Updater {
 	}
 
 	private function repository(): string {
-		if ( defined( 'RC_ROCKET_UPDATE_GITHUB' ) ) {
-			$repo = (string) RC_ROCKET_UPDATE_GITHUB;
-		} else {
-			// A site pointed at its own manifest keeps it; everyone else gets
-			// the public repository without touching wp-config.php.
-			$repo = '' !== $this->manifest_url() ? '' : self::DEFAULT_REPOSITORY;
+		$repo = defined( 'RC_ROCKET_UPDATE_GITHUB' ) ? (string) RC_ROCKET_UPDATE_GITHUB : '';
+
+		// Without a token the old repository only ever says "not found". Use
+		// the license server instead of making someone edit wp-config.php.
+		if ( '' === $this->token() && 0 === strcasecmp( self::RETIRED_REPOSITORY, $repo ) ) {
+			$repo = '';
 		}
 
 		/** @param string $repo */
@@ -131,6 +152,10 @@ final class Updater {
 	 * @return array{version:string, package:string, requires:string, requires_php:string, tested:string, changelog:string, url:string, description:string}|null
 	 */
 	public function remote( bool $force = false ): ?array {
+		// Reads a key that came inside the zip, which also drops an answer
+		// remembered from before this site had one.
+		$this->license?->key();
+
 		if ( ! $force ) {
 			$cached = get_site_transient( self::TRANSIENT );
 
@@ -139,7 +164,12 @@ final class Updater {
 			}
 		}
 
-		$release = '' !== $this->repository() ? $this->from_github() : $this->from_manifest();
+		$release = match ( $this->source() ) {
+			'github'   => $this->from_github(),
+			'manifest' => $this->from_manifest(),
+			'license'  => $this->from_license(),
+			default    => null,
+		};
 
 		// Cache failures too, briefly. Thirty sites polling a broken endpoint
 		// every page load in wp-admin is its own outage.
@@ -150,6 +180,21 @@ final class Updater {
 		);
 
 		return $release;
+	}
+
+	private function from_license(): ?array {
+		$release = $this->license?->release( $this->version, $this->channel() );
+
+		return null === $release ? null : [
+			'version'      => (string) $release['version'],
+			'package'      => (string) $release['package'],
+			'requires'     => (string) ( $release['requires'] ?? '' ),
+			'requires_php' => (string) ( $release['requires_php'] ?? '' ),
+			'tested'       => (string) ( $release['tested'] ?? '' ),
+			'changelog'    => (string) ( $release['changelog'] ?? '' ),
+			'url'          => '',
+			'description'  => '',
+		];
 	}
 
 	private function from_manifest(): ?array {
@@ -501,13 +546,31 @@ final class Updater {
 		delete_site_transient( 'update_plugins' );
 	}
 
+	/** Why this site gets no updates, from what is already known. No request. */
+	public function license_problem(): string {
+		$license = 'license' === $this->source() ? $this->license?->report() : null;
+
+		if ( null === $license || in_array( $license['status'], [ 'active', 'unchecked' ], true ) ) {
+			return '';
+		}
+
+		return $license['message'] ?: __( 'Without a license key this site is not offered new versions.', 'rc-rocket' );
+	}
+
 	/** For the admin and WP-CLI. */
 	public function report(): array {
 		$release = $this->remote();
 
 		return [
 			'configured' => $this->configured(),
-			'source'     => '' !== $this->repository() ? 'github:' . $this->repository() : $this->manifest_url(),
+			'source'     => match ( $this->source() ) {
+				'github'   => 'github:' . $this->repository(),
+				'manifest' => $this->manifest_url(),
+				'license'  => License::server(),
+				default    => '',
+			},
+			// Null when updates do not depend on a license here.
+			'license'    => 'license' === $this->source() ? $this->license?->report() : null,
 			'channel'    => $this->channel(),
 			'channel_locked' => defined( 'RC_ROCKET_UPDATE_CHANNEL' ),
 			'installed'  => $this->version,

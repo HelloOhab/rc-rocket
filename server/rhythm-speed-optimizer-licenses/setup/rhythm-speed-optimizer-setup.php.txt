@@ -1,0 +1,185 @@
+<?php
+/**
+ * Plugin Name:       Rhythm Speed Optimizer Setup
+ * Description:       Gets this site its Rhythm Speed Optimizer license key and offers the update that uses it. Removes itself once that update is installed.
+ * Version:           1.0.0
+ * Requires at least: 6.5
+ * Requires PHP:      8.1
+ * Author:            Abdul
+ * License:           GPL-2.0-or-later
+ * Update URI:        false
+ */
+
+declare( strict_types=1 );
+
+namespace RhythmSpeedOptimizerSetup;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+const LICENSE = 'rcrocket_license';
+const MESSAGE = 'rhythm_speed_optimizer_setup_message';
+
+/** [ plugin file, version, whether it already handles licenses itself ] or null. */
+function optimizer(): ?array {
+	require_once ABSPATH . 'wp-admin/includes/plugin.php';
+
+	// Some sites have it in a folder like rc-rocket-0.12.4.
+	foreach ( get_plugins() as $file => $data ) {
+		if ( 'rc-rocket.php' === basename( $file ) && 'rc-rocket' === $data['TextDomain'] ) {
+			return [ $file, (string) $data['Version'], file_exists( WP_PLUGIN_DIR . '/' . dirname( $file ) . '/src/Update/License.php' ) ];
+		}
+	}
+
+	return null;
+}
+
+function ask( string $route, array $body ): ?array {
+	$config   = require __DIR__ . '/config.php';
+	$response = wp_remote_post(
+		untrailingslashit( (string) $config['api'] ) . $route,
+		[
+			'timeout' => 15,
+			'headers' => [ 'Accept' => 'application/json' ],
+			'body'    => $body + [ 'token' => $config['token'], 'url' => home_url( '/' ) ],
+		]
+	);
+	$data     = is_wp_error( $response ) ? null : json_decode( (string) wp_remote_retrieve_body( $response ), true );
+
+	if ( ! is_array( $data ) || ! isset( $data['status'] ) ) {
+		update_option( MESSAGE, 'The license server could not be reached' . ( is_wp_error( $response ) ? ': ' . $response->get_error_message() : '.' ), false );
+
+		return null;
+	}
+
+	if ( 'active' !== $data['status'] ) {
+		update_option( MESSAGE, (string) ( $data['message'] ?? $data['status'] ), false );
+
+		return null;
+	}
+
+	return $data;
+}
+
+function key(): string {
+	$license = get_option( LICENSE );
+
+	if ( is_array( $license ) && ! empty( $license['key'] ) ) {
+		return (string) $license['key'];
+	}
+
+	$answer = ask( '/setup', [] );
+
+	if ( ! $answer || empty( $answer['key'] ) ) {
+		return '';
+	}
+
+	update_option( LICENSE, [ 'key' => (string) $answer['key'], 'status' => 'active', 'message' => '', 'checked' => time() ], false );
+
+	return (string) $answer['key'];
+}
+
+register_activation_hook(
+	__FILE__,
+	static function (): void {
+		if ( '' !== key() ) {
+			update_option( MESSAGE, 'This site has its license key. Now update Rhythm Speed Optimizer under Dashboard → Updates.', false );
+			delete_site_transient( 'update_plugins' );
+		}
+	}
+);
+
+register_deactivation_hook( __FILE__, static fn() => delete_option( MESSAGE ) );
+
+// After the installed version's own check, which finds nothing.
+add_filter(
+	'pre_set_site_transient_update_plugins',
+	static function ( $transient ) {
+		static $answer = null;
+
+		$plugin = optimizer();
+
+		if ( ! is_object( $transient ) || ! $plugin || $plugin[2] ) {
+			return $transient;
+		}
+
+		if ( null === $answer ) {
+			$key    = key();
+			$answer = '' === $key ? [] : ( ask( '/check', [ 'key' => $key, 'version' => $plugin[1], 'channel' => 'stable' ] ) ?? [] );
+		}
+
+		$release = $answer['release'] ?? null;
+
+		if ( ! is_array( $release ) || ! version_compare( (string) $release['version'], $plugin[1], '>' ) ) {
+			return $transient;
+		}
+
+		$transient->response[ $plugin[0] ] = (object) [
+			'id'           => 'rc-rocket',
+			'slug'         => dirname( $plugin[0] ),
+			'plugin'       => $plugin[0],
+			'new_version'  => (string) $release['version'],
+			'url'          => '',
+			'package'      => (string) $release['package'],
+			'requires'     => (string) $release['requires'],
+			'requires_php' => (string) $release['requires_php'],
+			'tested'       => (string) $release['tested'],
+			'icons'        => [],
+			'banners'      => [],
+		];
+		unset( $transient->no_update[ $plugin[0] ] );
+
+		return $transient;
+	},
+	99
+);
+
+add_action(
+	'admin_notices',
+	static function (): void {
+		$screen  = get_current_screen();
+		$message = (string) get_option( MESSAGE, '' );
+
+		if ( '' !== $message && $screen && in_array( $screen->id, [ 'plugins', 'update-core' ], true ) && current_user_can( 'update_plugins' ) ) {
+			printf( '<div class="notice notice-info"><p><strong>Rhythm Speed Optimizer Setup:</strong> %s</p></div>', esc_html( $message ) );
+		}
+	}
+);
+
+/** Done once the new version is in: leave nothing behind. */
+function finish(): void {
+	$plugin = optimizer();
+
+	if ( ! $plugin || ! $plugin[2] ) {
+		return;
+	}
+
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+
+	$self = plugin_basename( __FILE__ );
+
+	deactivate_plugins( $self );
+
+	// At the very end: the page being shown may still list this plugin.
+	add_action(
+		'shutdown',
+		static function () use ( $self ): void {
+			if ( 'direct' === get_filesystem_method() ) {
+				delete_plugins( [ $self ] );
+			}
+		}
+	);
+}
+
+add_action(
+	'admin_init',
+	static function (): void {
+		if ( ! wp_doing_ajax() && current_user_can( 'update_plugins' ) ) {
+			finish();
+		}
+	}
+);
+
+// Sites updated remotely may not see an administrator for weeks.
+add_action( 'wp_version_check', __NAMESPACE__ . '\finish', 99 );

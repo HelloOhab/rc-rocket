@@ -1504,10 +1504,12 @@
       ),
       wp.element.createElement(
         H,
-        { title: "Updates", initialOpen: !0 },
+        { title: "License and updates", initialOpen: !0 },
+        window.RCRocketPanels &&
+          wp.element.createElement(window.RCRocketPanels.License, { api: C }),
         wp.element.createElement(E, {
           label: "Get test versions early",
-          help: "For test sites only. This site is also offered pre-releases, so a new version can be checked here before every other site gets it. Leave it off on client sites: they only get versions marked ready. New versions show up in Dashboard → Updates without any setup in wp-config.php.",
+          help: "For test sites only. New versions are offered here first, so they can be checked before every other site gets them. The site must also be marked as a test site on the license server. Leave it off on client sites.",
           checked: !!f.beta_updates,
           onChange: (e) => n("general", "beta_updates", e),
         }),

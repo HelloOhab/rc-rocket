@@ -44,6 +44,17 @@ final class AdminMenu {
 			)
 		);
 
+		$license = $this->container->get( 'updater' )->license_problem();
+
+		if ( '' !== $license ) {
+			$links[] = sprintf(
+				'<a href="%s" style="color:#b32d2e" title="%s">%s</a>',
+				esc_url( admin_url( 'admin.php?page=' . self::SLUG ) ),
+				esc_attr( $license ),
+				esc_html__( 'Add license key', 'rc-rocket' )
+			);
+		}
+
 		return $links;
 	}
 

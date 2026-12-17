@@ -210,6 +210,30 @@ final class SelfTest {
 				'Updates are switched off in wp-config.php, so this install will never be told a new version exists.',
 				'Remove the empty RC_ROCKET_UPDATE_GITHUB line from wp-config.php to get updates again.'
 			);
+		} elseif ( null !== $update['license'] && 'missing' === $update['license']['status'] ) {
+			$checks[] = $this->check(
+				'license',
+				'License key',
+				self::WARN,
+				'This site has no license key, so it is not offered new versions. All speed features work as normal.',
+				'Enter the key on the Home tab, or under Advanced → Safety → License and updates.'
+			);
+		} elseif ( null !== $update['license'] && ! in_array( $update['license']['status'], [ 'active', 'unchecked' ], true ) ) {
+			$checks[] = $this->check(
+				'license',
+				'License key',
+				self::WARN,
+				$update['license']['message'] . ' This site is not offered new versions until that is sorted. All speed features work as normal.',
+				'Check this site on the license server, then enter its key again.'
+			);
+		} elseif ( null === $update['available'] ) {
+			$checks[] = $this->check(
+				'updates',
+				'Updates',
+				self::INFO,
+				sprintf( 'On %s. The last check found no version to compare with; %s may not have been reachable.', $update['installed'], $update['source'] ),
+				'It is tried again within the hour. Dashboard → Updates → Check again tries now.'
+			);
 		} else {
 			$checks[] = $this->check(
 				'updates',

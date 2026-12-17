@@ -5,10 +5,9 @@ name: Release
 # archive unpacks to a folder named repo-tag rather than rc-rocket, which
 # would install a second, deactivated copy of the plugin beside the first.
 #
-# Releases are published as pre-releases. Only sites with
-# RC_ROCKET_UPDATE_CHANNEL set to 'beta' see them. Once those sites check out
-# (tools/compare), edit the release on GitHub and untick "Set as a
-# pre-release": it becomes the latest release and every site is offered it.
+# Sites do not read these releases: the repository is private. Download the
+# zip from the release and upload it to the license server on our own site,
+# which offers it to test sites first. See deploy/LICENSES.md.
 
 on:
   push:
@@ -47,6 +46,8 @@ jobs:
 
       - name: Run the test suites
         run: |
+          # Without this a failing suite is hidden by tail's success.
+          set -o pipefail
           for f in tests/run*.php; do
             echo "--- $f"
             php "$f" | tail -1
@@ -61,7 +62,7 @@ jobs:
           rsync -a --exclude node_modules --exclude dist --exclude .git \
             --exclude .github --exclude .gitignore --exclude package.json \
             --exclude package-lock.json --exclude admin-src --exclude tests \
-            --exclude deploy --exclude tools --exclude service --exclude DOCUMENTATION.md ./ dist/rc-rocket/
+            --exclude deploy --exclude /server --exclude tools --exclude service --exclude DOCUMENTATION.md ./ dist/rc-rocket/
           cd dist && zip -rq "rc-rocket-${VERSION}.zip" rc-rocket && rm -rf rc-rocket
 
       - name: Publish the release

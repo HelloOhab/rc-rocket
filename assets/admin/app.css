@@ -575,3 +575,13 @@
 .rcr-easy__details summary {
 	cursor: pointer;
 }
+
+/* License ----------------------------------------------------------------- */
+
+.rcr-license { margin-bottom: 16px; }
+.rcr-license p { margin: 0 0 12px; }
+.rcr-license .components-notice { margin: 0 0 12px; }
+.rcr-license__key { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.rcr-license__form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.rcr-license__form .components-base-control { flex: 1 1 280px; max-width: 380px; }
+.rcr-license__form input { font-family: ui-monospace, Menlo, Consolas, monospace; }

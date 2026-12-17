@@ -172,7 +172,7 @@ final class Commands {
 		$report = $updater->report();
 
 		if ( ! $report['configured'] ) {
-			\WP_CLI::warning( 'No update source configured. Define RC_ROCKET_UPDATE_URL or RC_ROCKET_UPDATE_GITHUB in wp-config.php.' );
+			\WP_CLI::warning( 'Updates are switched off by an empty RC_ROCKET_UPDATE_GITHUB line in wp-config.php.' );
 
 			return;
 		}
@@ -181,6 +181,17 @@ final class Commands {
 		\WP_CLI::line( 'Installed: ' . $report['installed'] );
 		\WP_CLI::line( 'Available: ' . ( $report['available'] ?? 'unknown' ) );
 
+		if ( null !== $report['license'] ) {
+			\WP_CLI::line( 'License:   ' . $report['license']['status'] . ( '' === $report['license']['message'] ? '' : ' - ' . $report['license']['message'] ) );
+		}
+
+		// "Up to date" would be a guess when nothing answered.
+		if ( null === $report['available'] ) {
+			\WP_CLI::warning( 'No version to compare with, so this site may be out of date.' );
+
+			return;
+		}
+
 		if ( $report['update'] ) {
 			\WP_CLI::warning( 'An update is available. Run: wp plugin update rc-rocket' );
 
@@ -188,6 +199,28 @@ final class Commands {
 		}
 
 		\WP_CLI::success( 'Up to date.' );
+	}
+
+	/**
+	 * Saves this site's license key.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <key>
+	 * : The key from the license server, starting with RSO-.
+	 *
+	 * @when after_wp_load
+	 */
+	public function license( array $args ): void {
+		$updater = $this->container->get( 'updater' );
+		$result  = $this->container->get( 'license' )->activate( (string) $args[0], \RCRocket\VERSION, $updater->channel() );
+
+		if ( is_wp_error( $result ) ) {
+			\WP_CLI::error( $result->get_error_message() );
+		}
+
+		$updater->flush();
+		\WP_CLI::success( 'License key saved.' );
 	}
 
 	/**

@@ -65,6 +65,34 @@ final class RestController {
 
 		register_rest_route(
 			self::NAMESPACE,
+			'/license',
+			[
+				[
+					'methods'             => 'GET',
+					'callback'            => [ $this, 'get_license' ],
+					'permission_callback' => $manage,
+				],
+				[
+					'methods'             => 'POST',
+					'callback'            => [ $this, 'save_license' ],
+					'permission_callback' => $manage,
+					'args'                => [
+						'key' => [
+							'type'     => 'string',
+							'required' => true,
+						],
+					],
+				],
+				[
+					'methods'             => 'DELETE',
+					'callback'            => [ $this, 'remove_license' ],
+					'permission_callback' => $manage,
+				],
+			]
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
 			'/status',
 			[
 				'methods'             => 'GET',
@@ -577,6 +605,30 @@ final class RestController {
 				'settings' => $settings->all(),
 			]
 		);
+	}
+
+	public function get_license(): \WP_REST_Response {
+		return rest_ensure_response( $this->container->get( 'updater' )->report() );
+	}
+
+	public function save_license( \WP_REST_Request $request ) {
+		$updater = $this->container->get( 'updater' );
+		$result  = $this->container->get( 'license' )->activate( (string) $request->get_param( 'key' ), \RCRocket\VERSION, $updater->channel() );
+
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		$updater->flush();
+
+		return $this->get_license();
+	}
+
+	public function remove_license(): \WP_REST_Response {
+		$this->container->get( 'license' )->remove();
+		$this->container->get( 'updater' )->flush();
+
+		return $this->get_license();
 	}
 
 	public function get_status(): \WP_REST_Response {

@@ -13,17 +13,18 @@ $file   = '/wp/wp-content/plugins/rc-rocket/rc-rocket.php';
 
 // ============ 24. Updater ============
 
-// No wp-config.php lines at all: updates come from the public repository,
-// like any other plugin, and the channel follows the plugin's own setting.
+// No wp-config.php lines at all: updates come from the license server, and
+// the channel follows the plugin's own setting.
 $settings = new RCRocket\Support\Settings();
 $settings->add_defaults( 'general', [ 'beta_updates' => false ] );
-$u = new Updater( $file, '0.5.1', $logger, $settings );
+$u = new Updater( $file, '0.5.1', $logger, $settings, new RCRocket\Update\License( '/nowhere' ) );
 ok( 'update: works with nothing in wp-config.php', $u->configured() );
 ok( 'update: slug is the plugin folder', 'rc-rocket' === $u->slug(), $u->slug() );
 ok( 'update: basename is folder/file', 'rc-rocket/rc-rocket.php' === $u->basename(), $u->basename() );
 
 $report = $u->report();
-ok( 'update: report names the built-in repository', 'github:HelloOhab/rc-rocket' === $report['source'], (string) $report['source'] );
+ok( 'update: report names the license server', 'https://rhythmco.com' === $report['source'], (string) $report['source'] );
+ok( 'update: and says the key is missing', 'missing' === $report['license']['status'] );
 ok( 'update: stable unless the site opts in', 'stable' === $u->channel() );
 $settings->set( 'general.beta_updates', true );
 ok( 'update: "Get test versions early" puts the site on beta', 'beta' === $u->channel() );
@@ -38,7 +39,7 @@ ok( 'update: an updater without settings stays stable', 'stable' === ( new Updat
 define( 'RC_ROCKET_UPDATE_URL', 'https://updates.example.com/rc-rocket.json' );
 $u2 = new Updater( $file, '0.5.1', $logger );
 ok( 'update: configured once a url exists', $u2->configured() );
-ok( 'update: a manifest in wp-config.php wins over the built-in repository',
+ok( 'update: a manifest in wp-config.php wins over the license server',
 	'https://updates.example.com/rc-rocket.json' === $u2->report()['source'], (string) $u2->report()['source'] );
 
 // With no network the check must fail quietly, never fatally, and never claim

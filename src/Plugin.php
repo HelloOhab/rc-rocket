@@ -25,6 +25,7 @@ use RCRocket\Support\PageOptions;
 use RCRocket\Support\Paths;
 use RCRocket\Support\SafeMode;
 use RCRocket\Support\Settings;
+use RCRocket\Update\License;
 use RCRocket\Update\Updater;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -362,8 +363,10 @@ final class Plugin {
 
 		$this->container->set(
 			'updater',
-			static fn( Container $c ): Updater => new Updater( RCROCKET_FILE, VERSION, $c->get( 'logger' ), $c->get( 'settings' ) )
+			static fn( Container $c ): Updater => new Updater( RCROCKET_FILE, VERSION, $c->get( 'logger' ), $c->get( 'settings' ), $c->get( 'license' ) )
 		);
+
+		$this->container->set( 'license', static fn(): License => new License( untrailingslashit( RCROCKET_DIR ) ) );
 
 		$this->container->set(
 			'safe_mode',
