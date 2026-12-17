@@ -1,7 +1,7 @@
 # Tests
 
 No framework, no Composer. A stub WordPress surface in `stubs.php`, real Divi
-markup in `fixtures.php`, and ten suites that execute the plugin's logic
+markup in `fixtures.php`, and twelve suites that execute the plugin's logic
 directly.
 
     php tests/run.php    # cache keys, context matching, video and embed rewriting
@@ -14,6 +14,8 @@ directly.
     php tests/run8.php
     php tests/run9.php   # updater and release channels
     php tests/run10.php  # link preloading on plain sites and WooCommerce shops
+    php tests/run11.php  # unused CSS
+    php tests/run12.php  # license keys, and which sites a key covers
 
 Run them all:
 
