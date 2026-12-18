@@ -24,7 +24,15 @@ function add_filter( $h, $c, $p = 10, $a = 1 ) { $GLOBALS['filters'][ $h ][] = $
 function add_action( $h, $c, $p = 10, $a = 1 ) { $GLOBALS['actions'][ $h ][] = $c; return true; }
 function remove_action( $h, $c, $p = 10 ) { return true; }
 function do_action( $h, ...$a ) { return null; }
-function apply_filters( $h, $v, ...$a ) { return $v; }
+function apply_filters( $h, $v, ...$a ) {
+	// Opt in per suite: older suites record filters without running them.
+	if ( ! empty( $GLOBALS['stub_run_filters'] ) ) {
+		foreach ( $GLOBALS['filters'][ $h ] ?? [] as $cb ) {
+			$v = $cb( $v, ...$a );
+		}
+	}
+	return $v;
+}
 function has_action( $h ) { return 0; }
 function did_action( $h ) { return 0; }
 function esc_url( $u ) { return htmlspecialchars( (string) $u, ENT_QUOTES ); }

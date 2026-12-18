@@ -56,6 +56,54 @@ final class Dropin {
 	 * Persist the subset of settings the drop-in needs. Written on every save,
 	 * because a stale config file is a cache that silently stops matching.
 	 */
+	public const REJECT_AGENTS_FILTER = 'rcrocket_cache_reject_user_agents';
+
+	/**
+	 * User agents other plugins ask to skip the page cache, through the
+	 * rcrocket_cache_reject_user_agents filter. Each entry is
+	 * [ 'agent' => 'GPTBot', 'by' => 'Scale with AI' ] (a plain string is
+	 * accepted, from "another plugin"). Read when the config is written; the
+	 * drop-in checks the list on every request, so no purge is needed. A
+	 * plugin whose list changes calls do_action( 'rcrocket_refresh_cache_config' ).
+	 *
+	 * @return array<int, array{agent: string, by: string}>
+	 */
+	public static function extra_agents(): array {
+		if ( ! function_exists( 'apply_filters' ) ) {
+			return [];
+		}
+
+		/**
+		 * Extra user agents that skip the page cache (served by WordPress).
+		 *
+		 * @param array $agents Entries [ 'agent' => string, 'by' => string ].
+		 */
+		$raw = (array) apply_filters( self::REJECT_AGENTS_FILTER, [] );
+		$out = [];
+		$seen = [];
+
+		foreach ( $raw as $entry ) {
+			$agent = is_array( $entry ) ? (string) ( $entry['agent'] ?? '' ) : ( is_string( $entry ) ? $entry : '' );
+			$by    = is_array( $entry ) ? (string) ( $entry['by'] ?? '' ) : '';
+			$agent = trim( preg_replace( '/[^A-Za-z0-9 ._\/+-]/', '', $agent ) ?? '' );
+			$by    = trim( preg_replace( '/[\x00-\x1F<>]/', '', $by ) ?? '' );
+
+			// Too short would match almost every visitor.
+			if ( strlen( $agent ) < 4 || strlen( $agent ) > 100 || isset( $seen[ strtolower( $agent ) ] ) ) {
+				continue;
+			}
+
+			$seen[ strtolower( $agent ) ] = true;
+			$out[] = [ 'agent' => $agent, 'by' => '' !== $by ? substr( $by, 0, 80 ) : 'another plugin' ];
+
+			if ( count( $out ) >= 100 ) {
+				break;
+			}
+		}
+
+		return $out;
+	}
+
 	public function write_config( array $cache_settings ): bool {
 		$defaults = Key::config_defaults();
 
@@ -67,6 +115,7 @@ final class Dropin {
 				'cache_dir'      => $this->cache_dir,
 				'plugin_dir'     => rtrim( RCROCKET_DIR, '/' ),
 				'preload_secret' => self::preload_secret(),
+				'extra_agents'   => self::extra_agents(),
 				'written'        => time(),
 			]
 		);

@@ -79,6 +79,11 @@ final class Plugin {
 		// about the save that switches caching back on, too.
 		add_action( 'rc-rocket/settings/saved', [ $this, 'on_settings_saved' ], 10, 1 );
 
+		// Another plugin changed what it returns from the
+		// rcrocket_cache_reject_user_agents filter: write the drop-in config again
+		// (no purge: the drop-in checks the list on every request).
+		add_action( 'rcrocket_refresh_cache_config', [ $this, 'refresh_cache_config' ] );
+
 		// Entering or leaving safe mode changes what every page should look
 		// like, so every cached copy — ours or the host's — is now wrong.
 		add_action( 'rc-rocket/safe-mode/changed', static fn() => do_action( 'rc-rocket/purge/all', 'safe-mode' ) );
@@ -210,6 +215,24 @@ final class Plugin {
 	 * The installed drop-in is a copy, so a release that changes it would
 	 * never reach sites without this. Checked once per plugin version.
 	 */
+	/**
+	 * Writes the drop-in config again from the current settings and the
+	 * rcrocket_cache_reject_user_agents filter, where we own page caching.
+	 */
+	public function refresh_cache_config(): bool {
+		if ( ! $this->container->has( 'cache.dropin' ) || ! $this->container->has( 'hosting' ) || ! $this->container->has( 'settings' ) ) {
+			return false;
+		}
+
+		$dropin = $this->container->get( 'cache.dropin' );
+
+		if ( $this->container->get( 'hosting' )->manages_page_cache() ) {
+			return false;
+		}
+
+		return $dropin->write_config( (array) $this->container->get( 'settings' )->get( 'cache', [] ) );
+	}
+
 	public function refresh_dropin(): void {
 		if ( get_option( 'rcrocket_dropin_version' ) === VERSION ) {
 			return;
@@ -220,6 +243,8 @@ final class Plugin {
 
 			if ( $dropin->is_ours() && ! $this->container->get( 'hosting' )->manages_page_cache() ) {
 				$dropin->refresh();
+				// The config also changed shape (extra_agents, 0.13.0).
+				$this->refresh_cache_config();
 			}
 		}
 

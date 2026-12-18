@@ -131,6 +131,10 @@ final class Key {
 			'ignored_params'  => [],
 			'excluded_uris'   => [],
 			'excluded_agents' => [ 'facebookexternalhit', 'ia_archiver' ],
+			// Added by other plugins through the rcrocket_cache_reject_user_agents
+			// filter: [ [ 'agent' => 'GPTBot', 'by' => 'Scale with AI' ], ... ].
+			// Kept apart from the person's own list, which they edit.
+			'extra_agents'    => [],
 			'vary_cookies'    => [],
 			'mobile_agents'   => 'Mobile|Android|Silk/|Kindle|BlackBerry|Opera Mini|Opera Mobi',
 		];
@@ -176,6 +180,13 @@ final class Key {
 
 		foreach ( self::strings( $config['excluded_agents'] ?? [] ) as $needle ) {
 			if ( '' !== $needle && false !== stripos( $agent, (string) $needle ) ) {
+				return 'excluded-agent';
+			}
+		}
+
+		foreach ( (array) ( $config['extra_agents'] ?? [] ) as $extra ) {
+			$needle = is_array( $extra ) ? (string) ( $extra['agent'] ?? '' ) : '';
+			if ( '' !== $needle && false !== stripos( $agent, $needle ) ) {
 				return 'excluded-agent';
 			}
 		}

@@ -474,6 +474,7 @@ marked public.
 do_action( 'rc-rocket/purge/all' );
 do_action( 'rc-rocket/purge/key', 'post-42' );
 do_action( 'rc-rocket/purge/url', 'https://example.com/about/' );
+do_action( 'rcrocket_refresh_cache_config' ); // after changing rcrocket_cache_reject_user_agents
 ```
 
 **Actions you can listen to**
@@ -500,6 +501,7 @@ do_action( 'rc-rocket/purge/url', 'https://example.com/about/' );
 | `rc-rocket/host/purge` | Support an unrecognised host |
 | `rc-rocket/preload/urls` | Control what gets warmed |
 | `rc-rocket/modules` | Add or remove modules |
+| `rcrocket_cache_reject_user_agents` | User agents another plugin sends past the page cache (0.13.0) |
 
 **Examples**
 
@@ -521,7 +523,22 @@ add_filter( 'rc-rocket/cache/surrogate_keys', function ( array $keys ) {
     return $keys;
 } );
 do_action( 'rc-rocket/purge/key', 'pricing-table' );
+
+// Another plugin needs certain bots to reach WordPress (e.g. to count them).
+// Each entry names the agent (a case-insensitive part of the User-Agent, at
+// least 4 characters) and who asked; the settings page shows both. The list is
+// written into the drop-in config and checked on every request, so no purge
+// is needed: call the refresh action whenever your list changes.
+add_filter( 'rcrocket_cache_reject_user_agents', function ( array $agents ) {
+    $agents[] = [ 'agent' => 'GPTBot', 'by' => 'Scale with AI' ];
+    return $agents;
+} );
+do_action( 'rcrocket_refresh_cache_config' );
 ```
+
+Agents added this way are kept apart from the site's own "excluded agents"
+setting: a person's list is never edited, and removing the filter (or
+deactivating that plugin and refreshing) takes them out again.
 
 ---
 

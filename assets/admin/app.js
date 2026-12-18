@@ -271,7 +271,20 @@
         )
         .map((n) => n.trim())
         .filter(Boolean);
-  function K({ settings: t, update: n }) {
+  // "GPTBot, ClaudeBot (added by Scale with AI)": user agents other plugins
+  // send past the cache (rcrocket_cache_reject_user_agents), by who asked.
+  function extraAgentsLine(extra) {
+    let byWho = {};
+    (Array.isArray(extra) ? extra : []).forEach((e) => {
+      if (!e || !e.agent) return;
+      let who = e.by || "another plugin";
+      (byWho[who] = byWho[who] || []).push(e.agent);
+    });
+    return Object.keys(byWho)
+      .map((who) => byWho[who].join(", ") + " (added by " + who + ")")
+      .join("; ");
+  }
+  function K({ settings: t, update: n, status: x }) {
     let s = t.cache || {},
       a = (i) => (l) => n("cache", i, l);
     return wp.element.createElement(
@@ -396,6 +409,16 @@
           value: ie(s.ignored_params),
           onChange: (i) => a("ignored_params")(re(i)),
         }),
+        x &&
+          Array.isArray(x.extra_agents) &&
+          x.extra_agents.length > 0 &&
+          wp.element.createElement(
+            "p",
+            { className: "description rc-rocket-extra-agents" },
+            "Also never served from the cache, because another plugin asked: " +
+              extraAgentsLine(x.extra_agents) +
+              ". Remove them in that plugin.",
+          ),
         wp.element.createElement(Ne, {
           label: "Mobile user-agent pattern",
           value: s.mobile_agents || "",
@@ -2066,7 +2089,7 @@
               }),
             g.name === "cache" &&
               t &&
-              wp.element.createElement(K, { settings: t, update: b }),
+              wp.element.createElement(K, { settings: t, update: b, status: s }),
             g.name === "safety" &&
               t &&
               wp.element.createElement(te, {

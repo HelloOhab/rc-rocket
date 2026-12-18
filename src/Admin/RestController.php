@@ -595,6 +595,8 @@ final class RestController {
 			[
 				'cache'    => $store->stats(),
 				'dropin'   => $dropin->status(),
+				// User agents other plugins send past the cache (rcrocket_cache_reject_user_agents).
+				'extra_agents' => \RCRocket\Cache\Dropin::extra_agents(),
 				'preload'  => $preloader->state(),
 				'divi'     => $divi->report(),
 				'fonts'    => $this->container->get( 'assets.fonts' )->report(),
