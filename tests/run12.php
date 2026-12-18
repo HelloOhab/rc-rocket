@@ -75,6 +75,11 @@ foreach ( glob( $dir . '/{,.}*', GLOB_BRACE ) ?: [] as $f ) {
 }
 @rmdir( $dir );
 
+// Inside WordPress the same list decides whether a page is stored: a bot
+// that skipped the cache in the drop-in does not write a copy either.
+$module = (string) file_get_contents( __DIR__ . '/../src/Cache/CacheModule.php' );
+ok( 'cache module: reads the same extra agents as the drop-in', str_contains( $module, "[ 'extra_agents' => Dropin::extra_agents() ]" ) );
+
 // The settings page line names the agents and who added them.
 // The shipped admin (assets/admin/app.js, plain JavaScript).
 $js = (string) file_get_contents( __DIR__ . '/../assets/admin/app.js' );
