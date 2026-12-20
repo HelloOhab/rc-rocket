@@ -94,7 +94,9 @@ final class CacheModule implements Module {
 				/** @var Settings $settings */
 				$settings = $c->get( 'settings' );
 
-				return (array) $settings->get( 'cache', [] );
+				// The same extra agents the drop-in reads from its config, so a
+				// request that skipped the cache there is not stored here either.
+				return array_merge( (array) $settings->get( 'cache', [] ), [ 'extra_agents' => Dropin::extra_agents() ] );
 			}
 		);
 
