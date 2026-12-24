@@ -1,9 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Cache;
+namespace RhythmSpeed\Cache;
 
-use RCRocket\Support\Filesystem;
+use RhythmSpeed\Support\Filesystem;
+use RhythmSpeed\Support\Legacy;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -18,11 +19,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Dropin {
 
-	private const SIGNATURE = 'RC Rocket advanced-cache drop-in';
+	private const SIGNATURE = 'Rhythm Speed Optimizer advanced-cache drop-in';
 
 	public function __construct( private string $cache_dir ) {}
 
-	public const SECRET_OPTION = 'rcrocket_preload_secret';
+	public const SECRET_OPTION = 'rhythmspeed_preload_secret';
 
 	public function config_file(): string {
 		return $this->cache_dir . '/config.php';
@@ -49,22 +50,22 @@ final class Dropin {
 	}
 
 	public function source_file(): string {
-		return RCROCKET_DIR . 'dropins/advanced-cache.php';
+		return RHYTHMSPEED_DIR . 'dropins/advanced-cache.php';
 	}
 
 	/**
 	 * Persist the subset of settings the drop-in needs. Written on every save,
 	 * because a stale config file is a cache that silently stops matching.
 	 */
-	public const REJECT_AGENTS_FILTER = 'rcrocket_cache_reject_user_agents';
+	public const REJECT_AGENTS_FILTER = 'rhythmspeed_cache_reject_user_agents';
 
 	/**
 	 * User agents other plugins ask to skip the page cache, through the
-	 * rcrocket_cache_reject_user_agents filter. Each entry is
+	 * rhythmspeed_cache_reject_user_agents filter. Each entry is
 	 * [ 'agent' => 'GPTBot', 'by' => 'Scale with AI' ] (a plain string is
 	 * accepted, from "another plugin"). Read when the config is written; the
 	 * drop-in checks the list on every request, so no purge is needed. A
-	 * plugin whose list changes calls do_action( 'rcrocket_refresh_cache_config' ).
+	 * plugin whose list changes calls do_action( 'rhythmspeed_refresh_cache_config' ).
 	 *
 	 * @return array<int, array{agent: string, by: string}>
 	 */
@@ -78,7 +79,7 @@ final class Dropin {
 		 *
 		 * @param array $agents Entries [ 'agent' => string, 'by' => string ].
 		 */
-		$raw = (array) apply_filters( self::REJECT_AGENTS_FILTER, [] );
+		$raw = (array) apply_filters( self::REJECT_AGENTS_FILTER, (array) apply_filters( Legacy::REJECT_AGENTS_FILTER, [] ) );
 		$out = [];
 		$seen = [];
 
@@ -113,14 +114,14 @@ final class Dropin {
 			array_intersect_key( $cache_settings, $defaults ),
 			[
 				'cache_dir'      => $this->cache_dir,
-				'plugin_dir'     => rtrim( RCROCKET_DIR, '/' ),
+				'plugin_dir'     => rtrim( RHYTHMSPEED_DIR, '/' ),
 				'preload_secret' => self::preload_secret(),
 				'extra_agents'   => self::extra_agents(),
 				'written'        => time(),
 			]
 		);
 
-		$php = "<?php\n// RC Rocket drop-in configuration. Generated; do not edit.\ndefined( 'ABSPATH' ) || exit;\n\nreturn "
+		$php = "<?php\n// Rhythm Speed Optimizer drop-in configuration. Generated; do not edit.\ndefined( 'ABSPATH' ) || exit;\n\nreturn "
 			. var_export( $config, true ) // phpcs:ignore WordPress.PHP.DevelopmentFunctions
 			. ";\n";
 
@@ -155,7 +156,7 @@ final class Dropin {
 
 		Filesystem::atomic_write(
 			$file,
-			"# RC Rocket\n<FilesMatch \"\\.(log|meta|php|json)\$\">\n\t<IfModule mod_authz_core.c>\n\t\tRequire all denied\n\t</IfModule>\n\t<IfModule !mod_authz_core.c>\n\t\tDeny from all\n\t</IfModule>\n</FilesMatch>\n"
+			"# Rhythm Speed Optimizer\n<FilesMatch \"\\.(log|meta|php|json)\$\">\n\t<IfModule mod_authz_core.c>\n\t\tRequire all denied\n\t</IfModule>\n\t<IfModule !mod_authz_core.c>\n\t\tDeny from all\n\t</IfModule>\n</FilesMatch>\n"
 		);
 	}
 
@@ -237,7 +238,11 @@ final class Dropin {
 			return false;
 		}
 
-		return str_contains( (string) file_get_contents( $file ), self::SIGNATURE );
+		$contents = (string) file_get_contents( $file );
+
+		// The copy installed before the rename is ours too, so it is updated
+		// rather than mistaken for another plugin's cache.
+		return str_contains( $contents, self::SIGNATURE ) || str_contains( $contents, Legacy::DROPIN_SIGNATURE );
 	}
 
 	public function has_foreign_dropin(): bool {
@@ -289,10 +294,10 @@ final class Dropin {
 		}
 
 		$contents = (string) file_get_contents( $path );
-		$marker   = "define( 'WP_CACHE', true ); // Added by RC Rocket.\n";
+		$marker   = "define( 'WP_CACHE', true ); // Added by Rhythm Speed Optimizer.\n";
 
 		// Remove any line we previously added, plus any existing WP_CACHE define.
-		$contents = (string) preg_replace( '/^.*Added by RC Rocket.*$\R?/m', '', $contents );
+		$contents = (string) preg_replace( Legacy::marker_pattern(), '', $contents );
 
 		if ( $enable ) {
 			// Already on for this request: whatever turns it on stays in charge.

@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Contracts;
+namespace RhythmSpeed\Contracts;
 
-use RCRocket\Container;
+use RhythmSpeed\Container;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

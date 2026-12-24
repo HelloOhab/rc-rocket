@@ -1,12 +1,12 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Media;
+namespace RhythmSpeed\Media;
 
-use RCRocket\Frontend\HtmlPipeline;
-use RCRocket\Safety\SafetyModule;
-use RCRocket\Support\Context;
-use RCRocket\Support\PageOptions;
+use RhythmSpeed\Frontend\HtmlPipeline;
+use RhythmSpeed\Safety\SafetyModule;
+use RhythmSpeed\Support\Context;
+use RhythmSpeed\Support\PageOptions;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -32,8 +32,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Lcp {
 
-	public const META     = '_rcr_lcp';
-	public const OPTION   = 'rcrocket_lcp';
+	public const META     = '_rso_lcp';
+	public const OPTION   = 'rhythmspeed_lcp';
 	public const LIFETIME = 30 * DAY_IN_SECONDS;
 
 	private const DEVICES     = [ 'mobile', 'desktop' ];
@@ -185,7 +185,7 @@ final class Lcp {
 			return $html;
 		}
 
-		$endpoint = esc_url_raw( rest_url( 'rc-rocket/v1/lcp' ) );
+		$endpoint = esc_url_raw( rest_url( 'rhythm-speed/v1/lcp' ) );
 		$config   = wp_json_encode(
 			[
 				'e' => $endpoint,
@@ -197,7 +197,7 @@ final class Lcp {
 		);
 
 		$script = <<<HTML
-<script id="rcr-lcp">
+<script id="rso-lcp">
 (function (c) {
   var types = window.PerformanceObserver && PerformanceObserver.supportedEntryTypes;
   if (!types || types.indexOf('largest-contentful-paint') < 0) return;
@@ -237,7 +237,7 @@ HTML;
 
 	public function register_route(): void {
 		register_rest_route(
-			'rc-rocket/v1',
+			'rhythm-speed/v1',
 			'/lcp',
 			[
 				'methods'             => 'POST',
@@ -311,7 +311,7 @@ HTML;
 		 * @param string $device "mobile" or "desktop".
 		 * @param string $page   The path the report came from.
 		 */
-		do_action( 'rc-rocket/lcp/measured', $key, $device, sanitize_text_field( (string) ( $payload['page'] ?? '' ) ) );
+		do_action( 'rhythm-speed/lcp/measured', $key, $device, sanitize_text_field( (string) ( $payload['page'] ?? '' ) ) );
 
 		return $response;
 	}
@@ -346,7 +346,7 @@ HTML;
 
 	/** Five reports per visitor per ten minutes. */
 	private static function within_budget(): bool {
-		$key   = 'rcr_lcp_' . SafetyModule::reporter_id();
+		$key   = 'rso_lcp_' . SafetyModule::reporter_id();
 		$count = (int) get_transient( $key );
 
 		if ( $count >= 5 ) {

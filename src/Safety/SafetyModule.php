@@ -1,14 +1,14 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Safety;
+namespace RhythmSpeed\Safety;
 
-use RCRocket\Container;
-use RCRocket\Contracts\Module;
-use RCRocket\Frontend\HtmlPipeline;
-use RCRocket\Support\Context;
-use RCRocket\Support\SafeMode;
-use RCRocket\Support\Settings;
+use RhythmSpeed\Container;
+use RhythmSpeed\Contracts\Module;
+use RhythmSpeed\Frontend\HtmlPipeline;
+use RhythmSpeed\Support\Context;
+use RhythmSpeed\Support\SafeMode;
+use RhythmSpeed\Support\Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -25,18 +25,18 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class SafetyModule implements Module {
 
-	public const HISTORY_OPTION  = 'rcrocket_history';
-	public const ERRORS_OPTION   = 'rcrocket_error_log';
-	public const BASELINE_OPTION = 'rcrocket_error_baseline';
+	public const HISTORY_OPTION  = 'rhythmspeed_history';
+	public const ERRORS_OPTION   = 'rhythmspeed_error_log';
+	public const BASELINE_OPTION = 'rhythmspeed_error_baseline';
 	private const HISTORY_MAX    = 25;
-	private const TRIPPED_TODAY  = 'rcrocket_auto_tripped';
+	private const TRIPPED_TODAY  = 'rhythmspeed_auto_tripped';
 
 	public function id(): string {
 		return 'safety';
 	}
 
 	public function label(): string {
-		return __( 'Safety net', 'rc-rocket' );
+		return __( 'Safety net', 'rhythm-speed-optimizer' );
 	}
 
 	public function defaults(): array {
@@ -64,7 +64,7 @@ final class SafetyModule implements Module {
 		$settings = $container->get( 'settings' );
 
 		if ( $settings->enabled( 'safety.history' ) ) {
-			add_action( 'rc-rocket/settings/before_save', [ $container->get( 'safety.history' ), 'snapshot' ], 10, 2 );
+			add_action( 'rhythm-speed/settings/before_save', [ $container->get( 'safety.history' ), 'snapshot' ], 10, 2 );
 		}
 
 		if ( $settings->enabled( 'safety.error_beacon' ) ) {
@@ -75,7 +75,7 @@ final class SafetyModule implements Module {
 			} );
 
 			add_filter(
-				'rc-rocket/html',
+				'rhythm-speed/html',
 				function ( string $html ) use ( $container ): string {
 					return $this->inject_beacon( $html, $container );
 				},
@@ -93,12 +93,12 @@ final class SafetyModule implements Module {
 	private function inject_beacon( string $html, Container $container ): string {
 		/** @var Context $context */
 		$context  = $container->get( 'context' );
-		$endpoint = esc_url_raw( rest_url( 'rc-rocket/v1/beacon' ) );
+		$endpoint = esc_url_raw( rest_url( 'rhythm-speed/v1/beacon' ) );
 		$sig      = esc_js( $context->signature() );
 		$token    = self::token();
 
 		$script = <<<HTML
-<script id="rcr-beacon">
+<script id="rso-beacon">
 (function () {
   var sent = 0;
   // What jQuery was when the error happened: a version, a stand-in that
@@ -120,7 +120,7 @@ final class SafetyModule implements Module {
         token: '{$token}',
         page: location.pathname.slice(0, 200),
         jquery: jq(),
-        delayed: document.querySelectorAll('script[type="rcrocket/delayed"]').length
+        delayed: document.querySelectorAll('script[type="rhythmspeed/delayed"]').length
       });
       if (navigator.sendBeacon) navigator.sendBeacon('{$endpoint}', new Blob([body], { type: 'application/json' }));
       else fetch('{$endpoint}', { method: 'POST', body: body, headers: { 'Content-Type': 'application/json' }, keepalive: true });
@@ -148,7 +148,7 @@ HTML;
 
 	private function register_beacon_route( Container $container ): void {
 		register_rest_route(
-			'rc-rocket/v1',
+			'rhythm-speed/v1',
 			'/beacon',
 			[
 				'methods'             => 'POST',
@@ -335,7 +335,7 @@ HTML;
 
 	/** Ten reports per visitor per ten minutes, then silence. */
 	private static function within_budget( string $reporter ): bool {
-		$key   = 'rcr_beacon_' . $reporter;
+		$key   = 'rso_beacon_' . $reporter;
 		$count = (int) get_transient( $key );
 
 		if ( $count >= 10 ) {
@@ -355,7 +355,7 @@ HTML;
 	public static function token( int $days_ago = 0 ): string {
 		$day = gmdate( 'Ymd', time() - ( $days_ago * DAY_IN_SECONDS ) );
 
-		return substr( hash_hmac( 'sha256', 'rcr-beacon|' . $day, wp_salt( 'nonce' ) ), 0, 16 );
+		return substr( hash_hmac( 'sha256', 'rso-beacon|' . $day, wp_salt( 'nonce' ) ), 0, 16 );
 	}
 
 	public static function token_valid( string $token ): bool {
@@ -455,13 +455,13 @@ HTML;
 	}
 
 	private function notify( array $entry, int $count ): void {
-		$sent = get_transient( 'rcrocket_notified' );
+		$sent = get_transient( 'rhythmspeed_notified' );
 
 		if ( $sent ) {
 			return;
 		}
 
-		set_transient( 'rcrocket_notified', 1, 6 * HOUR_IN_SECONDS );
+		set_transient( 'rhythmspeed_notified', 1, 6 * HOUR_IN_SECONDS );
 
 		wp_mail(
 			(string) get_option( 'admin_email' ),
@@ -472,7 +472,7 @@ HTML;
 				$entry['message'],
 				$entry['source'],
 				$entry['signature'],
-				admin_url( 'admin.php?page=rc-rocket' )
+				admin_url( 'admin.php?page=rhythm-speed-optimizer' )
 			)
 		);
 	}
@@ -486,10 +486,10 @@ HTML;
 		}
 
 		$reasons = [
-			'wp-config' => __( 'Safe mode is on via wp-config.php. Remove the RC_ROCKET_SAFE_MODE constant to resume.', 'rc-rocket' ),
-			'url'       => __( 'Safe mode is on for this request only, because of ?rcr_safe=1 in the URL.', 'rc-rocket' ),
-			'setting'   => __( 'Safe mode is on. Rhythm Speed Optimizer is not changing any page output.', 'rc-rocket' ),
-			'auto'      => __( 'Rhythm Speed Optimizer switched itself off after JavaScript errors from real visitors. Check the Safety tab.', 'rc-rocket' ),
+			'wp-config' => __( 'Safe mode is on via wp-config.php. Remove the RHYTHM_SPEED_SAFE_MODE constant to resume.', 'rhythm-speed-optimizer' ),
+			'url'       => __( 'Safe mode is on for this request only, because of ?rso_safe=1 in the URL.', 'rhythm-speed-optimizer' ),
+			'setting'   => __( 'Safe mode is on. Rhythm Speed Optimizer is not changing any page output.', 'rhythm-speed-optimizer' ),
+			'auto'      => __( 'Rhythm Speed Optimizer switched itself off after JavaScript errors from real visitors. Check the Safety tab.', 'rhythm-speed-optimizer' ),
 		];
 
 		printf(

@@ -2,12 +2,12 @@
 /**
  * Keep analytics cookies set from PHP from making pages uncacheable.
  *
- * @package RCRocket
+ * @package RhythmSpeed
  */
 
 declare( strict_types=1 );
 
-namespace RCRocket\Cache;
+namespace RhythmSpeed\Cache;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

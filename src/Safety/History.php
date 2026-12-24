@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Safety;
+namespace RhythmSpeed\Safety;
 
-use RCRocket\Support\Settings;
+use RhythmSpeed\Support\Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

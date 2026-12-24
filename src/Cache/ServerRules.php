@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Cache;
+namespace RhythmSpeed\Cache;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -31,38 +31,38 @@ final class ServerRules {
 		$relative = str_replace( ABSPATH, '', $this->cache_dir );
 
 		return <<<NGINX
-# RC Rocket — zero-PHP cache delivery.
+# Rhythm Speed Optimizer — zero-PHP cache delivery.
 # 1. Paste this block inside your `server { }` block, before any location.
 # If your host manages nginx for you (Kinsta, WP Engine, Pressable), these
 # rules are not applicable — the host already serves pages from its own cache.
 # Reload nginx after adding: nginx -t && systemctl reload nginx
 
-set \$rcr_skip 0;
-set \$rcr_device "desktop";
-set \$rcr_scheme "http";
+set \$rso_skip 0;
+set \$rso_device "desktop";
+set \$rso_scheme "http";
 
-if (\$scheme = https) { set \$rcr_scheme "https"; }
+if (\$scheme = https) { set \$rso_scheme "https"; }
 if (\$http_user_agent ~* "(Mobile|Android|Silk/|Kindle|BlackBerry|Opera Mini|Opera Mobi)") {
-    set \$rcr_device "mobile";
+    set \$rso_device "mobile";
 }
 
-if (\$request_method != GET) { set \$rcr_skip 1; }
-if (\$query_string != "")    { set \$rcr_skip 1; }
+if (\$request_method != GET) { set \$rso_skip 1; }
+if (\$query_string != "")    { set \$rso_skip 1; }
 if (\$http_cookie ~* "(wordpress_logged_in_|comment_author_|wp-postpass_|woocommerce_items_in_cart|woocommerce_cart_hash|wp_woocommerce_session_|edd_items_in_cart)") {
-    set \$rcr_skip 1;
+    set \$rso_skip 1;
 }
-if (\$uri ~* "^/(wp-admin|wp-login\\.php|wp-json|xmlrpc\\.php)") { set \$rcr_skip 1; }
+if (\$uri ~* "^/(wp-admin|wp-login\\.php|wp-json|xmlrpc\\.php)") { set \$rso_skip 1; }
 
-# RC Rocket writes a flat mirror of cached URLs here for the server to find.
-set \$rcr_file "/{$relative}/mirror/\$host/\$rcr_scheme/\$rcr_device\$uri/index.html";
-if (\$rcr_skip = 1) { set \$rcr_file "/rcr-no-cache"; }
+# Rhythm Speed Optimizer writes a flat mirror of cached URLs here for the server to find.
+set \$rso_file "/{$relative}/mirror/\$host/\$rso_scheme/\$rso_device\$uri/index.html";
+if (\$rso_skip = 1) { set \$rso_file "/rso-no-cache"; }
 
 # Serve pre-compressed bytes when the browser accepts them.
 gzip_static on;
 
 # 2. In your EXISTING `location / { }` block, replace its try_files line with:
 #
-#        try_files \$rcr_file \$uri \$uri/ /index.php?\$args;
+#        try_files \$rso_file \$uri \$uri/ /index.php?\$args;
 #
 #    Do not add a second `location /` — nginx refuses to start with two.
 NGINX;
@@ -72,7 +72,7 @@ NGINX;
 		$relative = ltrim( str_replace( ABSPATH, '', $this->cache_dir ), '/' );
 
 		return <<<APACHE
-# RC Rocket — zero-PHP cache delivery.
+# Rhythm Speed Optimizer — zero-PHP cache delivery.
 # Paste into .htaccess ABOVE the "# BEGIN WordPress" block.
 
 <IfModule mod_rewrite.c>
@@ -98,7 +98,7 @@ RewriteRule .* /{$relative}/mirror/%{HTTP_HOST}/https/desktop%{REQUEST_URI}/inde
 
 <IfModule mod_headers.c>
 <FilesMatch "\\.html\$">
-Header set X-RC-Rocket-Cache "SERVER"
+Header set X-Rhythm-Speed-Cache "SERVER"
 </FilesMatch>
 </IfModule>
 APACHE;
@@ -106,7 +106,7 @@ APACHE;
 
 	public function cloudflare_worker(): string {
 		return <<<'JS'
-// RC Rocket — edge cache worker.
+// Rhythm Speed Optimizer — edge cache worker.
 // Deploy on a route matching your site, e.g. example.com/*
 // Nothing purges this cache when content changes: copies simply expire
 // after EDGE_TTL seconds. Keep it short, or purge in Cloudflare after edits.
@@ -149,7 +149,7 @@ export default {
     let response = await cache.match(cacheKey);
     if (response) {
       response = new Response(response.body, response);
-      response.headers.set('X-RC-Rocket-Cache', 'EDGE-HIT');
+      response.headers.set('X-Rhythm-Speed-Cache', 'EDGE-HIT');
       return response;
     }
 
@@ -168,7 +168,7 @@ export default {
     if (shareable) {
       const cached = new Response(response.body, response);
       cached.headers.set('Cache-Control', 'public, max-age=0, s-maxage=' + EDGE_TTL);
-      cached.headers.set('X-RC-Rocket-Cache', 'EDGE-MISS');
+      cached.headers.set('X-Rhythm-Speed-Cache', 'EDGE-MISS');
       ctx.waitUntil(cache.put(cacheKey, cached.clone()));
       return cached;
     }

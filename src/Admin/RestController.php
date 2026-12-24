@@ -1,22 +1,22 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Admin;
+namespace RhythmSpeed\Admin;
 
-use RCRocket\Assets\Presets;
-use RCRocket\Assets\Registry;
-use RCRocket\Cache\Dropin;
-use RCRocket\Cache\Preloader;
-use RCRocket\Cache\ServerRules;
-use RCRocket\Cache\Store;
-use RCRocket\Container;
-use RCRocket\Integrations\Divi;
-use RCRocket\Media\MediaModule;
-use RCRocket\Safety\History;
-use RCRocket\Safety\SafetyModule;
-use RCRocket\Support\Hosting;
-use RCRocket\Support\SafeMode;
-use RCRocket\Support\Settings;
+use RhythmSpeed\Assets\Presets;
+use RhythmSpeed\Assets\Registry;
+use RhythmSpeed\Cache\Dropin;
+use RhythmSpeed\Cache\Preloader;
+use RhythmSpeed\Cache\ServerRules;
+use RhythmSpeed\Cache\Store;
+use RhythmSpeed\Container;
+use RhythmSpeed\Integrations\Divi;
+use RhythmSpeed\Media\MediaModule;
+use RhythmSpeed\Safety\History;
+use RhythmSpeed\Safety\SafetyModule;
+use RhythmSpeed\Support\Hosting;
+use RhythmSpeed\Support\SafeMode;
+use RhythmSpeed\Support\Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -28,19 +28,19 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class RestController {
 
-	private const NAMESPACE = 'rc-rocket/v1';
+	private const NAMESPACE = 'rhythm-speed/v1';
 
 	public function __construct( private Container $container, private array $modules ) {}
 
 	public function hooks(): void {
 		add_action( 'rest_api_init', [ $this, 'register_routes' ] );
-		add_action( 'admin_post_rcrocket_purge_all', [ $this, 'handle_purge_all' ] );
-		add_action( 'admin_post_rcrocket_purge_url', [ $this, 'handle_purge_url' ] );
-		add_action( 'admin_post_rcrocket_purge_post', [ $this, 'handle_purge_post' ] );
+		add_action( 'admin_post_rhythmspeed_purge_all', [ $this, 'handle_purge_all' ] );
+		add_action( 'admin_post_rhythmspeed_purge_url', [ $this, 'handle_purge_url' ] );
+		add_action( 'admin_post_rhythmspeed_purge_post', [ $this, 'handle_purge_post' ] );
 		add_filter( 'post_row_actions', [ $this, 'row_action' ], 10, 2 );
 		add_filter( 'page_row_actions', [ $this, 'row_action' ], 10, 2 );
 		add_action( 'admin_notices', [ $this, 'purged_notice' ] );
-		add_filter( 'removable_query_args', static fn( array $args ): array => array_merge( $args, [ 'rcrocket_purged' ] ) );
+		add_filter( 'removable_query_args', static fn( array $args ): array => array_merge( $args, [ 'rhythmspeed_purged' ] ) );
 	}
 
 	public function register_routes(): void {
@@ -271,7 +271,7 @@ final class RestController {
 			[
 				[
 					'methods'             => 'GET',
-					'callback'            => static fn() => rest_ensure_response( [ 'items' => \RCRocket\Media\Lcp::listing() ] ),
+					'callback'            => static fn() => rest_ensure_response( [ 'items' => \RhythmSpeed\Media\Lcp::listing() ] ),
 					'permission_callback' => $manage,
 				],
 				[
@@ -304,8 +304,8 @@ final class RestController {
 	public function get_presets(): \WP_REST_Response {
 		return rest_ensure_response(
 			[
-				'presets' => \RCRocket\Support\Presets::catalogue(),
-				'current' => (string) $this->container->get( 'settings' )->get( \RCRocket\Support\Presets::OPTION_PATH, '' ),
+				'presets' => \RhythmSpeed\Support\Presets::catalogue(),
+				'current' => (string) $this->container->get( 'settings' )->get( \RhythmSpeed\Support\Presets::OPTION_PATH, '' ),
 			]
 		);
 	}
@@ -315,8 +315,8 @@ final class RestController {
 		$settings = $this->container->get( 'settings' );
 		$name     = (string) $request->get_param( 'name' );
 
-		if ( ! \RCRocket\Support\Presets::apply( $settings, $name ) ) {
-			return new \WP_Error( 'rcrocket_unknown_preset', __( 'Unknown preset.', 'rc-rocket' ), [ 'status' => 400 ] );
+		if ( ! \RhythmSpeed\Support\Presets::apply( $settings, $name ) ) {
+			return new \WP_Error( 'rhythmspeed_unknown_preset', __( 'Unknown preset.', 'rhythm-speed-optimizer' ), [ 'status' => 400 ] );
 		}
 
 		return rest_ensure_response(
@@ -328,20 +328,20 @@ final class RestController {
 	}
 
 	public function get_database(): \WP_REST_Response {
-		/** @var \RCRocket\Database\DatabaseModule $database */
+		/** @var \RhythmSpeed\Database\DatabaseModule $database */
 		$database = $this->container->get( 'database' );
 
 		return rest_ensure_response(
 			[
 				'counts'   => $database->counts( (int) $this->container->get( 'settings' )->get( 'database.revisions_keep', 5 ) ),
 				'last_run' => $database->last_run(),
-				'next_run' => wp_next_scheduled( \RCRocket\Database\DatabaseModule::CRON_HOOK ) ?: null,
+				'next_run' => wp_next_scheduled( \RhythmSpeed\Database\DatabaseModule::CRON_HOOK ) ?: null,
 			]
 		);
 	}
 
 	public function clean_database( \WP_REST_Request $request ): \WP_REST_Response {
-		/** @var \RCRocket\Database\DatabaseModule $database */
+		/** @var \RhythmSpeed\Database\DatabaseModule $database */
 		$database = $this->container->get( 'database' );
 		$settings = $this->container->get( 'settings' );
 
@@ -516,9 +516,9 @@ final class RestController {
 	 * measuring script, so they are cleared for it to come back.
 	 */
 	public function reset_lcp(): \WP_REST_Response {
-		$removed = \RCRocket\Media\Lcp::reset();
+		$removed = \RhythmSpeed\Media\Lcp::reset();
 
-		\RCRocket\Plugin::instance()->purge_everything( 'manual' );
+		\RhythmSpeed\Plugin::instance()->purge_everything( 'manual' );
 
 		return rest_ensure_response( [ 'reset' => true, 'pages' => $removed ] );
 	}
@@ -566,7 +566,7 @@ final class RestController {
 		};
 
 		if ( $tuning( $settings->all() ) !== $tuning( $before ) ) {
-			$settings->set( \RCRocket\Support\Presets::OPTION_PATH, 'custom' );
+			$settings->set( \RhythmSpeed\Support\Presets::OPTION_PATH, 'custom' );
 		}
 
 		$settings->save();
@@ -595,8 +595,8 @@ final class RestController {
 			[
 				'cache'    => $store->stats(),
 				'dropin'   => $dropin->status(),
-				// User agents other plugins send past the cache (rcrocket_cache_reject_user_agents).
-				'extra_agents' => \RCRocket\Cache\Dropin::extra_agents(),
+				// User agents other plugins send past the cache (rhythmspeed_cache_reject_user_agents).
+				'extra_agents' => \RhythmSpeed\Cache\Dropin::extra_agents(),
 				'preload'  => $preloader->state(),
 				'divi'     => $divi->report(),
 				'fonts'    => $this->container->get( 'assets.fonts' )->report(),
@@ -628,10 +628,10 @@ final class RestController {
 		$purge = $this->container->get( 'cache.purge' );
 
 		$deleted = match ( $scope ) {
-			'url'     => \RCRocket\Plugin::instance()->purge_url( esc_url_raw( $value ) ),
+			'url'     => \RhythmSpeed\Plugin::instance()->purge_url( esc_url_raw( $value ) ),
 			'key'     => $store->delete_by_key( sanitize_text_field( $value ) ),
 			'expired' => $store->purge_expired(),
-			default   => \RCRocket\Plugin::instance()->purge_everything( 'manual' ),
+			default   => \RhythmSpeed\Plugin::instance()->purge_everything( 'manual' ),
 		};
 
 		return rest_ensure_response(
@@ -704,23 +704,23 @@ final class RestController {
 	// ------------------------------------------------------ admin-bar links
 
 	public function handle_purge_all(): void {
-		check_admin_referer( 'rcrocket_purge_all' );
+		check_admin_referer( 'rhythmspeed_purge_all' );
 
-		if ( ! \RCRocket\Plugin::can_purge_all() ) {
-			wp_die( esc_html__( 'You cannot clear the cache.', 'rc-rocket' ) );
+		if ( ! \RhythmSpeed\Plugin::can_purge_all() ) {
+			wp_die( esc_html__( 'You cannot clear the cache.', 'rhythm-speed-optimizer' ) );
 		}
 
-		\RCRocket\Plugin::instance()->purge_everything( 'manual' );
+		\RhythmSpeed\Plugin::instance()->purge_everything( 'manual' );
 
 		wp_safe_redirect( wp_get_referer() ?: admin_url() );
 		exit;
 	}
 
 	public function handle_purge_url(): void {
-		check_admin_referer( 'rcrocket_purge_url' );
+		check_admin_referer( 'rhythmspeed_purge_url' );
 
-		if ( ! \RCRocket\Plugin::can_purge_page() ) {
-			wp_die( esc_html__( 'You cannot clear the cache.', 'rc-rocket' ) );
+		if ( ! \RhythmSpeed\Plugin::can_purge_page() ) {
+			wp_die( esc_html__( 'You cannot clear the cache.', 'rhythm-speed-optimizer' ) );
 		}
 
 		$url = isset( $_GET['url'] ) ? esc_url_raw( rawurldecode( wp_unslash( (string) $_GET['url'] ) ) ) : '';
@@ -732,7 +732,7 @@ final class RestController {
 		}
 
 		if ( '' !== $url ) {
-			\RCRocket\Plugin::instance()->purge_url( $url );
+			\RhythmSpeed\Plugin::instance()->purge_url( $url );
 		}
 
 		wp_safe_redirect( $url ?: ( wp_get_referer() ?: admin_url() ) );
@@ -742,15 +742,15 @@ final class RestController {
 	public function handle_purge_post(): void {
 		$post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0;
 
-		check_admin_referer( 'rcrocket_purge_post_' . $post_id );
+		check_admin_referer( 'rhythmspeed_purge_post_' . $post_id );
 
-		if ( ! $post_id || ! \RCRocket\Plugin::can_purge_page() || ! current_user_can( 'edit_post', $post_id ) ) {
-			wp_die( esc_html__( 'You cannot clear the cache.', 'rc-rocket' ) );
+		if ( ! $post_id || ! \RhythmSpeed\Plugin::can_purge_page() || ! current_user_can( 'edit_post', $post_id ) ) {
+			wp_die( esc_html__( 'You cannot clear the cache.', 'rhythm-speed-optimizer' ) );
 		}
 
-		\RCRocket\Plugin::instance()->purge_post( $post_id );
+		\RhythmSpeed\Plugin::instance()->purge_post( $post_id );
 
-		wp_safe_redirect( add_query_arg( 'rcrocket_purged', $post_id, wp_get_referer() ?: admin_url( 'edit.php' ) ) );
+		wp_safe_redirect( add_query_arg( 'rhythmspeed_purged', $post_id, wp_get_referer() ?: admin_url( 'edit.php' ) ) );
 		exit;
 	}
 
@@ -764,32 +764,32 @@ final class RestController {
 			return $actions;
 		}
 
-		if ( ! \RCRocket\Plugin::can_purge_page() || ! current_user_can( 'edit_post', $post->ID ) ) {
+		if ( ! \RhythmSpeed\Plugin::can_purge_page() || ! current_user_can( 'edit_post', $post->ID ) ) {
 			return $actions;
 		}
 
-		$actions['rcrocket_purge'] = sprintf(
+		$actions['rhythmspeed_purge'] = sprintf(
 			'<a href="%s">%s</a>',
 			esc_url(
 				wp_nonce_url(
 					add_query_arg(
 						[
-							'action' => 'rcrocket_purge_post',
+							'action' => 'rhythmspeed_purge_post',
 							'post'   => $post->ID,
 						],
 						admin_url( 'admin-post.php' )
 					),
-					'rcrocket_purge_post_' . $post->ID
+					'rhythmspeed_purge_post_' . $post->ID
 				)
 			),
-			esc_html__( 'Clear cache', 'rc-rocket' )
+			esc_html__( 'Clear cache', 'rhythm-speed-optimizer' )
 		);
 
 		return $actions;
 	}
 
 	public function purged_notice(): void {
-		$post_id = isset( $_GET['rcrocket_purged'] ) ? absint( $_GET['rcrocket_purged'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
+		$post_id = isset( $_GET['rhythmspeed_purged'] ) ? absint( $_GET['rhythmspeed_purged'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
 
 		if ( ! $post_id || ! current_user_can( 'edit_post', $post_id ) ) {
 			return;
@@ -800,7 +800,7 @@ final class RestController {
 			esc_html(
 				sprintf(
 					/* translators: %s: post title */
-					__( 'Cache cleared for "%s".', 'rc-rocket' ),
+					__( 'Cache cleared for "%s".', 'rhythm-speed-optimizer' ),
 					get_the_title( $post_id )
 				)
 			)

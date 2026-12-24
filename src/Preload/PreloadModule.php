@@ -1,12 +1,12 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Preload;
+namespace RhythmSpeed\Preload;
 
-use RCRocket\Container;
-use RCRocket\Contracts\Module;
-use RCRocket\Support\SafeMode;
-use RCRocket\Support\Settings;
+use RhythmSpeed\Container;
+use RhythmSpeed\Contracts\Module;
+use RhythmSpeed\Support\SafeMode;
+use RhythmSpeed\Support\Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -69,7 +69,7 @@ final class PreloadModule implements Module {
 	}
 
 	public function label(): string {
-		return __( 'Preloading', 'rc-rocket' );
+		return __( 'Preloading', 'rhythm-speed-optimizer' );
 	}
 
 	public function defaults(): array {
@@ -164,7 +164,7 @@ final class PreloadModule implements Module {
 				static function ( $current ) use ( $mode, $eagerness, $safe ) {
 					// Core turns it off for logged-in users and plain
 					// permalinks. Respect both, and our own kill switch.
-					if ( null === $current || ! $safe->should_optimize() || \RCRocket\Support\PageOptions::off( 'preload_links' ) ) {
+					if ( null === $current || ! $safe->should_optimize() || \RhythmSpeed\Support\PageOptions::off( 'preload_links' ) ) {
 						return $current;
 					}
 
@@ -189,7 +189,7 @@ final class PreloadModule implements Module {
 		add_action(
 			'wp_footer',
 			static function () use ( $mode, $eagerness, $exclude, $safe ): void {
-				if ( ! $safe->should_optimize() || ! get_option( 'permalink_structure' ) || \RCRocket\Support\PageOptions::off( 'preload_links' ) ) {
+				if ( ! $safe->should_optimize() || ! get_option( 'permalink_structure' ) || \RhythmSpeed\Support\PageOptions::off( 'preload_links' ) ) {
 					return;
 				}
 

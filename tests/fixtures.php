@@ -62,7 +62,7 @@ const SCRIPT_MARKUP = <<<'HTML'
 <script src="https://example.com/wp-content/themes/Divi/js/scripts.min.js" id="divi-custom-script-js"></script>
 <script src="https://connect.facebook.net/en_US/fbevents.js"></script>
 <script type="application/ld+json">{"@type":"Organization"}</script>
-<script id="rcr-beacon">console.log('ours');</script>
+<script id="rso-beacon">console.log('ours');</script>
 <script>var inline = 1;</script>
 </body>
 HTML;

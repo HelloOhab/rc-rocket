@@ -4,13 +4,13 @@ require __DIR__ . '/fixtures.php';
 
 $src = __DIR__ . '/../src';
 require "$src/Autoloader.php";
-RCRocket\Autoloader::register( 'RCRocket', $src );
+RhythmSpeed\Autoloader::register( 'RhythmSpeed', $src );
 
-use RCRocket\Cache\Key;
-use RCRocket\Cache\ServerRules;
-use RCRocket\Support\Hosting;
-use RCRocket\Support\Settings;
-use RCRocket\Safety\SafetyModule;
+use RhythmSpeed\Cache\Key;
+use RhythmSpeed\Cache\ServerRules;
+use RhythmSpeed\Support\Hosting;
+use RhythmSpeed\Support\Settings;
+use RhythmSpeed\Safety\SafetyModule;
 
 // ============ 14. Host detection: the thing all 30 sites depend on ============
 
@@ -26,7 +26,7 @@ ok( 'host: kinsta is detected', 'kinsta' === $kinsta->id(), $kinsta->id() );
 ok( 'host: kinsta owns the page cache', $kinsta->manages_page_cache() );
 ok( 'host: kinsta server config is not editable', ! $kinsta->can_edit_server_config() );
 ok( 'host: kinsta report explains itself', str_contains( $kinsta->report()['reason'], 'server-level page cache' ) );
-ok( 'host: image conversion is refused on kinsta', ! RCRocket\Media\MediaModule::conversion_allowed( $kinsta ) );
+ok( 'host: image conversion is refused on kinsta', ! RhythmSpeed\Media\MediaModule::conversion_allowed( $kinsta ) );
 
 // A purge with no Kinsta internals present must fail quietly, never fatally.
 $purged = $kinsta->purge_host_cache();
@@ -34,13 +34,13 @@ ok( 'host: purge degrades without fataling', is_bool( $purged ) );
 
 // ============ 15. Server rules ============
 
-$rules = new ServerRules( '/wp/wp-content/cache/rc-rocket' );
+$rules = new ServerRules( '/wp/wp-content/cache/rhythm-speed-optimizer' );
 $all   = $rules->all();
 
 ok( 'rules: all three targets exist', isset( $all['nginx'], $all['apache'], $all['cloudflare'] ) );
 ok( 'rules: no stale variable names survive the rename',
 	! str_contains( $all['nginx'], '$hp_' ), 'nginx snippet still uses $hp_' );
-ok( 'rules: nginx uses our variables', str_contains( $all['nginx'], '$rcr_skip' ) );
+ok( 'rules: nginx uses our variables', str_contains( $all['nginx'], '$rso_skip' ) );
 ok( 'rules: nginx skips logged-in cookies', str_contains( $all['nginx'], 'wordpress_logged_in_' ) );
 ok( 'rules: nginx skips query strings', str_contains( $all['nginx'], 'query_string' ) );
 ok( 'rules: apache guards on cookies', str_contains( $all['apache'], 'wp_woocommerce_session_' ) );

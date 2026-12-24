@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Support;
+namespace RhythmSpeed\Support;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -16,9 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * plugin over FTP.
  *
  * Three ways in, in order of precedence:
- *   1. define( 'RC_ROCKET_SAFE_MODE', true ) in wp-config.php — survives a
+ *   1. define( 'RHYTHM_SPEED_SAFE_MODE', true ) in wp-config.php — survives a
  *      broken database and a locked-out admin.
- *   2. ?rcr_safe=1 on any URL — for checking whether RC Rocket is the cause of
+ *   2. ?rso_safe=1 on any URL — for checking whether Rhythm Speed Optimizer is the cause of
  *      something without changing any setting.
  *   3. The master toggle in the admin.
  */
@@ -34,9 +34,9 @@ final class SafeMode {
 	 * exists for — useless. Runtime state gets its own option and never
 	 * touches settings.
 	 */
-	public const STATE_OPTION = 'rcrocket_auto_safe_mode';
+	public const STATE_OPTION = 'rhythmspeed_auto_safe_mode';
 
-	public const EXPIRED_HOOK = 'rc-rocket/safe-mode/expired';
+	public const EXPIRED_HOOK = 'rhythm-speed/safe-mode/expired';
 
 	private ?bool $active = null;
 
@@ -92,15 +92,15 @@ final class SafeMode {
 		}
 
 		/** @param bool $optimize */
-		return (bool) apply_filters( 'rc-rocket/should_optimize', true );
+		return (bool) apply_filters( 'rhythm-speed/should_optimize', true );
 	}
 
 	public function reason(): string {
-		if ( defined( 'RC_ROCKET_SAFE_MODE' ) && RC_ROCKET_SAFE_MODE ) {
+		if ( defined( 'RHYTHM_SPEED_SAFE_MODE' ) && RHYTHM_SPEED_SAFE_MODE ) {
 			return 'wp-config';
 		}
 
-		if ( isset( $_GET['rcr_safe'] ) && '0' !== (string) $_GET['rcr_safe'] ) { // phpcs:ignore
+		if ( self::asked_in_url() ) { // phpcs:ignore
 			return 'url';
 		}
 
@@ -138,7 +138,7 @@ final class SafeMode {
 		$this->active = null;
 
 		if ( $was_tripped ) {
-			do_action( 'rc-rocket/safe-mode/changed', false, 'released' );
+			do_action( 'rhythm-speed/safe-mode/changed', false, 'released' );
 		}
 	}
 
@@ -174,18 +174,18 @@ final class SafeMode {
 
 			// Cached pages still carry the optimization that broke them. Safe
 			// mode that only reaches uncached pages is not safe mode.
-			do_action( 'rc-rocket/safe-mode/changed', true, $why );
+			do_action( 'rhythm-speed/safe-mode/changed', true, $why );
 		}
 
 		return (bool) $updated;
 	}
 
 	private function resolve(): bool {
-		if ( defined( 'RC_ROCKET_SAFE_MODE' ) && RC_ROCKET_SAFE_MODE ) {
+		if ( defined( 'RHYTHM_SPEED_SAFE_MODE' ) && RHYTHM_SPEED_SAFE_MODE ) {
 			return true;
 		}
 
-		if ( isset( $_GET['rcr_safe'] ) && '0' !== (string) $_GET['rcr_safe'] ) { // phpcs:ignore
+		if ( self::asked_in_url() ) { // phpcs:ignore
 			return true;
 		}
 
@@ -194,5 +194,16 @@ final class SafeMode {
 		}
 
 		return $this->auto_until() > time();
+	}
+
+	/** ?rso_safe=1, or the parameter under the old name, which people still have bookmarked. */
+	private static function asked_in_url(): bool {
+		foreach ( [ 'rso_safe', Legacy::SAFE_ARG ] as $arg ) {
+			if ( isset( $_GET[ $arg ] ) && '0' !== (string) $_GET[ $arg ] ) { // phpcs:ignore WordPress.Security.NonceVerification
+				return true;
+			}
+		}
+
+		return false;
 	}
 }

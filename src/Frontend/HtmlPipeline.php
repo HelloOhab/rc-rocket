@@ -1,10 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Frontend;
+namespace RhythmSpeed\Frontend;
 
-use RCRocket\Support\Logger;
-use RCRocket\Support\SafeMode;
+use RhythmSpeed\Support\Logger;
+use RhythmSpeed\Support\SafeMode;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -68,7 +68,7 @@ final class HtmlPipeline {
 			 *
 			 * @param string $html
 			 */
-			$html = (string) apply_filters( 'rc-rocket/html', $html );
+			$html = (string) apply_filters( 'rhythm-speed/html', $html );
 		} catch ( \Throwable $e ) {
 			// A rewrite that throws must never take the page with it. Serve the
 			// original markup and record why.
@@ -99,7 +99,7 @@ final class HtmlPipeline {
 
 		if ( $this->debug_comment ) {
 			$html .= sprintf(
-				"\n<!-- RC Rocket · optimized in %.1fms -->",
+				"\n<!-- Rhythm Speed Optimizer · optimized in %.1fms -->",
 				( microtime( true ) - $this->began ) * 1000
 			);
 		}

@@ -1,17 +1,17 @@
 <?php
 /**
  * Extra user agents other plugins send past the page cache
- * (rcrocket_cache_reject_user_agents, 0.13.0): read when the config is
+ * (rhythmspeed_cache_reject_user_agents, 0.13.0): read when the config is
  * written, checked by the drop-in on every request, shown on the settings page.
  */
 require __DIR__ . '/stubs.php';
 
 $src = __DIR__ . '/../src';
 require "$src/Autoloader.php";
-RCRocket\Autoloader::register( 'RCRocket', $src );
+RhythmSpeed\Autoloader::register( 'RhythmSpeed', $src );
 
-use RCRocket\Cache\Dropin;
-use RCRocket\Cache\Key;
+use RhythmSpeed\Cache\Dropin;
+use RhythmSpeed\Cache\Key;
 
 $GLOBALS['stub_run_filters'] = true;
 
@@ -27,7 +27,7 @@ ok( 'drop-in: GPTBot cached without extras', null === Key::bypass_reason( $gpt, 
 
 // Another plugin asks.
 add_filter(
-	'rcrocket_cache_reject_user_agents',
+	'rhythmspeed_cache_reject_user_agents',
 	static function ( $agents ) {
 		$agents[] = [ 'agent' => 'GPTBot', 'by' => 'Scale with AI' ];
 		$agents[] = [ 'agent' => 'ClaudeBot', 'by' => 'Scale with AI' ];
@@ -55,7 +55,7 @@ ok( 'drop-in: the person\'s own list still works', 'excluded-agent' === Key::byp
 ok( 'drop-in: a broken extras value is ignored', null === Key::bypass_reason( $person, [], array_merge( $config, [ 'extra_agents' => 'GPTBot' ] ) ) );
 
 // The config file carries them, so the drop-in sees them on the next request (no purge).
-$dir = sys_get_temp_dir() . '/rcrocket-run12-' . getmypid();
+$dir = sys_get_temp_dir() . '/rhythmspeed-run12-' . getmypid();
 @mkdir( $dir, 0777, true );
 $dropin = new Dropin( $dir );
 ok( 'config: written', $dropin->write_config( [ 'enabled' => true, 'excluded_agents' => [ 'facebookexternalhit' ] ] ) );
@@ -64,7 +64,7 @@ ok( 'config: extra_agents written apart from the person\'s list', $extra === $wr
 ok( 'config: a setting cannot smuggle extras in', true === $dropin->write_config( [ 'enabled' => true, 'extra_agents' => [ [ 'agent' => 'Mozilla', 'by' => 'x' ] ] ] ) && ( include $dir . '/config.php' )['extra_agents'] === $extra );
 
 // Removed by the other plugin: gone at the next config write.
-$GLOBALS['filters']['rcrocket_cache_reject_user_agents'] = [];
+$GLOBALS['filters']['rhythmspeed_cache_reject_user_agents'] = [];
 $dropin->write_config( [ 'enabled' => true ] );
 ok( 'config: removed again', [] === ( include $dir . '/config.php' )['extra_agents'] );
 
@@ -85,8 +85,8 @@ ok( 'cache module: reads the same extra agents as the drop-in', str_contains( $m
 $js = (string) file_get_contents( __DIR__ . '/../assets/admin/app.js' );
 ok( 'settings page: shows the extra agents and who added them', str_contains( $js, 'extraAgentsLine(x.extra_agents)' ) && str_contains( $js, '" (added by " + who + ")"' ) && str_contains( $js, 'createElement(K, { settings: t, update: b, status: s })' ) );
 $rest = (string) file_get_contents( __DIR__ . '/../src/Admin/RestController.php' );
-ok( 'status: extra_agents reported', str_contains( $rest, "'extra_agents' => \\RCRocket\\Cache\\Dropin::extra_agents()" ) );
+ok( 'status: extra_agents reported', str_contains( $rest, "'extra_agents' => \\RhythmSpeed\\Cache\\Dropin::extra_agents()" ) );
 $plugin = (string) file_get_contents( __DIR__ . '/../src/Plugin.php' );
-ok( 'action: rcrocket_refresh_cache_config writes the config again', str_contains( $plugin, "add_action( 'rcrocket_refresh_cache_config', [ \$this, 'refresh_cache_config' ] )" ) );
+ok( 'action: rhythmspeed_refresh_cache_config writes the config again', str_contains( $plugin, "add_action( 'rhythmspeed_refresh_cache_config', [ \$this, 'refresh_cache_config' ] )" ) );
 
 report();

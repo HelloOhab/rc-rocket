@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Cache;
+namespace RhythmSpeed\Cache;
 
-use RCRocket\Support\Logger;
+use RhythmSpeed\Support\Logger;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -46,10 +46,10 @@ final class Purge {
 		add_action( 'woocommerce_product_set_stock', [ $this, 'on_product' ], 10, 1 );
 		add_action( 'woocommerce_variation_set_stock', [ $this, 'on_product' ], 10, 1 );
 
-		// Public API: do_action( 'rc-rocket/purge/key', 'post-42' ).
-		add_action( 'rc-rocket/purge/key', [ $this, 'key' ], 10, 1 );
-		add_action( 'rc-rocket/purge/url', [ $this, 'url' ], 10, 1 );
-		add_action( 'rc-rocket/purge/all', [ $this, 'all' ] );
+		// Public API: do_action( 'rhythm-speed/purge/key', 'post-42' ).
+		add_action( 'rhythm-speed/purge/key', [ $this, 'key' ], 10, 1 );
+		add_action( 'rhythm-speed/purge/url', [ $this, 'url' ], 10, 1 );
+		add_action( 'rhythm-speed/purge/all', [ $this, 'all' ] );
 
 		add_action( 'shutdown', [ $this, 'run_queue' ], PHP_INT_MAX );
 	}
@@ -131,7 +131,7 @@ final class Purge {
 		// same URL key, so one key purge clears them all.
 		$deleted = $this->store->delete_by_key( Key::url_key( $host, $uri ) );
 
-		do_action( 'rc-rocket/cache/purged', 'url', $deleted, $this->store->take_deleted_urls() );
+		do_action( 'rhythm-speed/cache/purged', 'url', $deleted, $this->store->take_deleted_urls() );
 
 		return $deleted;
 	}
@@ -148,7 +148,7 @@ final class Purge {
 			$this->queued_keys = [];
 
 			$this->logger->debug( 'Full cache flush', [ 'entries' => $deleted ] );
-			do_action( 'rc-rocket/cache/purged', 'all', $deleted, [] );
+			do_action( 'rhythm-speed/cache/purged', 'all', $deleted, [] );
 
 			return $deleted;
 		}
@@ -167,7 +167,7 @@ final class Purge {
 
 		$this->queued_keys = [];
 
-		do_action( 'rc-rocket/cache/purged', 'keys', $deleted, $this->store->take_deleted_urls() );
+		do_action( 'rhythm-speed/cache/purged', 'keys', $deleted, $this->store->take_deleted_urls() );
 
 		return $deleted;
 	}

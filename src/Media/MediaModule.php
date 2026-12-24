@@ -1,16 +1,16 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Media;
+namespace RhythmSpeed\Media;
 
-use RCRocket\Container;
-use RCRocket\Contracts\Module;
-use RCRocket\Frontend\HtmlPipeline;
-use RCRocket\Support\Context;
-use RCRocket\Support\Hosting;
-use RCRocket\Support\PageOptions;
-use RCRocket\Support\SafeMode;
-use RCRocket\Support\Settings;
+use RhythmSpeed\Container;
+use RhythmSpeed\Contracts\Module;
+use RhythmSpeed\Frontend\HtmlPipeline;
+use RhythmSpeed\Support\Context;
+use RhythmSpeed\Support\Hosting;
+use RhythmSpeed\Support\PageOptions;
+use RhythmSpeed\Support\SafeMode;
+use RhythmSpeed\Support\Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -34,14 +34,14 @@ final class MediaModule implements Module {
 
 	// v2: the first cache stored "unknown" for every http:// address of an
 	// uploaded image, which the lookup now resolves.
-	private const DIMENSION_CACHE = 'rcrocket_image_dimensions_v2';
+	private const DIMENSION_CACHE = 'rhythmspeed_image_dimensions_v2';
 
 	public function id(): string {
 		return 'media';
 	}
 
 	public function label(): string {
-		return __( 'Media', 'rc-rocket' );
+		return __( 'Media', 'rhythm-speed-optimizer' );
 	}
 
 	public function defaults(): array {
@@ -87,14 +87,14 @@ final class MediaModule implements Module {
 			return;
 		}
 
-		add_filter( 'rc-rocket/html', function ( string $html ) use ( $container ): string {
+		add_filter( 'rhythm-speed/html', function ( string $html ) use ( $container ): string {
 			return $this->rewrite( $html, $container );
 		}, 10 );
 
 		// After images, before scripts are delayed: the video loader must
 		// survive the delay pass, which is why it is emitted with an id the
 		// delay exclusion list already knows about.
-		add_filter( 'rc-rocket/html', function ( string $html ) use ( $container ): string {
+		add_filter( 'rhythm-speed/html', function ( string $html ) use ( $container ): string {
 			/** @var Settings $settings */
 			$settings = $container->get( 'settings' );
 			$config   = (array) $settings->get( 'media.video', [] );
@@ -108,7 +108,7 @@ final class MediaModule implements Module {
 
 		// Vimeo and YouTube arrive as iframes, which the video rewriter above
 		// does not and should not match.
-		add_filter( 'rc-rocket/html', function ( string $html ) use ( $container ): string {
+		add_filter( 'rhythm-speed/html', function ( string $html ) use ( $container ): string {
 			/** @var Settings $settings */
 			$settings = $container->get( 'settings' );
 			$config   = (array) $settings->get( 'media.video', [] );
@@ -146,7 +146,7 @@ final class MediaModule implements Module {
 			$container->get( 'divi' )->when_active(
 				static function (): void {
 					add_filter(
-						'rc-rocket/html',
+						'rhythm-speed/html',
 						static function ( string $html ): string {
 							return PageOptions::off( 'lazy_backgrounds' ) ? $html : ( new Backgrounds() )->rewrite( $html );
 						},
@@ -171,7 +171,7 @@ final class MediaModule implements Module {
 		// After scripts are delayed, so the measuring script is never held
 		// back until an interaction that ends the measurement.
 		add_filter(
-			'rc-rocket/html',
+			'rhythm-speed/html',
 			static function ( string $html ) use ( $lcp ): string {
 				// Logged-in pages have the admin bar and are never cached:
 				// measure what visitors see.
@@ -184,12 +184,12 @@ final class MediaModule implements Module {
 		// report comes from a visitor, so this never clears the whole host
 		// cache; where the host cannot clear one page the copy just expires.
 		add_action(
-			'rc-rocket/lcp/measured',
+			'rhythm-speed/lcp/measured',
 			static function ( string $key, string $device, string $page ): void {
 				if ( str_starts_with( $key, 'post:' ) ) {
-					\RCRocket\Plugin::instance()->purge_post( (int) substr( $key, 5 ), false );
+					\RhythmSpeed\Plugin::instance()->purge_post( (int) substr( $key, 5 ), false );
 				} elseif ( '' !== $page && str_starts_with( $page, '/' ) ) {
-					\RCRocket\Plugin::instance()->purge_url( home_url( $page ), false );
+					\RhythmSpeed\Plugin::instance()->purge_url( home_url( $page ), false );
 				}
 			},
 			10,

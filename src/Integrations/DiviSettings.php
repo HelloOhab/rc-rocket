@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Integrations;
+namespace RhythmSpeed\Integrations;
 
-use RCRocket\Support\Settings;
+use RhythmSpeed\Support\Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * again, and without a switch.
  *
  * A plugin that ignores all this ends up doing one of two unhelpful things:
- * duplicating work that is already done, or quietly fighting it. So RC Rocket
+ * duplicating work that is already done, or quietly fighting it. So Rhythm Speed Optimizer
  * reads those settings and reports where its own features are redundant, where
  * they conflict, and where Divi has left something switched off that it should
  * not have.
@@ -123,9 +123,9 @@ final class DiviSettings {
 		}
 
 		foreach ( $keys as $key ) {
-			$value = et_get_option( $key, 'rcr-missing' );
+			$value = et_get_option( $key, 'rso-missing' );
 
-			if ( 'rcr-missing' === $value ) {
+			if ( 'rso-missing' === $value ) {
 				continue;
 			}
 
@@ -148,7 +148,7 @@ final class DiviSettings {
 	}
 
 	/**
-	 * Where RC Rocket and Divi are about to do the same job, or fight over one.
+	 * Where Rhythm Speed Optimizer and Divi are about to do the same job, or fight over one.
 	 *
 	 * @return array<int, array{severity:string, label:string, detail:string}>
 	 */

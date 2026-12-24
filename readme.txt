@@ -4,7 +4,7 @@ Tags: divi, performance, core web vitals, assets, kinsta
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.13.0
+Stable tag: 0.14.0
 License: GPLv2 or later
 
 Performance tuning built around Divi 4 and Divi 5, including managed hosts that
@@ -74,7 +74,7 @@ Divi are locked unless you force them.
 
 = Per-page options =
 
-An Rhythm Speed Optimizer box in the editor sidebar of every page, post and project:
+A Rhythm Speed Optimizer box in the editor sidebar of every page, post and project:
 never cache this page, and switch any optimization off for that page only —
 lazy loading of images, iframes and Divi backgrounds, video handling, defer, delay, lazy render, local fonts, Divi
 library unloading, asset rules and link preloading. Options switched off
@@ -83,7 +83,7 @@ choices.
 
 = Safety net =
 
-* Safe mode via a toggle, a `?rcr_safe=1` URL, or a wp-config constant.
+* Safe mode via a toggle, a `?rso_safe=1` URL, or a wp-config constant.
 * Every settings change is recorded with a readable diff and one-click rollback.
 * A beacon reports JavaScript errors from real visitors. If several distinct
   errors are each seen by more than one visitor, Rhythm Speed Optimizer disables itself
@@ -109,8 +109,14 @@ Switch it off under Safety.
 
 == Changelog ==
 
+= 0.14.0 =
+* Renamed everywhere: the old name is gone from the admin, the page source (ids, classes, script types, response headers), wp-config.php, the cache and upload folders, the database, the WP-CLI command (`wp rhythm-speed-optimizer`), the update repository and the release zip.
+* Nothing to do on each site. On its first request after the update the plugin copies its settings, per-page switches, history and safety data to the new names, replaces its cache drop-in, clears the page cache once and points WordPress at its new main file. The old copies are kept for a week (so a rollback still has its settings) and then removed.
+* The plugin folder moves to `rhythm-speed-optimizer` with the next update after this one; WordPress keeps it active through the move.
+* Old names still work where other code may use them: `RC_ROCKET_*` constants in wp-config.php, the `rcrocket_cache_reject_user_agents` filter (Scale with AI), the `rcrocket_refresh_cache_config` and `rc-rocket/purge/*` actions, and `?rcr_safe=1`.
+
 = 0.13.0 =
-* New: other plugins can send certain user agents past the page cache with the `rcrocket_cache_reject_user_agents` filter (for example Scale with AI, so AI bots reach WordPress and are counted). Each entry says who asked, and Caching → Exclusions shows the list and who added it. The agents are written into the drop-in config and checked on every request, so no cache purge is needed; the other plugin calls `do_action( 'rcrocket_refresh_cache_config' )` when its list changes. The site's own excluded agents setting is never edited.
+* New: other plugins can send certain user agents past the page cache with the `rhythmspeed_cache_reject_user_agents` filter (for example Scale with AI, so AI bots reach WordPress and are counted). Each entry says who asked, and Caching → Exclusions shows the list and who added it. The agents are written into the drop-in config and checked on every request, so no cache purge is needed; the other plugin calls `do_action( 'rhythmspeed_refresh_cache_config' )` when its list changes. The site's own excluded agents setting is never edited.
 
 = 0.12.9 =
 * Renamed: the plugin is now called Rhythm Speed Optimizer in WordPress (plugin list, admin menu, editor box, notices, update screen). Folder, settings, update channel and wp-config constants are unchanged, so nothing needs reconfiguring.
@@ -139,7 +145,7 @@ Switch it off under Safety.
   hosts' stylesheets, print stylesheets and links marked data-no-optimize
   are left alone. Per-page switch in the editor box; a safelist for CSS
   that must always be kept; System check reports pages prepared.
-* New: the RC Rocket CSS service (optional), like WP Rocket's. A small
+* New: the Rhythm Speed Optimizer CSS service (optional), like WP Rocket's. A small
   Vercel function (service/used-css in this repository) loads the page in
   headless Chrome at phone and desktop size, scrolls it and opens the
   mobile menu, keeps the selectors that match the rendered page, and trims
@@ -147,8 +153,8 @@ Switch it off under Safety.
   result; when the service is not set up or does not answer, the site
   trims the CSS itself. On the beta home pages: 93% and 71% of the CSS
   removed (79% and 58% on the site), pixel-identical before interaction.
-  Set the address and key on the Assets tab or as RC_ROCKET_CSS_SERVICE
-  and RC_ROCKET_CSS_KEY in wp-config.php. The key is HTTPS-only and left
+  Set the address and key on the Assets tab or as RHYTHM_SPEED_CSS_SERVICE
+  and RHYTHM_SPEED_CSS_KEY in wp-config.php. The key is HTTPS-only and left
   out of settings exports.
 * Managed the way WP Rocket manages its used CSS:
   - Password-protected pages are never trimmed (the CSS would be learned
@@ -198,7 +204,7 @@ From updating the three beta sites to 0.12.5.
   coming back without critical CSS is cached normally again after six
   tries, so nothing can get stuck clearing itself.
 * Fix: the System check now reads Divi's Critical CSS switch correctly.
-* Fix: right after updating RC Rocket, WordPress no longer offers the
+* Fix: right after updating Rhythm Speed Optimizer, WordPress no longer offers the
   version that was just installed as an update (it did for up to 12
   hours).
 
@@ -206,7 +212,7 @@ From updating the three beta sites to 0.12.5.
 From checking 0.12.4 on the three beta sites.
 * Fix: on Kinsta, the 0.12.4 fix was not enough. Kinsta's server and edge
   caches ignore "don't cache" headers, so a Divi page rendered while Divi
-  was rebuilding its CSS was still stored for up to a day. RC Rocket now
+  was rebuilding its CSS was still stored for up to a day. Rhythm Speed Optimizer now
   also clears that one page from Kinsta's cache about 30 seconds later (on
   the next scheduled-task run), so the next visitor gets and caches the
   proper page. Nothing else is purged.
@@ -218,12 +224,12 @@ From comparing three Divi sites after the 0.12.3 update.
   a theme option save or a cache purge). That copy has no critical CSS, so
   the page loaded unstyled and then jumped: layout shift of 0.18 to 0.69
   measured on Divi 4 and Divi 5 sites, until someone cleared the cache
-  again. RC Rocket now spots such a page and tells Kinsta, its own cache
+  again. Rhythm Speed Optimizer now spots such a page and tells Kinsta, its own cache
   and other page caches not to store it; the next visit gets the proper
   page. Nothing changes for pages Divi rendered normally.
 
 = 0.12.3 =
-From switching a Divi 4 site from WP Rocket to RC Rocket.
+From switching a Divi 4 site from WP Rocket to Rhythm Speed Optimizer.
 * New: the Meta Pixel and Hotjar snippets pasted into a page (Divi →
   Integration, WPCode and the like) now wait for the visitor's first
   scroll, tap or keypress, like Google Tag Manager already did. On a Divi 4
@@ -232,12 +238,12 @@ From switching a Divi 4 site from WP Rocket to RC Rocket.
   script on the page calls it straight away (for example a form that sends
   a "Lead" event to fbq), so nothing breaks. Part of "Also delay tracking
   snippets and invisible reCAPTCHA" on the JavaScript tab, on by default.
-* New: updates work with no setup. RC Rocket now finds new versions in
+* New: updates work with no setup. Rhythm Speed Optimizer now finds new versions in
   its public GitHub repository by itself, like any other plugin, so
   nothing has to be added to wp-config.php. Sites on 0.12.2 or older need
   this version uploaded by hand once; after that they update themselves.
 * New: "Get test versions early" (Safety tab → Updates) puts a test site on
-  the beta channel, replacing the RC_ROCKET_UPDATE_CHANNEL line. Settings
+  the beta channel, replacing the RHYTHM_SPEED_UPDATE_CHANNEL line. Settings
   imported from another site never change this. wp-config.php constants
   still work and take priority.
 
@@ -247,11 +253,11 @@ From testing 0.12.1 on rhythmco.com (Divi 5) and americanhomesiding.com (Divi 4)
   image as a poster. The automatic poster only read Divi 4 shortcodes, and
   without a poster the video loads in full before the hero paints. On a
   Divi 5 home page with a 2.6 MB hero video the phone hero showed at 8.5 s
-  with RC Rocket on; with the poster in place the phone score matched
-  RC Rocket off. The poster is now read from Divi 5 layouts automatically.
+  with Rhythm Speed Optimizer on; with the poster in place the phone score matched
+  Rhythm Speed Optimizer off. The poster is now read from Divi 5 layouts automatically.
 * Fixed: on Divi 5, "Hold the video back until it can play well" would have
   left the video unplayable, because Divi 5 loads the source from data-src.
-* Fixed: Dashboard > Updates > Check again now also refreshes RC Rocket's
+* Fixed: Dashboard > Updates > Check again now also refreshes Rhythm Speed Optimizer's
   own update check, so a new release shows up straight away instead of up
   to 6 hours later.
 
@@ -260,9 +266,9 @@ From testing on a Divi 4 and a Divi 5 site on Kinsta.
 * New: Easy view, the default screen. One page for people who manage a
   site but do not build it: is the site healthy (System check results in
   plain words, most important first, technical details folded away), how
-  hard RC Rocket should work (Careful, Recommended, Fastest), clear the
+  hard Rhythm Speed Optimizer should work (Careful, Recommended, Fastest), clear the
   cache, and what to do when something looks wrong (open a page without
-  RC Rocket, switch Safe mode on and off). Advanced has every setting, as
+  Rhythm Speed Optimizer, switch Safe mode on and off). Advanced has every setting, as
   before. The choice is remembered per person.
 * Fixed: on real sites every Divi-specific part of the cache module and
   Divi background lazy loading never switched on. Modules start before
@@ -290,7 +296,7 @@ From testing on a Divi 4 and a Divi 5 site on Kinsta.
   to Custom.
 * New: "Don't let tracking cookies block caching" (Cache tab, on by
   default). A page that sets a cookie from the server is never cached by
-  Kinsta, WP Engine, Cloudflare or RC Rocket, and Meta Pixel for WordPress
+  Kinsta, WP Engine, Cloudflare or Rhythm Speed Optimizer, and Meta Pixel for WordPress
   sets _fbp and _fbc that way on every page, so every visitor got an
   uncached page. Those cookies are now removed from pages for logged-out
   visitors; the pixel still sets them in the browser. With pages cached,
@@ -298,7 +304,7 @@ From testing on a Divi 4 and a Divi 5 site on Kinsta.
   misses; browser pixel events are unaffected. The cookie list is editable.
 * Fixed: images whose class merely contained "skip-lazy" or "no-lazy",
   such as Divi Supreme's dsm-skip-lazyload on every carousel and card
-  image, were loaded straight away. RC Rocket switches WordPress's own lazy
+  image, were loaded straight away. Rhythm Speed Optimizer switches WordPress's own lazy
   loading off, so they had none at all: a portfolio page downloaded 4 MB
   (phone) to 7 MB (desktop) more before anyone scrolled. Those two
   exclusions now match whole class names only; other exclusions (file
@@ -327,10 +333,10 @@ Security
   URL carries a query (?resize=, ?ver=) is no longer preloaded, rather than
   preloading a different file.
 * "Update URI" added to the plugin header: WordPress no longer asks
-  wordpress.org about a plugin named rc-rocket (the name is not reserved
+  wordpress.org about a plugin named rhythm-speed-optimizer (the name is not reserved
   there), and any such entry is dropped. Update manifests and packages must
   be served over HTTPS (an http:// manifest is logged and ignored: check
-  RC_ROCKET_UPDATE_URL on every site before upgrading). The update check
+  RHYTHM_SPEED_UPDATE_URL on every site before upgrading). The update check
   gives up after 10 seconds, not 20.
 * Settings arriving from the admin, an imported file, a rollback or a
   preset keep only values of the expected type. A malformed file could
@@ -418,7 +424,7 @@ Fixes from speed testing the staging site.
 = 0.11.2 =
 Diagnostics for the errors and the cache bypass seen on the staging site.
 * New System check: "jQuery loading". It reads the home page as visitors get
-  it and says whether jQuery is deferred and by whom (RC Rocket/WordPress,
+  it and says whether jQuery is deferred and by whom (Rhythm Speed Optimizer/WordPress,
   or Divi's "Defer jQuery And jQuery Migrate" or another plugin), and
   whether code in the page calls jQuery while it is still a stand-in: the
   cause of "jQuery(...).on is not a function" and "$(...).on is not a
@@ -469,7 +475,7 @@ Fixes from a full code review.
   rows, columns and modules below the first three sections load when the
   visitor scrolls near them. Off in the Safe preset, and switchable per
   page.
-* New: RC Rocket for AI assistants. Thirteen abilities through the
+* New: Rhythm Speed Optimizer for AI assistants. Thirteen abilities through the
   WordPress Abilities API, available as MCP tools with the MCP Adapter
   plugin.
 * The hero beacon accepts reports only with the page's daily token and
@@ -479,14 +485,14 @@ Fixes from a full code review.
 
 = 0.10.0 =
 * Fixed: on Kinsta, "Clear this page" in the admin bar now clears Kinsta's
-  cached copy of the page. It used to clear only RC Rocket's own cache,
+  cached copy of the page. It used to clear only Rhythm Speed Optimizer's own cache,
   which Kinsta sites do not use, so the old page kept being served. The
   page is warmed again 30 seconds later.
 * New: "Clear cache" link under each published post and page in the
   admin lists.
 * New: editors can clear single pages (admin bar and post lists). Clearing
   everything stays with administrators, or any role given the
-  rcrocket_purge_cache capability.
+  rhythmspeed_purge_cache capability.
 * New: about 60 more tracking parameters are ignored by the cache, among
   them Google's srsltid, gad_source and gad_campaignid, HubSpot, Matomo,
   Piwik, ShareASale, Instagram, X and Reddit. Visits from ads, newsletters
@@ -506,11 +512,11 @@ Fixes from a full code review.
   misbehaves can opt out without changing the whole site. "Never cache"
   also sends no-cache headers for a host's page cache.
 * Sites moving from WP Rocket keep their per-page exclusions for lazy
-  loading, deferring and delaying until the page's RC Rocket box is saved.
+  loading, deferring and delaying until the page's Rhythm Speed Optimizer box is saved.
 
 = 0.8.3 =
 * Fixed: a Divi hero with a background video could show a small frame in
-  one corner with the rest of the hero empty. RC Rocket held the video's
+  one corner with the rest of the hero empty. Rhythm Speed Optimizer held the video's
   sources back, and Divi sizes a background video to cover its section from
   the video itself. Background videos now load exactly as Divi intends and
   only gain a poster; holding them back is a separate opt-in setting.
@@ -534,7 +540,7 @@ Fixes from a full code review.
 
 = 0.8.1 =
 * Fixed: Vimeo and YouTube embeds could disappear for logged-out visitors.
-  RC Rocket wrapped the iframe in its own element, and for background
+  Rhythm Speed Optimizer wrapped the iframe in its own element, and for background
   embeds positioned that element absolutely, so a box sized by its video
   collapsed to nothing. The iframe now keeps its exact place, size and
   attributes; the poster and play button are shown inside it until the
@@ -572,7 +578,7 @@ Fixes from a full code review.
   cache is now cleared when it trips, is released, or expires.
 * Fixed: the generated Apache rules skipped the first rule of the WordPress
   block, breaking Application Passwords on CGI hosts.
-* Fixed: on Kinsta the Clear cache button, RC Rocket settings changes, Divi
+* Fixed: on Kinsta the Clear cache button, Rhythm Speed Optimizer settings changes, Divi
   Theme Options and Theme Builder saves never reached Kinsta's cache. They
   are forwarded now, debounced to one flush per burst.
 * Fixed: pages served by the web server rules were never invalidated.
@@ -618,7 +624,7 @@ Fixes from a full code review.
 * Automatic updates are off by default: a plugin that rewrites every page on
   thirty client sites should reach them because someone decided it should.
 * System check reports the installed and available versions.
-* wp rc-rocket version [--flush]
+* wp rhythm-speed-optimizer version [--flush]
 
 
 = 0.5.1 =

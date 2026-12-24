@@ -5,14 +5,14 @@ require __DIR__ . '/fixtures.php';
 
 $src = __DIR__ . '/../src';
 require "$src/Autoloader.php";
-RCRocket\Autoloader::register( 'RCRocket', $src );
+RhythmSpeed\Autoloader::register( 'RhythmSpeed', $src );
 
-use RCRocket\Assets\Fonts;
-use RCRocket\Media\Embeds;
-use RCRocket\Support\Logger;
-use RCRocket\Support\Settings;
+use RhythmSpeed\Assets\Fonts;
+use RhythmSpeed\Media\Embeds;
+use RhythmSpeed\Support\Logger;
+use RhythmSpeed\Support\Settings;
 
-$logger = new Logger( '/tmp/rcr.log', false );
+$logger = new Logger( '/tmp/rso.log', false );
 
 // ============ 19. Config as code: the same file across 30 sites ============
 
@@ -55,8 +55,8 @@ ok( 'config: rule targets survive export', [ 'singular:page' ] === $roundtrip['a
 // ============ 20. Fonts ============
 
 $fonts = new Fonts( $logger, [ 'localize' => true, 'preload' => true ] );
-ok( 'fonts: directory is under uploads', str_contains( $fonts->directory(), '/uploads/rc-rocket/fonts' ) );
-ok( 'fonts: url matches the directory', str_contains( $fonts->directory_url(), '/uploads/rc-rocket/fonts' ) );
+ok( 'fonts: directory is under uploads', str_contains( $fonts->directory(), '/uploads/rhythm-speed-optimizer/fonts' ) );
+ok( 'fonts: url matches the directory', str_contains( $fonts->directory_url(), '/uploads/rhythm-speed-optimizer/fonts' ) );
 
 // With no network the fetch fails; the page must be returned untouched.
 $page = '<html><head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans"></head><body>x</body></html>';
@@ -73,19 +73,19 @@ ok( 'fonts: report is structured', isset( $report['stylesheets'], $report['files
 // ============ 21. Embeds ============
 
 $embeds = new Embeds( $logger );
-$conf   = Embeds::defaults() + RCRocket\Media\Video::defaults();
+$conf   = Embeds::defaults() + RhythmSpeed\Media\Video::defaults();
 $conf['embed_posters'] = [ [ 'id' => '1210835154', 'url' => 'https://example.com/p.jpg' ] ];
 
 $out = $embeds->rewrite( VIMEO_BACKGROUND, $conf );
 ok( 'embeds: placeholder carries the poster', str_contains( $out, 'url(&quot;https://example.com/p.jpg&quot;)' ) );
-ok( 'embeds: background iframe is marked', str_contains( $out, 'data-rcr-embed="background" srcdoc=' ) );
-ok( 'embeds: player source is withheld', str_contains( $out, 'data-rcr-src="https://player.vimeo.com/' ) && ! str_contains( $out, ' src="https://player.vimeo.com/' ) );
-ok( 'embeds: no play button on a background', ! str_contains( $out, '<button type="button" class="rcr-embed__play"' ) );
-ok( 'embeds: loader is injected once', substr_count( $out, 'id="rcr-embeds"' ) === 1 );
+ok( 'embeds: background iframe is marked', str_contains( $out, 'data-rso-embed="background" srcdoc=' ) );
+ok( 'embeds: player source is withheld', str_contains( $out, 'data-rso-src="https://player.vimeo.com/' ) && ! str_contains( $out, ' src="https://player.vimeo.com/' ) );
+ok( 'embeds: no play button on a background', ! str_contains( $out, '<button type="button" class="rso-embed__play"' ) );
+ok( 'embeds: loader is injected once', substr_count( $out, 'id="rso-embeds"' ) === 1 );
 
 $twice = $embeds->rewrite( $out, $conf );
 ok( 'embeds: rewriting twice is stable', $twice === $out,
-	substr_count( $twice, 'data-rcr-embed="background" srcdoc' ) . ' markers' );
+	substr_count( $twice, 'data-rso-embed="background" srcdoc' ) . ' markers' );
 
 // A non-video iframe must never be touched.
 $maps = '<body><iframe src="https://www.google.com/maps/embed?pb=x"></iframe></body>';
@@ -95,7 +95,7 @@ ok( 'embeds: unrelated iframes are untouched', $embeds->rewrite( $maps, $conf ) 
 $yt = '<body><iframe src="https://www.youtube.com/embed/abc123XYZ"></iframe></body>';
 $conf['embed_posters'] = [ [ 'id' => 'abc123XYZ', 'url' => 'https://example.com/yt.jpg' ] ];
 $yout = $embeds->rewrite( $yt, $conf );
-ok( 'embeds: youtube facade is built', str_contains( $yout, 'data-rcr-embed="facade"' ) );
+ok( 'embeds: youtube facade is built', str_contains( $yout, 'data-rso-embed="facade"' ) );
 ok( 'embeds: youtube uses the cookieless domain', str_contains( $yout, 'youtube-nocookie.com' ) );
 ok( 'embeds: facade has a labelled play button', str_contains( $yout, 'aria-label' ) );
 

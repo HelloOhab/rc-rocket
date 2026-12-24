@@ -4,13 +4,13 @@ require __DIR__ . '/fixtures.php';
 
 $src = __DIR__ . '/../src';
 require "$src/Autoloader.php";
-RCRocket\Autoloader::register( 'RCRocket', $src );
+RhythmSpeed\Autoloader::register( 'RhythmSpeed', $src );
 
-use RCRocket\Cache\Key;
-use RCRocket\Support\Context;
-use RCRocket\Media\Video;
-use RCRocket\Media\Embeds;
-use RCRocket\Support\Logger;
+use RhythmSpeed\Cache\Key;
+use RhythmSpeed\Support\Context;
+use RhythmSpeed\Media\Video;
+use RhythmSpeed\Media\Embeds;
+use RhythmSpeed\Support\Logger;
 
 // ============================ 1. Cache key ============================
 
@@ -76,47 +76,47 @@ $vconfig['withhold'] = true; $vconfig['preload_none'] = true;
 $vconfig['posters'] = [ [ 'template' => '', 'url' => 'https://example.com/poster.jpg' ] ];
 
 $out4 = $video->rewrite( DIVI4_VIDEO, $vconfig );
-ok( 'video: Divi 4 background is detected', str_contains( $out4, 'data-rcr-video' ), 'Divi 4 markup was not matched' );
+ok( 'video: Divi 4 background is detected', str_contains( $out4, 'data-rso-video' ), 'Divi 4 markup was not matched' );
 ok( 'video: Divi 4 gets a poster', str_contains( $out4, 'poster="https://example.com/poster.jpg"' ) );
-ok( 'video: Divi 4 source is detached', str_contains( $out4, 'data-rcr-src=' ) && ! preg_match( '#<source[^>]*\ssrc=#', $out4 ) );
+ok( 'video: Divi 4 source is detached', str_contains( $out4, 'data-rso-src=' ) && ! preg_match( '#<source[^>]*\ssrc=#', $out4 ) );
 ok( 'video: Divi 4 gets preload none', str_contains( $out4, 'preload="none"' ) );
-ok( 'video: loader is emitted', str_contains( $out4, 'rcr-bg-video' ) );
+ok( 'video: loader is emitted', str_contains( $out4, 'rso-bg-video' ) );
 
 $out5 = $video->rewrite( DIVI5_VIDEO, $vconfig );
-ok( 'video: Divi 5 background is detected', str_contains( $out5, 'data-rcr-video' ) );
+ok( 'video: Divi 5 background is detected', str_contains( $out5, 'data-rso-video' ) );
 ok( 'video: Divi 5 source is detached', ! preg_match( '#<source[^>]*\ssrc=#', $out5 ) );
 
 $outc = $video->rewrite( CONTENT_VIDEO, $vconfig );
-ok( 'video: a controlled video is left alone', ! str_contains( $outc, 'data-rcr-video' ), 'content video was gated' );
+ok( 'video: a controlled video is left alone', ! str_contains( $outc, 'data-rso-video' ), 'content video was gated' );
 
 // The safety rule: no poster means no gating.
 $noposter = Video::defaults();
 $out_np   = $video->rewrite( DIVI5_VIDEO, $noposter );
-ok( 'video: without a poster nothing is withheld', ! str_contains( $out_np, 'data-rcr-video' ), 'gated with no fallback image' );
+ok( 'video: without a poster nothing is withheld', ! str_contains( $out_np, 'data-rso-video' ), 'gated with no fallback image' );
 ok( 'video: without a poster sources stay attached', preg_match( '#<source[^>]*\ssrc=#', $out_np ) === 1 );
 
 // Idempotence: the pipeline must survive being run twice.
 $twice = $video->rewrite( $video->rewrite( DIVI4_VIDEO, $vconfig ), $vconfig );
-ok( 'video: rewriting twice adds one marker', substr_count( $twice, 'data-rcr-video="1"' ) === 1, substr_count( $twice, 'data-rcr-video="1"' ) . ' markers' );
-ok( 'video: rewriting twice adds one loader', substr_count( $twice, '<script id="rcr-bg-video">' ) === 1, substr_count( $twice, '<script id="rcr-bg-video">' ) . ' loaders' );
+ok( 'video: rewriting twice adds one marker', substr_count( $twice, 'data-rso-video="1"' ) === 1, substr_count( $twice, 'data-rso-video="1"' ) . ' markers' );
+ok( 'video: rewriting twice adds one loader', substr_count( $twice, '<script id="rso-bg-video">' ) === 1, substr_count( $twice, '<script id="rso-bg-video">' ) . ' loaders' );
 
 // ============================ 4. Embeds ============================
 
-$logger = new Logger( '/tmp/rcr.log', false );
+$logger = new Logger( '/tmp/rso.log', false );
 $embeds = new Embeds( $logger );
 $econf  = Embeds::defaults() + Video::defaults();
 $econf['embed_posters'] = [ [ 'id' => '1210835154', 'url' => 'https://example.com/vimeo-poster.jpg' ] ];
 
 $outv = $embeds->rewrite( VIMEO_BACKGROUND, $econf );
-ok( 'embeds: vimeo background is detected', str_contains( $outv, 'data-rcr-embed="background"' ), 'not matched' );
-ok( 'embeds: vimeo src is detached', str_contains( $outv, 'data-rcr-src' ) && ! preg_match( '#<iframe[^>]*\ssrc=#', $outv ) );
+ok( 'embeds: vimeo background is detected', str_contains( $outv, 'data-rso-embed="background"' ), 'not matched' );
+ok( 'embeds: vimeo src is detached', str_contains( $outv, 'data-rso-src' ) && ! preg_match( '#<iframe[^>]*\ssrc=#', $outv ) );
 ok( 'embeds: dnt is added', str_contains( $outv, 'dnt=1' ) );
 ok( 'embeds: quality is capped', str_contains( $outv, 'quality=540p' ) );
 
 // No poster available and none configured: leave it completely alone.
 $econf2 = Embeds::defaults() + Video::defaults();
 $outv2  = $embeds->rewrite( VIMEO_CONTENT, $econf2 );
-ok( 'embeds: no poster means no facade', ! str_contains( $outv2, 'data-rcr-embed' ), 'faded with no poster available' );
+ok( 'embeds: no poster means no facade', ! str_contains( $outv2, 'data-rso-embed' ), 'faded with no poster available' );
 
 // A malformed list in the drop-in config (an array from a bad import) must
 // be dropped, not fatal every cached request before WordPress loads.
@@ -131,28 +131,28 @@ $bg = '<html><head></head><body><script>var t = \'<div class="et_pb_section x">\
 for ( $i = 0; $i < 5; $i++ ) {
 	$bg .= '<div class="et_pb_section s' . $i . '"></div>';
 }
-$bgout = ( new RCRocket\Media\Backgrounds() )->rewrite( $bg . '</body></html>' );
+$bgout = ( new RhythmSpeed\Media\Backgrounds() )->rewrite( $bg . '</body></html>' );
 ok( 'backgrounds: scripts are left alone', str_contains( $bgout, 'et_pb_section x">' ) );
-ok( 'backgrounds: the first three real sections are eager', str_contains( $bgout, 's2 rcr-bg-in' ) && ! str_contains( $bgout, 's3 rcr-bg-in' ) );
+ok( 'backgrounds: the first three real sections are eager', str_contains( $bgout, 's2 rso-bg-in' ) && ! str_contains( $bgout, 's3 rso-bg-in' ) );
 
 // Tracking cookies are matched by exact name, never by prefix.
 require_once __DIR__ . '/../src/Cache/TrackingCookies.php';
-ok( 'cookies: name is read from a Set-Cookie line', '_fbp' === RCRocket\Cache\TrackingCookies::cookie_name( 'Set-Cookie: _fbp=fb.1.1; expires=x; path=/' ) );
-ok( 'cookies: a similar name is a different cookie', '_fbp_consent' === RCRocket\Cache\TrackingCookies::cookie_name( 'set-cookie: _fbp_consent=1' ) );
+ok( 'cookies: name is read from a Set-Cookie line', '_fbp' === RhythmSpeed\Cache\TrackingCookies::cookie_name( 'Set-Cookie: _fbp=fb.1.1; expires=x; path=/' ) );
+ok( 'cookies: a similar name is a different cookie', '_fbp_consent' === RhythmSpeed\Cache\TrackingCookies::cookie_name( 'set-cookie: _fbp_consent=1' ) );
 
 // Lazy-load exclusions: skip-lazy is a class name, not a substring.
 require_once __DIR__ . '/../src/Media/MediaModule.php';
 $ex = [ 'skip-lazy', 'no-lazy', 'et_pb_menu__logo', 'hero.jpg' ];
-ok( 'exclusions: skip-lazy class is excluded', RCRocket\Media\MediaModule::excluded( ' class="a skip-lazy b" src="x.jpg"', $ex ) );
-ok( 'exclusions: Divi Supreme dsm-skip-lazyload is not', ! RCRocket\Media\MediaModule::excluded( ' class="dsm-skip-lazyload" src="x.jpg"', $ex ) );
-ok( 'exclusions: no-lazy inside another class is not', ! RCRocket\Media\MediaModule::excluded( ' class="has-no-lazyness" src="x.jpg"', $ex ) );
-ok( 'exclusions: file names still match anywhere', RCRocket\Media\MediaModule::excluded( ' src="/uploads/my-hero.jpg"', $ex ) );
-ok( 'exclusions: Divi menu logo class still matches', RCRocket\Media\MediaModule::excluded( ' class="et_pb_menu__logo-img"', $ex ) );
+ok( 'exclusions: skip-lazy class is excluded', RhythmSpeed\Media\MediaModule::excluded( ' class="a skip-lazy b" src="x.jpg"', $ex ) );
+ok( 'exclusions: Divi Supreme dsm-skip-lazyload is not', ! RhythmSpeed\Media\MediaModule::excluded( ' class="dsm-skip-lazyload" src="x.jpg"', $ex ) );
+ok( 'exclusions: no-lazy inside another class is not', ! RhythmSpeed\Media\MediaModule::excluded( ' class="has-no-lazyness" src="x.jpg"', $ex ) );
+ok( 'exclusions: file names still match anywhere', RhythmSpeed\Media\MediaModule::excluded( ' src="/uploads/my-hero.jpg"', $ex ) );
+ok( 'exclusions: Divi menu logo class still matches', RhythmSpeed\Media\MediaModule::excluded( ' class="et_pb_menu__logo-img"', $ex ) );
 
 // Divi is a theme, loaded after plugins: setup asked for at plugins_loaded
 // must wait for after_setup_theme instead of concluding Divi is absent.
 $GLOBALS['actions'] = [];
-$late_divi = new RCRocket\Integrations\Divi( new Logger( '/tmp/x.log', false ), [] );
+$late_divi = new RhythmSpeed\Integrations\Divi( new Logger( '/tmp/x.log', false ), [] );
 $ran       = 0;
 $late_divi->when_active( static function () use ( &$ran ) { ++$ran; } );
 ok( 'divi: nothing runs before the theme has loaded', 0 === $ran );

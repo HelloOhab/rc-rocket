@@ -4,22 +4,22 @@ require __DIR__ . '/fixtures.php';
 
 $src = __DIR__ . '/../src';
 require "$src/Autoloader.php";
-RCRocket\Autoloader::register( 'RCRocket', $src );
+RhythmSpeed\Autoloader::register( 'RhythmSpeed', $src );
 
-use RCRocket\Assets\Presets;
-use RCRocket\Frontend\HtmlPipeline;
-use RCRocket\Integrations\Divi;
-use RCRocket\Safety\History;
-use RCRocket\Support\Context;
-use RCRocket\Support\Logger;
-use RCRocket\Support\SafeMode;
-use RCRocket\Support\Settings;
+use RhythmSpeed\Assets\Presets;
+use RhythmSpeed\Frontend\HtmlPipeline;
+use RhythmSpeed\Integrations\Divi;
+use RhythmSpeed\Safety\History;
+use RhythmSpeed\Support\Context;
+use RhythmSpeed\Support\Logger;
+use RhythmSpeed\Support\SafeMode;
+use RhythmSpeed\Support\Settings;
 
 // ==================== 5. HtmlPipeline safety guards ====================
 
 $settings = new Settings();
 $safe     = new SafeMode( $settings );
-$logger   = new Logger( '/tmp/rcr.log', false );
+$logger   = new Logger( '/tmp/rso.log', false );
 $pipeline = new HtmlPipeline( $safe, $logger, true );
 
 $doc = '<html><head><title>x</title></head><body>' . str_repeat( 'content ', 200 ) . '</body></html>';
@@ -29,7 +29,7 @@ ok( 'pipeline: non-html passes through', $pipeline->process( '{"json":true}' ) =
 ok( 'pipeline: short input passes through', $pipeline->process( '<html><body>hi</body></html>' ) === '<html><body>hi</body></html>' );
 
 $signed = $pipeline->process( $doc );
-ok( 'pipeline: marker is appended', str_contains( $signed, 'RC Rocket · optimized' ) );
+ok( 'pipeline: marker is appended', str_contains( $signed, 'Rhythm Speed Optimizer · optimized' ) );
 
 // Insertion helpers.
 ok( 'pipeline: inserts before body end', str_contains( HtmlPipeline::before_body_end( $doc, '<!--X-->' ), '<!--X--></body>' ) );
@@ -81,19 +81,19 @@ ok( 'safe mode: release clears it', ! $sm3->is_active() );
 ok( 'safe mode: trip returns true when it fires', true === $sm3->trip( 'first', 60 ) );
 
 // Critically: tripping must not write to settings, or history fills with noise.
-$GLOBALS['options']['rcrocket_settings'] = [ 'general' => [ 'safe_mode' => false ] ];
-$before = $GLOBALS['options']['rcrocket_settings'];
+$GLOBALS['options']['rhythmspeed_settings'] = [ 'general' => [ 'safe_mode' => false ] ];
+$before = $GLOBALS['options']['rhythmspeed_settings'];
 $sm4    = new SafeMode( $s2 );
 $sm4->release();
 $sm4->trip( 'noise check', 60 );
-ok( 'safe mode: tripping does not touch settings', $before === $GLOBALS['options']['rcrocket_settings'],
+ok( 'safe mode: tripping does not touch settings', $before === $GLOBALS['options']['rhythmspeed_settings'],
 	'settings were written by a trip' );
 
 // URL escape hatch.
-$_GET['rcr_safe'] = '1';
+$_GET['rso_safe'] = '1';
 $sm5 = new SafeMode( $s2 );
-ok( 'safe mode: ?rcr_safe=1 works', $sm5->is_active() && 'url' === $sm5->reason() );
-unset( $_GET['rcr_safe'] );
+ok( 'safe mode: ?rso_safe=1 works', $sm5->is_active() && 'url' === $sm5->reason() );
+unset( $_GET['rso_safe'] );
 
 // ==================== 8. History ====================
 
@@ -120,7 +120,7 @@ ok( 'history: a runtime-only save records nothing', 1 === count( $h->listing() )
 	count( $h->listing() ) . ' entries' );
 
 // Pruning legacy noise.
-update_option( 'rcrocket_history', array_merge(
+update_option( 'rhythmspeed_history', array_merge(
 	$h->all(),
 	[ [ 'id' => 'x', 'time' => 1, 'user' => 'system', 'changes' => [ [ 'path' => 'general.auto_safe_mode_until', 'from' => '1', 'to' => '2' ] ], 'state' => [] ] ]
 ) );
@@ -147,15 +147,15 @@ ok( 'divi: fallback image is paired with the video',
 ok( 'divi: media key ignores query args', 'hero.mp4' === Divi::media_key( 'https://cdn.example.com/a/b/hero.mp4?_=1' ) );
 
 // And the payoff: the poster resolves with nothing configured by the user.
-$video    = new RCRocket\Media\Video( new Context(), $divi );
-$auto     = $video->rewrite( DIVI4_VIDEO, RCRocket\Media\Video::defaults() );
+$video    = new RhythmSpeed\Media\Video( new Context(), $divi );
+$auto     = $video->rewrite( DIVI4_VIDEO, RhythmSpeed\Media\Video::defaults() );
 ok( 'divi: poster resolves from Divi with no configuration',
 	str_contains( $auto, 'poster="https://example.com/wp-content/uploads/2026/01/hero-fallback.jpg"' ),
 	'automatic poster did not resolve' );
 // Withholding the video is opt-in; by default it only gains the poster.
-ok( 'divi: gating is off by default', ! str_contains( $auto, 'data-rcr-video' ) );
-$gated = $video->rewrite( DIVI4_VIDEO, [ 'withhold' => true ] + RCRocket\Media\Video::defaults() );
-ok( 'divi: and gating applies when asked for', str_contains( $gated, 'data-rcr-video' ) );
+ok( 'divi: gating is off by default', ! str_contains( $auto, 'data-rso-video' ) );
+$gated = $video->rewrite( DIVI4_VIDEO, [ 'withhold' => true ] + RhythmSpeed\Media\Video::defaults() );
+ok( 'divi: and gating applies when asked for', str_contains( $gated, 'data-rso-video' ) );
 
 // Divi 5: the same pairing, read from block JSON instead of shortcodes.
 $post5               = new WP_Post();
@@ -175,16 +175,16 @@ ok( 'divi 5: a video with no image on its breakpoint and none on desktop gets no
 ok( 'divi 5: map is cached per instance, not per process',
 	( $map['hero.mp4'] ?? '' ) !== ( $map5['hero.mp4'] ?? '' ) );
 
-$video5 = new RCRocket\Media\Video( new Context(), $divi5 );
-$auto5  = $video5->rewrite( DIVI5_LIVE_VIDEO, RCRocket\Media\Video::defaults() );
+$video5 = new RhythmSpeed\Media\Video( new Context(), $divi5 );
+$auto5  = $video5->rewrite( DIVI5_LIVE_VIDEO, RhythmSpeed\Media\Video::defaults() );
 ok( 'divi 5: poster resolves from Divi with no configuration',
 	str_contains( $auto5, 'poster="https://example.com/wp-content/uploads/2026/09/hero-still.webp"' ),
 	$auto5 );
 ok( 'divi 5: source left for Divi when not gated', str_contains( $auto5, 'data-src="https://example.com/wp-content/uploads/2026/07/hero.mp4"' ) );
 
-$gated5 = $video5->rewrite( DIVI5_LIVE_VIDEO, [ 'withhold' => true ] + RCRocket\Media\Video::defaults() );
+$gated5 = $video5->rewrite( DIVI5_LIVE_VIDEO, [ 'withhold' => true ] + RhythmSpeed\Media\Video::defaults() );
 ok( 'divi 5: gating takes over data-src cleanly',
-	str_contains( $gated5, 'data-rcr-src="https://example.com/wp-content/uploads/2026/07/hero.mp4"' )
+	str_contains( $gated5, 'data-rso-src="https://example.com/wp-content/uploads/2026/07/hero.mp4"' )
 	&& ! str_contains( $gated5, 'data-data-' ) && ! preg_match( '#(?<![\w-])data-src=#', $gated5 ),
 	$gated5 );
 
@@ -278,7 +278,7 @@ ok( 'presets: jquery is protected', in_array( 'jquery', Presets::protected_handl
 ok( 'presets: divi custom script is protected', in_array( 'divi-custom-script', Presets::protected_handles(), true ) );
 ok( 'presets: divi 5 runtime is protected', in_array( 'divi-runtime', Presets::protected_handles(), true ) );
 ok( 'presets: our own scripts are never delayed',
-	in_array( 'rcr-bg-video', Presets::js_exclusions(), true ) && in_array( 'rcr-beacon', Presets::js_exclusions(), true ) );
+	in_array( 'rso-bg-video', Presets::js_exclusions(), true ) && in_array( 'rso-beacon', Presets::js_exclusions(), true ) );
 ok( 'presets: owner is derived from a plugin path',
 	'Divi Supreme' === Presets::owner_for( 'dsm-scripts', 'https://x/wp-content/plugins/divi-supreme/js/a.js' ) );
 ok( 'presets: unknown handle falls back to its folder',

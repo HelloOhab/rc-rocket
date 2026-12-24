@@ -1,15 +1,15 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Cache;
+namespace RhythmSpeed\Cache;
 
-use RCRocket\Container;
-use RCRocket\Contracts\Module;
-use RCRocket\Integrations\Divi;
-use RCRocket\Integrations\DiviSettings;
-use RCRocket\Support\Hosting;
-use RCRocket\Support\Paths;
-use RCRocket\Support\Settings;
+use RhythmSpeed\Container;
+use RhythmSpeed\Contracts\Module;
+use RhythmSpeed\Integrations\Divi;
+use RhythmSpeed\Integrations\DiviSettings;
+use RhythmSpeed\Support\Hosting;
+use RhythmSpeed\Support\Paths;
+use RhythmSpeed\Support\Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -21,12 +21,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Two modes. On a self-managed host it is a full page cache. On a host that
  * runs its own (Kinsta, WP Engine and the rest) it never caches a byte and
  * becomes the bridge instead: it tells the host when a change it cannot see
- * — a Divi theme option, a Theme Builder template, an RC Rocket setting — has
+ * — a Divi theme option, a Theme Builder template, a Rhythm Speed Optimizer setting — has
  * made every cached page wrong, and then warms the host cache back up.
  */
 final class CacheModule implements Module {
 
-	public const CLEANUP_HOOK = 'rc-rocket/cache/cleanup';
+	public const CLEANUP_HOOK = 'rhythm-speed/cache/cleanup';
 
 	/** Response headers worth replaying on a cache hit. */
 	private const REPLAY_HEADERS = [
@@ -50,7 +50,7 @@ final class CacheModule implements Module {
 	}
 
 	public function label(): string {
-		return __( 'Cache engine', 'rc-rocket' );
+		return __( 'Cache engine', 'rhythm-speed-optimizer' );
 	}
 
 	public function defaults(): array {
@@ -251,7 +251,7 @@ final class CacheModule implements Module {
 		 *
 		 * @param string $html
 		 */
-		$html = (string) apply_filters( 'rc-rocket/cache/html', $html );
+		$html = (string) apply_filters( 'rhythm-speed/cache/html', $html );
 
 		$signed = $this->maybe_sign( $html, 'MISS', $container );
 
@@ -265,7 +265,7 @@ final class CacheModule implements Module {
 		);
 
 		if ( ! headers_sent() && ! empty( $config['debug_headers'] ) ) {
-			header( 'X-RC-Rocket-Cache: MISS' );
+			header( 'X-Rhythm-Speed-Cache: MISS' );
 		}
 
 		return $signed;
@@ -308,7 +308,7 @@ final class CacheModule implements Module {
 		$ms = null === $this->started ? 0.0 : ( microtime( true ) - $this->started ) * 1000;
 
 		$comment = sprintf(
-			"\n<!-- RC Rocket %s | rendered in %.1fms | %s -->",
+			"\n<!-- Rhythm Speed Optimizer %s | rendered in %.1fms | %s -->",
 			$state,
 			$ms,
 			gmdate( 'Y-m-d H:i:s' )
@@ -318,8 +318,8 @@ final class CacheModule implements Module {
 	}
 
 	public function admin_bar( \WP_Admin_Bar $bar ): void {
-		$all  = \RCRocket\Plugin::can_purge_all();
-		$page = ! is_admin() && \RCRocket\Plugin::can_purge_page();
+		$all  = \RhythmSpeed\Plugin::can_purge_all();
+		$page = ! is_admin() && \RhythmSpeed\Plugin::can_purge_page();
 
 		if ( ! $all && ! $page ) {
 			return;
@@ -327,19 +327,19 @@ final class CacheModule implements Module {
 
 		$bar->add_node(
 			[
-				'id'    => 'rcrocket',
+				'id'    => 'rhythmspeed',
 				'title' => 'Rhythm Speed Optimizer',
-				'href'  => current_user_can( 'manage_options' ) ? admin_url( 'admin.php?page=' . \RCRocket\Admin\AdminMenu::SLUG ) : false,
+				'href'  => current_user_can( 'manage_options' ) ? admin_url( 'admin.php?page=' . \RhythmSpeed\Admin\AdminMenu::SLUG ) : false,
 			]
 		);
 
 		if ( $all ) {
 			$bar->add_node(
 				[
-					'id'     => 'rcrocket-purge-all',
-					'parent' => 'rcrocket',
-					'title'  => __( 'Clear all cached pages', 'rc-rocket' ),
-					'href'   => wp_nonce_url( admin_url( 'admin-post.php?action=rcrocket_purge_all' ), 'rcrocket_purge_all' ),
+					'id'     => 'rhythmspeed-purge-all',
+					'parent' => 'rhythmspeed',
+					'title'  => __( 'Clear all cached pages', 'rhythm-speed-optimizer' ),
+					'href'   => wp_nonce_url( admin_url( 'admin-post.php?action=rhythmspeed_purge_all' ), 'rhythmspeed_purge_all' ),
 				]
 			);
 		}
@@ -347,18 +347,18 @@ final class CacheModule implements Module {
 		if ( $page ) {
 			$bar->add_node(
 				[
-					'id'     => 'rcrocket-purge-url',
-					'parent' => 'rcrocket',
-					'title'  => __( 'Clear this page', 'rc-rocket' ),
+					'id'     => 'rhythmspeed-purge-url',
+					'parent' => 'rhythmspeed',
+					'title'  => __( 'Clear this page', 'rhythm-speed-optimizer' ),
 					'href'   => wp_nonce_url(
 						add_query_arg(
 							[
-								'action' => 'rcrocket_purge_url',
+								'action' => 'rhythmspeed_purge_url',
 								'url'    => rawurlencode( ( is_ssl() ? 'https://' : 'http://' ) . ( $_SERVER['HTTP_HOST'] ?? '' ) . ( $_SERVER['REQUEST_URI'] ?? '/' ) ), // phpcs:ignore
 							],
 							admin_url( 'admin-post.php' )
 						),
-						'rcrocket_purge_url'
+						'rhythmspeed_purge_url'
 					),
 				]
 			);

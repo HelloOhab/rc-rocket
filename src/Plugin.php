@@ -1,31 +1,31 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket;
+namespace RhythmSpeed;
 
-use RCRocket\Admin\AdminMenu;
-use RCRocket\Admin\PageOptionsBox;
-use RCRocket\Admin\RestController;
-use RCRocket\Assets\AssetsModule;
-use RCRocket\Cache\CacheModule;
-use RCRocket\Cache\Dropin;
-use RCRocket\Cli\Commands;
-use RCRocket\Database\DatabaseModule;
-use RCRocket\Preload\PreloadModule;
-use RCRocket\Frontend\HtmlPipeline;
-use RCRocket\Js\JsModule;
-use RCRocket\Media\MediaModule;
-use RCRocket\Safety\SafetyModule;
-use RCRocket\Contracts\Module;
-use RCRocket\Support\Filesystem;
-use RCRocket\Support\Hosting;
-use RCRocket\Support\Context;
-use RCRocket\Support\Logger;
-use RCRocket\Support\PageOptions;
-use RCRocket\Support\Paths;
-use RCRocket\Support\SafeMode;
-use RCRocket\Support\Settings;
-use RCRocket\Update\Updater;
+use RhythmSpeed\Admin\AdminMenu;
+use RhythmSpeed\Admin\PageOptionsBox;
+use RhythmSpeed\Admin\RestController;
+use RhythmSpeed\Assets\AssetsModule;
+use RhythmSpeed\Cache\CacheModule;
+use RhythmSpeed\Cache\Dropin;
+use RhythmSpeed\Cli\Commands;
+use RhythmSpeed\Database\DatabaseModule;
+use RhythmSpeed\Preload\PreloadModule;
+use RhythmSpeed\Frontend\HtmlPipeline;
+use RhythmSpeed\Js\JsModule;
+use RhythmSpeed\Media\MediaModule;
+use RhythmSpeed\Safety\SafetyModule;
+use RhythmSpeed\Contracts\Module;
+use RhythmSpeed\Support\Filesystem;
+use RhythmSpeed\Support\Hosting;
+use RhythmSpeed\Support\Context;
+use RhythmSpeed\Support\Logger;
+use RhythmSpeed\Support\PageOptions;
+use RhythmSpeed\Support\Paths;
+use RhythmSpeed\Support\SafeMode;
+use RhythmSpeed\Support\Settings;
+use RhythmSpeed\Update\Updater;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -35,13 +35,14 @@ final class Plugin {
 
 	/** Every scheduled event the plugin can create. */
 	public const CRON_HOOKS = [
-		'rc-rocket/cache/cleanup',
-		'rc-rocket/preload/batch',
-		'rc-rocket/fonts/refresh',
-		'rc-rocket/fonts/localize',
-		'rc-rocket/database/cleanup',
-		'rc-rocket/host/deferred-purge',
-		'rc-rocket/safe-mode/expired',
+		'rhythm-speed/cache/cleanup',
+		'rhythm-speed/preload/batch',
+		'rhythm-speed/fonts/refresh',
+		'rhythm-speed/fonts/localize',
+		'rhythm-speed/database/cleanup',
+		'rhythm-speed/host/deferred-purge',
+		'rhythm-speed/safe-mode/expired',
+		Support\Legacy::CLEANUP_HOOK,
 	];
 
 	/** Settings schema version; migrate() brings older options up to it. */
@@ -67,6 +68,9 @@ final class Plugin {
 	}
 
 	public function boot(): void {
+		// Settings saved under the old name are copied before anything reads them.
+		Support\Legacy::migrate();
+
 		$this->register_core_services();
 		$this->register_modules();
 
@@ -77,17 +81,17 @@ final class Plugin {
 
 		// Runs whether or not the cache module is on: the drop-in has to hear
 		// about the save that switches caching back on, too.
-		add_action( 'rc-rocket/settings/saved', [ $this, 'on_settings_saved' ], 10, 1 );
+		add_action( 'rhythm-speed/settings/saved', [ $this, 'on_settings_saved' ], 10, 1 );
 
 		// Another plugin changed what it returns from the
-		// rcrocket_cache_reject_user_agents filter: write the drop-in config again
+		// rhythmspeed_cache_reject_user_agents filter: write the drop-in config again
 		// (no purge: the drop-in checks the list on every request).
-		add_action( 'rcrocket_refresh_cache_config', [ $this, 'refresh_cache_config' ] );
+		add_action( 'rhythmspeed_refresh_cache_config', [ $this, 'refresh_cache_config' ] );
 
 		// Entering or leaving safe mode changes what every page should look
 		// like, so every cached copy — ours or the host's — is now wrong.
-		add_action( 'rc-rocket/safe-mode/changed', static fn() => do_action( 'rc-rocket/purge/all', 'safe-mode' ) );
-		add_action( SafeMode::EXPIRED_HOOK, static fn() => do_action( 'rc-rocket/safe-mode/changed', false, 'expired' ) );
+		add_action( 'rhythm-speed/safe-mode/changed', static fn() => do_action( 'rhythm-speed/purge/all', 'safe-mode' ) );
+		add_action( SafeMode::EXPIRED_HOOK, static fn() => do_action( 'rhythm-speed/safe-mode/changed', false, 'expired' ) );
 
 		PageOptions::hooks();
 
@@ -202,7 +206,7 @@ final class Plugin {
 		// value, so sites move to the new default; the toggle remains.
 		if ( $version < 9 && $version >= 1 ) {
 			$settings->set( 'assets.fonts.preload', false );
-			delete_option( 'rcrocket_image_dimensions' );
+			delete_option( 'rhythmspeed_image_dimensions' );
 		}
 
 		$settings->remove( 'general.auto_safe_mode_until' );
@@ -217,7 +221,7 @@ final class Plugin {
 	 */
 	/**
 	 * Writes the drop-in config again from the current settings and the
-	 * rcrocket_cache_reject_user_agents filter, where we own page caching.
+	 * rhythmspeed_cache_reject_user_agents filter, where we own page caching.
 	 */
 	public function refresh_cache_config(): bool {
 		if ( ! $this->container->has( 'cache.dropin' ) || ! $this->container->has( 'hosting' ) || ! $this->container->has( 'settings' ) ) {
@@ -234,7 +238,7 @@ final class Plugin {
 	}
 
 	public function refresh_dropin(): void {
-		if ( get_option( 'rcrocket_dropin_version' ) === VERSION ) {
+		if ( get_option( 'rhythmspeed_dropin_version' ) === VERSION ) {
 			return;
 		}
 
@@ -248,11 +252,11 @@ final class Plugin {
 			}
 		}
 
-		update_option( 'rcrocket_dropin_version', VERSION, true );
+		update_option( 'rhythmspeed_dropin_version', VERSION, true );
 	}
 
 	public function load_textdomain(): void {
-		load_plugin_textdomain( 'rc-rocket', false, dirname( RCROCKET_BASENAME ) . '/languages' );
+		load_plugin_textdomain( 'rhythm-speed-optimizer', false, dirname( RHYTHMSPEED_BASENAME ) . '/languages' );
 	}
 
 	/**
@@ -288,7 +292,7 @@ final class Plugin {
 			}
 		}
 
-		do_action( 'rc-rocket/purge/all', 'settings' );
+		do_action( 'rhythm-speed/purge/all', 'settings' );
 	}
 
 	/**
@@ -297,7 +301,7 @@ final class Plugin {
 	 * them reaches the host cache on a managed host.
 	 */
 	public function purge_everything( string $reason = 'manual' ): int {
-		do_action( 'rc-rocket/purge/all', $reason );
+		do_action( 'rhythm-speed/purge/all', $reason );
 
 		if ( $this->container->get( 'hosting' )->manages_page_cache() ) {
 			return 0;
@@ -340,10 +344,10 @@ final class Plugin {
 
 	/**
 	 * Clearing everything is for administrators, or anyone given the
-	 * rcrocket_purge_cache capability (with a role editor plugin, say).
+	 * rhythmspeed_purge_cache capability (with a role editor plugin, say).
 	 */
 	public static function can_purge_all(): bool {
-		return current_user_can( 'manage_options' ) || current_user_can( 'rcrocket_purge_cache' );
+		return current_user_can( 'manage_options' ) || current_user_can( 'rhythmspeed_purge_cache' );
 	}
 
 	/**
@@ -352,7 +356,7 @@ final class Plugin {
 	 */
 	public static function can_purge_page(): bool {
 		/** @param bool $allowed */
-		return (bool) apply_filters( 'rc-rocket/can_purge_page', self::can_purge_all() || current_user_can( 'edit_others_posts' ) );
+		return (bool) apply_filters( 'rhythm-speed/can_purge_page', self::can_purge_all() || current_user_can( 'edit_others_posts' ) );
 	}
 
 	public function boot_modules(): void {
@@ -370,7 +374,7 @@ final class Plugin {
 			$module->boot( $this->container );
 		}
 
-		do_action( 'rc-rocket/booted', $this->container );
+		do_action( 'rhythm-speed/booted', $this->container );
 	}
 
 	/** @return Module[] */
@@ -387,7 +391,7 @@ final class Plugin {
 
 		$this->container->set(
 			'updater',
-			static fn( Container $c ): Updater => new Updater( RCROCKET_FILE, VERSION, $c->get( 'logger' ), $c->get( 'settings' ) )
+			static fn( Container $c ): Updater => new Updater( RHYTHMSPEED_FILE, VERSION, $c->get( 'logger' ), $c->get( 'settings' ) )
 		);
 
 		$this->container->set(
@@ -442,7 +446,7 @@ final class Plugin {
 		 * @param Module[] $modules
 		 */
 		$modules = (array) apply_filters(
-			'rc-rocket/modules',
+			'rhythm-speed/modules',
 			[
 				// Order is load order. The safety net is first on purpose: its
 				// kill switch has to be listening before anything can rewrite
@@ -494,7 +498,7 @@ final class Plugin {
 		$dropin->write_config( (array) $settings->get( 'cache', [] ) );
 		$dropin->install( $hosting->manages_page_cache() );
 
-		set_transient( 'rcrocket_activated', 1, 60 );
+		set_transient( 'rhythmspeed_activated', 1, 60 );
 	}
 
 	public static function deactivate(): void {

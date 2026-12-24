@@ -1,7 +1,7 @@
 (() => {
-  var we = window.RCRocketBoot || {},
+  var we = window.RhythmSpeedBoot || {},
     { apiFetch: ke } = wp,
-    C = (t, n = {}) => ke({ path: `/rc-rocket/v1${t}`, ...n }),
+    C = (t, n = {}) => ke({ path: `/rhythm-speed/v1${t}`, ...n }),
     k = {
       boot: we,
       getSettings: () => C("/settings"),
@@ -36,7 +36,7 @@
     if (!t)
       return wp.element.createElement(
         "div",
-        { className: "rcr-loading" },
+        { className: "rso-loading" },
         wp.element.createElement(Ce, null),
         wp.element.createElement("span", null, "Reading cache state\u2026"),
       );
@@ -90,69 +90,69 @@
         ),
       wp.element.createElement(
         "div",
-        { className: "rcr-strip" },
+        { className: "rso-strip" },
         wp.element.createElement(
           "div",
-          { className: "rcr-metric" },
+          { className: "rso-metric" },
           wp.element.createElement(
             "span",
-            { className: "rcr-metric__value" },
+            { className: "rso-metric__value" },
             r ? y.label : d.files,
           ),
           wp.element.createElement(
             "span",
-            { className: "rcr-metric__label" },
+            { className: "rso-metric__label" },
             r ? "page cache owner" : "pages cached",
           ),
         ),
         wp.element.createElement(
           "div",
-          { className: "rcr-metric" },
+          { className: "rso-metric" },
           wp.element.createElement(
             "span",
-            { className: "rcr-metric__value" },
+            { className: "rso-metric__value" },
             r ? "forwarded" : oe(d.bytes),
           ),
           wp.element.createElement(
             "span",
-            { className: "rcr-metric__label" },
+            { className: "rso-metric__label" },
             r ? "purges" : "on disk",
           ),
         ),
         wp.element.createElement(
           "div",
-          { className: "rcr-metric" },
+          { className: "rso-metric" },
           wp.element.createElement(
             "span",
             {
-              className: `rcr-metric__value ${r || h.installed ? "is-on" : "is-off"}`,
+              className: `rso-metric__value ${r || h.installed ? "is-on" : "is-off"}`,
             },
             r ? "passthrough" : h.installed ? "active" : "inactive",
           ),
           wp.element.createElement(
             "span",
-            { className: "rcr-metric__label" },
+            { className: "rso-metric__label" },
             "mode",
           ),
         ),
         wp.element.createElement(
           "div",
-          { className: "rcr-metric" },
+          { className: "rso-metric" },
           wp.element.createElement(
             "span",
-            { className: "rcr-metric__value" },
+            { className: "rso-metric__value" },
             u.active ? u.version : "\u2014",
           ),
           wp.element.createElement(
             "span",
-            { className: "rcr-metric__label" },
+            { className: "rso-metric__label" },
             u.active ? u.engine : "Divi not detected",
           ),
         ),
       ),
       wp.element.createElement(
         "div",
-        { className: "rcr-actions" },
+        { className: "rso-actions" },
         wp.element.createElement(
           U,
           {
@@ -198,7 +198,7 @@
       e &&
         wp.element.createElement(
           "p",
-          { className: "rcr-progress" },
+          { className: "rso-progress" },
           "Warming ",
           f.done,
           " of ",
@@ -207,7 +207,7 @@
         ),
       wp.element.createElement(
         "table",
-        { className: "rcr-table" },
+        { className: "rso-table" },
         wp.element.createElement(
           "tbody",
           null,
@@ -272,7 +272,7 @@
         .map((n) => n.trim())
         .filter(Boolean);
   // "GPTBot, ClaudeBot (added by Scale with AI)": user agents other plugins
-  // send past the cache (rcrocket_cache_reject_user_agents), by who asked.
+  // send past the cache (rhythmspeed_cache_reject_user_agents), by who asked.
   function extraAgentsLine(extra) {
     let byWho = {};
     (Array.isArray(extra) ? extra : []).forEach((e) => {
@@ -321,7 +321,7 @@
         }),
         wp.element.createElement(P, {
           label: "Send debug headers",
-          help: "Adds X-RC-Rocket-Cache so you can confirm a hit in DevTools. Safe to leave on.",
+          help: "Adds X-Rhythm-Speed-Cache so you can confirm a hit in DevTools. Safe to leave on.",
           checked: !!s.debug_headers,
           onChange: a("debug_headers"),
         }),
@@ -366,12 +366,12 @@
         }),
         wp.element.createElement(
           "p",
-          { className: "rcr-note" },
+          { className: "rso-note" },
           "The Visual Builder, Theme Builder previews, Divi Leads split tests and the Blog module's AJAX pagination are never cached. Those rules are not optional and cannot be switched off.",
         ),
         wp.element.createElement(
           "p",
-          { className: "rcr-note" },
+          { className: "rso-note" },
           wp.element.createElement("strong", null, "Troubleshooting:"),
           " if a section background or hero video stops rendering, switch off ",
           wp.element.createElement("em", null, "Clear Divi's asset cache too"),
@@ -414,7 +414,7 @@
           x.extra_agents.length > 0 &&
           wp.element.createElement(
             "p",
-            { className: "description rc-rocket-extra-agents" },
+            { className: "description rhythm-speed-optimizer-extra-agents" },
             "Also never served from the cache, because another plugin asked: " +
               extraAgentsLine(x.extra_agents) +
               ". Remove them in that plugin.",
@@ -478,7 +478,7 @@
     )
       return wp.element.createElement(
         "div",
-        { className: "rcr-loading" },
+        { className: "rso-loading" },
         wp.element.createElement(xe, null),
         wp.element.createElement(
           "span",
@@ -496,7 +496,7 @@
       null,
       wp.element.createElement(
         "p",
-        { className: "rcr-note" },
+        { className: "rso-note" },
         "A cache hit served through PHP still costs a process and 15\u201340ms. These rules let the web server answer from the same files with PHP never starting. Turn on ",
         wp.element.createElement(
           "strong",
@@ -508,7 +508,7 @@
       wp.element.createElement(
         Be,
         {
-          className: "rcr-rules-tabs",
+          className: "rso-rules-tabs",
           tabs: [
             { name: "nginx", title: "nginx" },
             { name: "apache", title: "Apache" },
@@ -518,15 +518,15 @@
         (l) =>
           wp.element.createElement(
             "div",
-            { className: "rcr-rules" },
+            { className: "rso-rules" },
             wp.element.createElement(
               "p",
-              { className: "rcr-note" },
+              { className: "rso-note" },
               Te[l.name],
             ),
             wp.element.createElement(
               "pre",
-              { className: "rcr-code" },
+              { className: "rso-code" },
               t[l.name],
             ),
             wp.element.createElement(
@@ -630,7 +630,7 @@
     if (!a)
       return wp.element.createElement(
         "div",
-        { className: "rcr-loading" },
+        { className: "rso-loading" },
         wp.element.createElement(Ae, null),
         wp.element.createElement(
           "span",
@@ -676,35 +676,35 @@
               Object.entries(S).map(([o, w]) =>
                 wp.element.createElement(
                   "div",
-                  { key: o, className: "rcr-group" },
+                  { key: o, className: "rso-group" },
                   wp.element.createElement(
                     "h3",
-                    { className: "rcr-group__title" },
+                    { className: "rso-group__title" },
                     o,
                   ),
                   w.map((m) => {
                     let N = e(m.handle, m.kind);
                     return wp.element.createElement(
                       "div",
-                      { key: m.kind + m.handle, className: "rcr-asset" },
+                      { key: m.kind + m.handle, className: "rso-asset" },
                       wp.element.createElement(
                         "div",
-                        { className: "rcr-asset__id" },
+                        { className: "rso-asset__id" },
                         wp.element.createElement("code", null, m.handle),
                         wp.element.createElement(
                           "span",
-                          { className: "rcr-asset__kind" },
+                          { className: "rso-asset__kind" },
                           m.kind,
                         ),
                         m.protected &&
                           wp.element.createElement(
                             "span",
-                            { className: "rcr-asset__locked" },
+                            { className: "rso-asset__locked" },
                             "protected",
                           ),
                         wp.element.createElement(
                           "span",
-                          { className: "rcr-asset__where" },
+                          { className: "rso-asset__where" },
                           m.templates.length,
                           " template",
                           m.templates.length === 1 ? "" : "s",
@@ -712,7 +712,7 @@
                       ),
                       wp.element.createElement(
                         "div",
-                        { className: "rcr-asset__controls" },
+                        { className: "rso-asset__controls" },
                         N
                           ? wp.element.createElement(
                               wp.element.Fragment,
@@ -766,20 +766,20 @@
         { title: "Suggested removals", initialOpen: !1 },
         wp.element.createElement(
           "p",
-          { className: "rcr-note" },
+          { className: "rso-note" },
           "Each of these loads on pages that cannot use it. Applied only when you click, never automatically.",
         ),
         a.suggestions.map((o) =>
           wp.element.createElement(
             "div",
-            { key: o.kind + o.handle, className: "rcr-suggestion" },
+            { key: o.kind + o.handle, className: "rso-suggestion" },
             wp.element.createElement(
               "div",
               null,
               wp.element.createElement("code", null, o.handle),
               wp.element.createElement(
                 "p",
-                { className: "rcr-note" },
+                { className: "rso-note" },
                 o.reason,
               ),
             ),
@@ -808,7 +808,7 @@
           ur &&
           wp.element.createElement(
             "p",
-            { className: "rcr-note" },
+            { className: "rso-note" },
             ur.pages > 0
               ? `Ready on ${ur.pages} ${ur.pages === 1 ? "page" : "pages"}, with ${Math.round(100 - (100 * ur.after) / Math.max(1, ur.before))}% of their CSS removed.`
               : "No pages prepared yet. Each page is prepared in the background after its first visit, usually within a minute.",
@@ -830,7 +830,7 @@
         uc.enabled &&
           wp.element.createElement(
             "div",
-            { className: "rcr-actions" },
+            { className: "rso-actions" },
             wp.element.createElement(
               G,
               {
@@ -853,7 +853,7 @@
             ),
             wp.element.createElement(
               "p",
-              { className: "rcr-note" },
+              { className: "rso-note" },
               ucMsg || "Prepares every page's CSS again. Clearing the page cache does not: changed stylesheets are noticed on their own. Use this when a page looks wrong only before someone scrolls.",
             ),
           ),
@@ -867,14 +867,14 @@
         uc.enabled &&
           wp.element.createElement(
             "p",
-            { className: "rcr-note" },
+            { className: "rso-note" },
             wp.element.createElement("strong", null, "Rhythm Speed Optimizer CSS service (optional). "),
             "Like WP Rocket, pages can be measured in a real browser on the agency's service instead of on this site: more precise, and none of the work runs on this server. The result is still stored and served from this site. Leave both fields empty to prepare pages here. If the service is ever unavailable, this site prepares the page itself.",
           ),
         uc.enabled &&
           wp.element.createElement(wp.components.TextControl, {
             label: "Service address",
-            help: "Starts with https://, for example https://rc-rocket-css.vercel.app/api/used-css",
+            help: "Starts with https://, for example https://rhythm-speed-optimizer-css.vercel.app/api/used-css",
             value: uc.service_url || "",
             onChange: (o) => n("assets", "unused_css", { ...uc, service_url: o.trim() }),
           }),
@@ -905,7 +905,7 @@
           }),
         wp.element.createElement(
           "p",
-          { className: "rcr-note" },
+          { className: "rso-note" },
           "Files are refreshed weekly on cron. Nothing is re-encoded, so this is safe on hosts that forbid server-side media processing.",
         ),
       ),
@@ -1049,7 +1049,7 @@
         { title: "Divi animations", initialOpen: !0 },
         wp.element.createElement(
           "p",
-          { className: "rcr-note" },
+          { className: "rso-note" },
           "Divi hides every animated element until a script reveals it. That is fine until the script is deferred, delayed or slow \u2014 then the element never appears, and because it is invisible rather than missing, nothing looks broken.",
         ),
         wp.element.createElement(x, {
@@ -1183,8 +1183,8 @@
           rows: 4,
         }),
       ),
-      window.RCRocketPanels &&
-        wp.element.createElement(window.RCRocketPanels.HeroDetection, {
+      window.RhythmSpeedPanels &&
+        wp.element.createElement(window.RhythmSpeedPanels.HeroDetection, {
           settings: t,
           update: n,
           status: s,
@@ -1211,7 +1211,7 @@
         { title: "Divi background video", initialOpen: !0 },
         wp.element.createElement(
           "p",
-          { className: "rcr-note" },
+          { className: "rso-note" },
           "Divi gives a background video no poster and no preload hint, so the browser pulls megabytes of video before it paints anything. On a throttled mobile connection that one decision can own your entire LCP.",
         ),
         wp.element.createElement(
@@ -1221,7 +1221,7 @@
         ),
         wp.element.createElement(
           "p",
-          { className: "rcr-note" },
+          { className: "rso-note" },
           wp.element.createElement(
             "strong",
             null,
@@ -1241,7 +1241,7 @@
             (c.posters || []).map((r, e) =>
               wp.element.createElement(
                 "div",
-                { key: e, className: "rcr-preload" },
+                { key: e, className: "rso-preload" },
                 wp.element.createElement(O, {
                   label: "Poster image URL",
                   value: r.url || "",
@@ -1338,7 +1338,7 @@
         { title: "Vimeo and YouTube embeds", initialOpen: !0 },
         wp.element.createElement(
           "p",
-          { className: "rcr-note" },
+          { className: "rso-note" },
           "A Vimeo background costs you the video ",
           wp.element.createElement("em", null, "and"),
           " the player \u2014 several hundred kilobytes of JavaScript across three extra origins, each needing its own DNS lookup and handshake before a frame exists. Posters are fetched from the provider automatically, so there is nothing to upload.",
@@ -1380,13 +1380,13 @@
         { title: "Divi hero backgrounds", initialOpen: !0 },
         wp.element.createElement(
           "p",
-          { className: "rcr-note" },
+          { className: "rso-note" },
           "Divi renders section backgrounds as CSS, not as an image tag, so the browser only discovers your hero after the stylesheet parses. Naming it here moves it to the front of the queue. This is usually worth a second or more of mobile LCP on a Divi site.",
         ),
         l.map((r, e) =>
           wp.element.createElement(
             "div",
-            { key: e, className: "rcr-preload" },
+            { key: e, className: "rso-preload" },
             wp.element.createElement(O, {
               label: "Image URL",
               value: r.url || "",
@@ -1511,16 +1511,16 @@
         }),
         wp.element.createElement(
           "p",
-          { className: "rcr-note" },
+          { className: "rso-note" },
           "Two ways in that do not need this screen: add",
           " ",
-          wp.element.createElement("code", null, "?rcr_safe=1"),
+          wp.element.createElement("code", null, "?rso_safe=1"),
           " to any URL to bypass optimization for one request, or put",
           " ",
           wp.element.createElement(
             "code",
             null,
-            "define( 'RC_ROCKET_SAFE_MODE', true );",
+            "define( 'RHYTHM_SPEED_SAFE_MODE', true );",
           ),
           " in wp-config.php if you are ever locked out.",
         ),
@@ -1579,7 +1579,7 @@
           : l.length === 0
             ? wp.element.createElement(
                 "p",
-                { className: "rcr-note" },
+                { className: "rso-note" },
                 "Nothing reported. That is the result you want.",
               )
             : wp.element.createElement(
@@ -1587,7 +1587,7 @@
                 null,
                 wp.element.createElement(
                   "table",
-                  { className: "rcr-table" },
+                  { className: "rso-table" },
                   wp.element.createElement(
                     "tbody",
                     null,
@@ -1604,7 +1604,7 @@
                             e.count > 1 &&
                               wp.element.createElement(
                                 "span",
-                                { className: "rcr-count" },
+                                { className: "rso-count" },
                                 "\xD7",
                                 e.count,
                               ),
@@ -1616,27 +1616,27 @@
                             e.own_site &&
                               wp.element.createElement(
                                 "span",
-                                { className: "rcr-flag rcr-flag--own" },
+                                { className: "rso-flag rso-flag--own" },
                                 "your site",
                               ),
                             !e.own_site &&
                               e.source &&
                               wp.element.createElement(
                                 "span",
-                                { className: "rcr-flag" },
+                                { className: "rso-flag" },
                                 "third party",
                               ),
                             e.baseline &&
                               wp.element.createElement(
                                 "span",
-                                { className: "rcr-flag rcr-flag--base" },
+                                { className: "rso-flag rso-flag--base" },
                                 "already happening",
                               ),
                             !e.baseline &&
                               !e.counts &&
                               wp.element.createElement(
                                 "span",
-                                { className: "rcr-flag" },
+                                { className: "rso-flag" },
                                 "cannot trigger rollback",
                               ),
                             wp.element.createElement("br", null),
@@ -1648,7 +1648,7 @@
                                 wp.element.createElement("br", null),
                                 wp.element.createElement(
                                   "code",
-                                  { className: "rcr-source" },
+                                  { className: "rso-source" },
                                   e.source,
                                 ),
                               ),
@@ -1660,7 +1660,7 @@
                                 wp.element.createElement("br", null),
                                 wp.element.createElement(
                                   "span",
-                                  { className: "rcr-note" },
+                                  { className: "rso-note" },
                                   "on ",
                                   e.pages.join(", "),
                                 ),
@@ -1672,7 +1672,7 @@
                                 wp.element.createElement("br", null),
                                 wp.element.createElement(
                                   "span",
-                                  { className: "rcr-note" },
+                                  { className: "rso-note" },
                                   "at the time: ",
                                   e.jquery === "stand-in"
                                     ? "jQuery was a stand-in (a deferred jQuery had not arrived yet, so .on() and the rest did not exist)"
@@ -1695,14 +1695,14 @@
                 ),
                 wp.element.createElement(
                   "p",
-                  { className: "rcr-note" },
+                  { className: "rso-note" },
                   "Errors flagged ",
                   wp.element.createElement("strong", null, "your site"),
                   " are worth fixing at the source \u2014 a missing image size, a broken template, a file that no longer exists. Only script failures can ever trigger a rollback: a 404ing image cannot be caused by deferring a script, so undoing the optimization would not fix it.",
                 ),
                 wp.element.createElement(
                   "div",
-                  { className: "rcr-actions" },
+                  { className: "rso-actions" },
                   wp.element.createElement(
                     q,
                     { variant: "primary", isBusy: d, onClick: () => r(!1) },
@@ -1716,7 +1716,7 @@
                 ),
                 wp.element.createElement(
                   "p",
-                  { className: "rcr-note" },
+                  { className: "rso-note" },
                   "Errors marked ",
                   wp.element.createElement("strong", null, "already happening"),
                   " were recorded while nothing was being optimized, so they are part of how the site normally behaves and never trigger a rollback. Only new, distinct errors count \u2014 and only while defer, delay, lazy render or an asset rule is actually switched on.",
@@ -1731,13 +1731,13 @@
           : a.entries.length === 0
             ? wp.element.createElement(
                 "p",
-                { className: "rcr-note" },
+                { className: "rso-note" },
                 "No changes recorded yet.",
               )
             : a.entries.map((e) =>
                 wp.element.createElement(
                   "div",
-                  { key: e.id, className: "rcr-history" },
+                  { key: e.id, className: "rso-history" },
                   wp.element.createElement(
                     "div",
                     null,
@@ -1746,7 +1746,7 @@
                     e.user,
                     wp.element.createElement(
                       "ul",
-                      { className: "rcr-diff" },
+                      { className: "rso-diff" },
                       e.changes.map((p, v) =>
                         wp.element.createElement(
                           "li",
@@ -1801,7 +1801,7 @@
     if ((Ie(i, []), !t))
       return wp.element.createElement(
         "div",
-        { className: "rcr-loading" },
+        { className: "rso-loading" },
         wp.element.createElement(Ge, null),
         wp.element.createElement(
           "span",
@@ -1815,7 +1815,7 @@
       null,
       wp.element.createElement(
         "div",
-        { className: "rcr-actions" },
+        { className: "rso-actions" },
         wp.element.createElement(
           Ke,
           { variant: "primary", isBusy: s, onClick: i },
@@ -1823,7 +1823,7 @@
         ),
         wp.element.createElement(
           "span",
-          { className: "rcr-note" },
+          { className: "rso-note" },
           c.pass,
           " passed \xB7 ",
           c.warn,
@@ -1840,14 +1840,14 @@
         ),
       wp.element.createElement(
         "div",
-        { className: "rcr-checks" },
+        { className: "rso-checks" },
         l.map((h, u) =>
           wp.element.createElement(
             "div",
-            { key: u, className: `rcr-check is-${h.status}` },
+            { key: u, className: `rso-check is-${h.status}` },
             wp.element.createElement(
               "span",
-              { className: "rcr-check__badge" },
+              { className: "rso-check__badge" },
               Ve[h.status],
             ),
             wp.element.createElement(
@@ -1856,13 +1856,13 @@
               wp.element.createElement("strong", null, h.label),
               wp.element.createElement(
                 "div",
-                { className: "rcr-check__detail" },
+                { className: "rso-check__detail" },
                 h.detail,
               ),
               h.fix &&
                 wp.element.createElement(
                   "div",
-                  { className: "rcr-check__fix" },
+                  { className: "rso-check__fix" },
                   h.fix,
                 ),
             ),
@@ -1871,7 +1871,7 @@
       ),
       wp.element.createElement(
         "p",
-        { className: "rcr-note" },
+        { className: "rso-note" },
         "These read what your visitors actually received, not what the settings say should happen. If a change is not showing up here, it is not reaching anyone \u2014 clear the cache and run them again.",
       ),
     );
@@ -1880,14 +1880,14 @@
     { Button: Xe, TabPanel: Ye, Notice: Ze } = wp.components;
   var view = () => {
       try {
-        return window.localStorage.getItem("rcr-view") === "advanced" ? "advanced" : "easy";
+        return window.localStorage.getItem("rso-view") === "advanced" ? "advanced" : "easy";
       } catch (g) {
         return "easy";
       }
     },
     keepView = (g) => {
       try {
-        window.localStorage.setItem("rcr-view", g);
+        window.localStorage.setItem("rso-view", g);
       } catch (S) {}
     };
   function se() {
@@ -1937,7 +1937,7 @@
       },
       p = s && s.hosting && s.hosting.page_cache,
       v = !s || !s.hosting || s.hosting.editable_server_config,
-      easy = V2 === "easy" && window.RCRocketPanels && window.RCRocketPanels.EasyHome,
+      easy = V2 === "easy" && window.RhythmSpeedPanels && window.RhythmSpeedPanels.EasyHome,
       T = easy
         ? [
             { name: "easy", title: "Home" },
@@ -1958,30 +1958,30 @@
       v && !easy && T.push({ name: "server", title: "Server rules" }),
       wp.element.createElement(
         "div",
-        { className: "rcr-app" },
+        { className: "rso-app" },
         wp.element.createElement(
           "header",
-          { className: "rcr-header" },
+          { className: "rso-header" },
           wp.element.createElement(
             "div",
             null,
             wp.element.createElement(
               "h1",
-              { className: "rcr-title" },
+              { className: "rso-title" },
               "Rhythm Speed Optimizer",
             ),
             wp.element.createElement(
               "p",
-              { className: "rcr-subtitle" },
+              { className: "rso-subtitle" },
               "Performance tuning built around Divi",
             ),
           ),
           wp.element.createElement(
             "div",
-            { className: "rcr-header__actions" },
+            { className: "rso-header__actions" },
             wp.element.createElement(
               "div",
-              { className: "rcr-view", role: "group", "aria-label": "View" },
+              { className: "rso-view", role: "group", "aria-label": "View" },
               wp.element.createElement(
                 Xe,
                 { variant: easy ? "primary" : "secondary", onClick: () => showView("easy"), "aria-pressed": !!easy },
@@ -1996,7 +1996,7 @@
             i &&
               wp.element.createElement(
                 "span",
-                { className: "rcr-dirty" },
+                { className: "rso-dirty" },
                 "Unsaved changes",
               ),
             (!easy || i) &&
@@ -2013,13 +2013,13 @@
             { status: "error", onRemove: () => u(null) },
             h,
           ),
-        wp.element.createElement(Ye, { key: easy ? "easy" : "advanced", className: "rcr-tabs", tabs: T }, (g) =>
+        wp.element.createElement(Ye, { key: easy ? "easy" : "advanced", className: "rso-tabs", tabs: T }, (g) =>
           wp.element.createElement(
             "div",
-            { className: "rcr-panel" },
+            { className: "rso-panel" },
             g.name === "easy" &&
               t &&
-              wp.element.createElement(window.RCRocketPanels.EasyHome, {
+              wp.element.createElement(window.RhythmSpeedPanels.EasyHome, {
                 settings: t,
                 dirty: i,
                 api: C,
@@ -2032,8 +2032,8 @@
               }),
             g.name === "dashboard" &&
               t &&
-              window.RCRocketPanels &&
-              wp.element.createElement(window.RCRocketPanels.PresetBar, {
+              window.RhythmSpeedPanels &&
+              wp.element.createElement(window.RhythmSpeedPanels.PresetBar, {
                 settings: t,
                 dirty: i,
                 api: C,
@@ -2073,16 +2073,16 @@
               }),
             g.name === "preload" &&
               t &&
-              window.RCRocketPanels &&
-              wp.element.createElement(window.RCRocketPanels.Preload, {
+              window.RhythmSpeedPanels &&
+              wp.element.createElement(window.RhythmSpeedPanels.Preload, {
                 settings: t,
                 update: b,
                 status: s,
               }),
             g.name === "housekeeping" &&
               t &&
-              window.RCRocketPanels &&
-              wp.element.createElement(window.RCRocketPanels.Housekeeping, {
+              window.RhythmSpeedPanels &&
+              wp.element.createElement(window.RhythmSpeedPanels.Housekeeping, {
                 settings: t,
                 update: b,
                 api: C,
@@ -2105,7 +2105,7 @@
     );
   }
   var { createRoot: et, StrictMode: tt } = wp.element,
-    be = document.getElementById("rcrocket-root");
+    be = document.getElementById("rhythmspeed-root");
   be &&
     et(be).render(
       wp.element.createElement(tt, null, wp.element.createElement(se, null)),

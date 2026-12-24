@@ -1,6 +1,6 @@
 <?php
 /**
- * Minimal WordPress surface, enough to execute RC Rocket's pure logic.
+ * Minimal WordPress surface, enough to execute Rhythm Speed Optimizer's pure logic.
  * Anything a test needs to control is a global the test can set.
  */
 define( 'ABSPATH', '/wp/' );
@@ -9,10 +9,10 @@ define( 'HOUR_IN_SECONDS', 3600 );
 define( 'MINUTE_IN_SECONDS', 60 );
 define( 'DAY_IN_SECONDS', 86400 );
 define( 'WEEK_IN_SECONDS', 604800 );
-define( 'HYPERPERF_DIR', '/wp/wp-content/plugins/rc-rocket/' );
-define( 'RCROCKET_DIR', '/wp/wp-content/plugins/rc-rocket/' );
-define( 'RCROCKET_URL', 'https://example.com/wp-content/plugins/rc-rocket/' );
-define( 'RCROCKET_BASENAME', 'rc-rocket/rc-rocket.php' );
+define( 'HYPERPERF_DIR', '/wp/wp-content/plugins/rhythm-speed-optimizer/' );
+define( 'RHYTHMSPEED_DIR', '/wp/wp-content/plugins/rhythm-speed-optimizer/' );
+define( 'RHYTHMSPEED_URL', 'https://example.com/wp-content/plugins/rhythm-speed-optimizer/' );
+define( 'RHYTHMSPEED_BASENAME', 'rhythm-speed-optimizer/rhythm-speed-optimizer.php' );
 
 $GLOBALS['options']   = [];
 $GLOBALS['post_meta'] = [];
@@ -155,7 +155,7 @@ function trailingslashit( $s ) { return rtrim( (string) $s, '/\\' ) . '/'; }
 function get_site_transient( $k ) { return get_transient( $k ); }
 function set_site_transient( $k, $v, $t = 0 ) { return set_transient( $k, $v, (int) $t ); }
 function delete_site_transient( $k ) { return delete_transient( $k ); }
-function wp_tempnam( $n = '' ) { return tempnam( sys_get_temp_dir(), 'rcr' ); }
+function wp_tempnam( $n = '' ) { return tempnam( sys_get_temp_dir(), 'rso' ); }
 function wpautop( $t ) { return '<p>' . $t . '</p>'; }
 function wp_get_theme( $s = null ) {
 	return new class {

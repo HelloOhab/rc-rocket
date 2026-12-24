@@ -1,17 +1,17 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Js;
+namespace RhythmSpeed\Js;
 
-use RCRocket\Assets\Presets;
-use RCRocket\Container;
-use RCRocket\Contracts\Module;
-use RCRocket\Frontend\HtmlPipeline;
-use RCRocket\Integrations\Divi;
-use RCRocket\Integrations\DiviAnimations;
-use RCRocket\Support\PageOptions;
-use RCRocket\Support\SafeMode;
-use RCRocket\Support\Settings;
+use RhythmSpeed\Assets\Presets;
+use RhythmSpeed\Container;
+use RhythmSpeed\Contracts\Module;
+use RhythmSpeed\Frontend\HtmlPipeline;
+use RhythmSpeed\Integrations\Divi;
+use RhythmSpeed\Integrations\DiviAnimations;
+use RhythmSpeed\Support\PageOptions;
+use RhythmSpeed\Support\SafeMode;
+use RhythmSpeed\Support\Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -116,7 +116,7 @@ final class JsModule implements Module {
 	 * calls init and PageView, which the queue holds until the file arrives.
 	 * Hotjar: defines the hj queue and _hjSettings, then adds its loader.
 	 * Measured on a Divi 4 desktop run: about 300 ms and 220 ms of main-thread
-	 * work at load, which WP Rocket's delay removed and RC Rocket did not.
+	 * work at load, which WP Rocket's delay removed and Rhythm Speed Optimizer did not.
 	 *
 	 * Both are only safe to hold back when nothing else on the page needs the
 	 * global on time: delay_scripts() checks that across the whole page.
@@ -189,7 +189,7 @@ final class JsModule implements Module {
 	}
 
 	public function label(): string {
-		return __( 'JavaScript', 'rc-rocket' );
+		return __( 'JavaScript', 'rhythm-speed-optimizer' );
 	}
 
 	public function defaults(): array {
@@ -247,13 +247,13 @@ final class JsModule implements Module {
 		$delay = $settings->enabled( 'js.delay' );
 
 		if ( $delay || $settings->enabled( 'js.defer' ) ) {
-			add_filter( 'rc-rocket/html', function ( string $html ) use ( $container, $delay ): string {
+			add_filter( 'rhythm-speed/html', function ( string $html ) use ( $container, $delay ): string {
 				return $delay && ! PageOptions::off( 'delay' ) && ! self::commerce_page() ? $this->delay_scripts( $html, $container ) : $this->keep_dependencies_on_time( $html );
 			}, 30 );
 		}
 
 		if ( $settings->enabled( 'js.lazy_render' ) ) {
-			add_filter( 'rc-rocket/html', function ( string $html ) use ( $settings ): string {
+			add_filter( 'rhythm-speed/html', function ( string $html ) use ( $settings ): string {
 				return PageOptions::off( 'lazy_render' ) || self::commerce_page() ? $html : $this->lazy_render( $html, $settings );
 			}, 20 );
 		}
@@ -262,7 +262,7 @@ final class JsModule implements Module {
 
 		if ( ! empty( $animations['enabled'] ) ) {
 			add_filter(
-				'rc-rocket/html',
+				'rhythm-speed/html',
 				static function ( string $html ) use ( $container, $animations ): string {
 					return ( new DiviAnimations( $container->get( 'divi' ), $animations ) )->rewrite( $html );
 				},
@@ -311,7 +311,7 @@ final class JsModule implements Module {
 			}
 
 			// Already decided by its author, or one of ours.
-			if ( $scripts->get_data( $handle, 'strategy' ) || str_starts_with( (string) $handle, 'rcrocket' ) ) {
+			if ( $scripts->get_data( $handle, 'strategy' ) || str_starts_with( (string) $handle, 'rhythmspeed' ) ) {
 				continue;
 			}
 
@@ -426,9 +426,9 @@ final class JsModule implements Module {
 				$is_module = (bool) preg_match( '#(?<![\w-])type\s*=\s*["\']?module#i', $attributes );
 
 				$attributes = (string) preg_replace( '#(?<![\w-])type\s*=\s*["\']?[^"\'\s>]*["\']?#i', '', $attributes );
-				$attributes = (string) preg_replace( '#(?<![\w-])src\s*=#i', 'data-rcr-src=', $attributes );
+				$attributes = (string) preg_replace( '#(?<![\w-])src\s*=#i', 'data-rso-src=', $attributes );
 
-				$new = '<script type="rcrocket/delayed"' . ( $is_module ? ' data-rcr-type="module"' : '' ) . $attributes . '>';
+				$new = '<script type="rhythmspeed/delayed"' . ( $is_module ? ' data-rso-type="module"' : '' ) . $attributes . '>';
 			}
 
 			$result = substr_replace( $result, $new, $script['offset'], strlen( $tag ) );
@@ -460,7 +460,7 @@ final class JsModule implements Module {
 
 		// Our own scripts are never delayed, regardless of what the
 		// user's exclusion list says.
-		foreach ( [ 'rcr-no-delay', 'rcr-beacon', 'rcr-bg-video', 'rcr-embeds', 'rcr-delay-loader', 'rcr-divi-nonces', 'rcr-lcp', 'rcr-bg-lazy', 'rcr-css-loader' ] as $own ) {
+		foreach ( [ 'rso-no-delay', 'rso-beacon', 'rso-bg-video', 'rso-embeds', 'rso-delay-loader', 'rso-divi-nonces', 'rso-lcp', 'rso-bg-lazy', 'rso-css-loader' ] as $own ) {
 			if ( str_contains( $attributes, $own ) ) {
 				return 'keep';
 			}
@@ -708,7 +708,7 @@ final class JsModule implements Module {
 		$timeout_ms = max( 1, $timeout ) * 1000;
 
 		return <<<HTML
-<script id="rcr-delay-loader">
+<script id="rso-delay-loader">
 (function () {
   var triggered = false;
   var events = ['keydown', 'mousemove', 'mousedown', 'pointerdown', 'touchstart', 'touchmove', 'wheel', 'scroll', 'click'];
@@ -723,7 +723,7 @@ final class JsModule implements Module {
     // back is the browser certain not to call these handlers itself.
     before = { done: document.readyState === 'complete', onload: window.onload, onready: document.onreadystatechange };
 
-    var nodes = [].slice.call(document.querySelectorAll('script[type="rcrocket/delayed"]'));
+    var nodes = [].slice.call(document.querySelectorAll('script[type="rhythmspeed/delayed"]'));
 
     (function next(i) {
       if (i >= nodes.length) return finish();
@@ -733,8 +733,8 @@ final class JsModule implements Module {
       for (var a = 0; a < old.attributes.length; a++) {
         var attr = old.attributes[a];
         if (attr.name === 'type') continue;
-        if (attr.name === 'data-rcr-type') { s.type = attr.value; continue; }
-        s.setAttribute(attr.name === 'data-rcr-src' ? 'src' : attr.name, attr.value);
+        if (attr.name === 'data-rso-type') { s.type = attr.value; continue; }
+        s.setAttribute(attr.name === 'data-rso-src' ? 'src' : attr.name, attr.value);
       }
       if (!s.src) s.textContent = old.textContent;
 
@@ -917,7 +917,7 @@ HTML;
 
 		static $memo = [];
 
-		$key = 'rcrocket_jsg_' . md5( $path . '|' . (int) @filemtime( $path ) . '|' . $size ); // phpcs:ignore
+		$key = 'rhythmspeed_jsg_' . md5( $path . '|' . (int) @filemtime( $path ) . '|' . $size ); // phpcs:ignore
 
 		if ( isset( $memo[ $key ] ) ) {
 			return $memo[ $key ];
@@ -999,7 +999,7 @@ HTML;
 			'' === $intrinsic ? '640px' : $intrinsic
 		);
 
-		return HtmlPipeline::after_head_start( $html, '<style id="rcr-lazy-render">' . $css . '</style>' );
+		return HtmlPipeline::after_head_start( $html, '<style id="rso-lazy-render">' . $css . '</style>' );
 	}
 
 	// ------------------------------------------------------------ shared

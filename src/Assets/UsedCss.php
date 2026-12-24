@@ -3,20 +3,20 @@
  * Remove unused CSS: each page gets only the rules it uses, inlined, and the
  * full stylesheets wait for the visitor's first interaction.
  *
- * @package RCRocket
+ * @package RhythmSpeed
  */
 
 declare( strict_types=1 );
 
-namespace RCRocket\Assets;
+namespace RhythmSpeed\Assets;
 
-use RCRocket\Cache\Key;
-use RCRocket\Frontend\HtmlPipeline;
-use RCRocket\Integrations\Divi;
-use RCRocket\Support\Filesystem;
-use RCRocket\Support\Logger;
-use RCRocket\Support\PageOptions;
-use RCRocket\Support\SafeMode;
+use RhythmSpeed\Cache\Key;
+use RhythmSpeed\Frontend\HtmlPipeline;
+use RhythmSpeed\Integrations\Divi;
+use RhythmSpeed\Support\Filesystem;
+use RhythmSpeed\Support\Logger;
+use RhythmSpeed\Support\PageOptions;
+use RhythmSpeed\Support\SafeMode;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * 1. A visitor opens the page. Nothing is known about it yet, so it is
  *    served as usual and queued.
  * 2. A background job loads the page once more, with this feature skipped
- *    (?rcr_ucss=1), reads each of the site's own stylesheets from disk and
+ *    (?rso_ucss=1), reads each of the site's own stylesheets from disk and
  *    keeps the rules the page can use (see CssPurger). The page's own
  *    JavaScript files count as part of the page, so classes a script adds
  *    later survive.
@@ -50,12 +50,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class UsedCss {
 
-	public const HOOK         = 'rc-rocket/unused-css/build';
-	public const CLEANUP_HOOK = 'rc-rocket/unused-css/cleanup';
-	public const SKIP_ARG     = 'rcr_ucss';
+	public const HOOK         = 'rhythm-speed/unused-css/build';
+	public const CLEANUP_HOOK = 'rhythm-speed/unused-css/cleanup';
+	public const SKIP_ARG     = 'rso_ucss';
 
-	private const QUEUE      = 'rcrocket_ucss_queue';
-	private const INDEX      = 'rcrocket_ucss_index';
+	private const QUEUE      = 'rhythmspeed_ucss_queue';
+	private const INDEX      = 'rhythmspeed_ucss_index';
 	private const MAX_QUEUE  = 100;
 	private const BATCH      = 4;
 	private const MAX_INLINE = 450 * 1024;
@@ -82,7 +82,7 @@ final class UsedCss {
 		'et-animated', 'et_animated', 'et-waypoint', 'et_pb_animation_', 'et-pb-active-slide', 'et_pb_active_content',
 		'et_pb_tab_active', 'et_pb_toggle_open', 'et_pb_toggle_close', 'et_mobile_menu', 'mobile_nav', 'et_pb_sticky',
 		'et-fixed-header', 'et_fixed_nav', 'et_pb_section_sticky', 'mfp-', 'swiper-', 'slick-', 'is-active', 'is-open',
-		'dvmm_', 'wpforms-error', 'wpforms-valid', 'rcr-',
+		'dvmm_', 'wpforms-error', 'wpforms-valid', 'rso-',
 	];
 
 	/** @var array<string, mixed> */
@@ -102,11 +102,11 @@ final class UsedCss {
 		// not outlive the content it was built for, in case it comes back on.
 		add_action( self::HOOK, [ $this, 'process_queue' ] );
 		add_action( self::CLEANUP_HOOK, [ $this, 'cleanup' ] );
-		add_action( 'rc-rocket/purge/all', [ $this, 'forget_on_purge' ], 10, 1 );
-		add_action( 'rc-rocket/purge/url', [ $this, 'forget_url' ] );
-		add_action( 'rc-rocket/purge/key', [ $this, 'forget_key' ] );
+		add_action( 'rhythm-speed/purge/all', [ $this, 'forget_on_purge' ], 10, 1 );
+		add_action( 'rhythm-speed/purge/url', [ $this, 'forget_url' ] );
+		add_action( 'rhythm-speed/purge/key', [ $this, 'forget_key' ] );
 		add_action( 'save_post', [ $this, 'forget_post' ] );
-		add_action( 'rc-rocket/settings/before_save', [ $this, 'forget_on_safelist_change' ], 10, 2 );
+		add_action( 'rhythm-speed/settings/before_save', [ $this, 'forget_on_safelist_change' ], 10, 2 );
 
 		foreach ( [ 'wp_update_nav_menu', 'customize_save_after', 'switch_theme', 'activated_plugin', 'deactivated_plugin', 'upgrader_process_complete', 'update_option_sidebars_widgets' ] as $hook ) {
 			add_action( $hook, [ $this, 'forget_all' ] );
@@ -121,7 +121,7 @@ final class UsedCss {
 		}
 
 		// After everything else that adds or changes stylesheet links.
-		add_filter( 'rc-rocket/html', [ $this, 'rewrite' ], 45 );
+		add_filter( 'rhythm-speed/html', [ $this, 'rewrite' ], 45 );
 	}
 
 	// ------------------------------------------------------------- the page
@@ -177,12 +177,12 @@ final class UsedCss {
 			}
 
 			$css      = str_ireplace( '</style', '<\/style', (string) $files[ $link['href'] ] );
-			$deferred = (string) preg_replace( '#(?<![\w-])href\s*=#i', 'data-rcr-href=', $link['tag'], 1 );
+			$deferred = (string) preg_replace( '#(?<![\w-])href\s*=#i', 'data-rso-href=', $link['tag'], 1 );
 			// A stylesheet for some screens only keeps that condition.
 			$media    = preg_match( '#(?<![\w-])media\s*=\s*["\']([^"\']+)["\']#i', $link['tag'], $m ) && 'all' !== strtolower( trim( $m[1] ) )
 				? ' media="' . esc_attr( $m[1] ) . '"'
 				: '';
-			$new      = '<style id="rcr-used-css-' . $replaced . '"' . $media . '>' . $css . '</style>'
+			$new      = '<style id="rso-used-css-' . $replaced . '"' . $media . '>' . $css . '</style>'
 				. $deferred
 				. '<noscript>' . $link['tag'] . '</noscript>';
 
@@ -230,9 +230,9 @@ final class UsedCss {
 
 	/** The JavaScript that brings the full stylesheets back. */
 	private static function loader(): string {
-		return '<script id="rcr-css-loader">(function(){var d=false,e=["keydown","mousemove","mousedown","pointerdown","touchstart","wheel","scroll","click"];'
+		return '<script id="rso-css-loader">(function(){var d=false,e=["keydown","mousemove","mousedown","pointerdown","touchstart","wheel","scroll","click"];'
 			. 'function go(){if(d)return;d=true;e.forEach(function(x){removeEventListener(x,go,{passive:true})});'
-			. '[].forEach.call(document.querySelectorAll("link[data-rcr-href]"),function(l){l.href=l.getAttribute("data-rcr-href");l.removeAttribute("data-rcr-href")})}'
+			. '[].forEach.call(document.querySelectorAll("link[data-rso-href]"),function(l){l.href=l.getAttribute("data-rso-href");l.removeAttribute("data-rso-href")})}'
 			. 'e.forEach(function(x){addEventListener(x,go,{passive:true})})})();</script>';
 	}
 
@@ -282,7 +282,7 @@ final class UsedCss {
 			[
 				'timeout'     => 20,
 				'redirection' => 0,
-				'user-agent'  => 'RCRocket used-css',
+				'user-agent'  => 'RhythmSpeed used-css',
 				'headers'     => [ 'Accept' => 'text/html' ],
 			]
 		);
@@ -363,7 +363,7 @@ final class UsedCss {
 	}
 
 	/**
-	 * The used CSS of each stylesheet, measured by the RC Rocket CSS service
+	 * The used CSS of each stylesheet, measured by the Rhythm Speed Optimizer CSS service
 	 * (service/used-css in the plugin's repository, deployed on Vercel), or
 	 * null when it is not set up or does not answer.
 	 *
@@ -414,13 +414,13 @@ final class UsedCss {
 
 	/** Set in wp-config.php (wins) or on the Assets tab. HTTPS only. */
 	public static function service_url( array $config ): string {
-		$url = trim( (string) ( defined( 'RC_ROCKET_CSS_SERVICE' ) ? RC_ROCKET_CSS_SERVICE : ( $config['service_url'] ?? '' ) ) );
+		$url = trim( (string) ( defined( 'RHYTHM_SPEED_CSS_SERVICE' ) ? RHYTHM_SPEED_CSS_SERVICE : ( $config['service_url'] ?? '' ) ) );
 
 		return str_starts_with( strtolower( $url ), 'https://' ) ? $url : '';
 	}
 
 	public static function service_key( array $config ): string {
-		return trim( (string) ( defined( 'RC_ROCKET_CSS_KEY' ) ? RC_ROCKET_CSS_KEY : ( $config['service_key'] ?? '' ) ) );
+		return trim( (string) ( defined( 'RHYTHM_SPEED_CSS_KEY' ) ? RHYTHM_SPEED_CSS_KEY : ( $config['service_key'] ?? '' ) ) );
 	}
 
 	/** @return string[] */
@@ -475,7 +475,7 @@ final class UsedCss {
 	 * a page with megabytes of script gains nothing from more.
 	 */
 	private function scripts_text( string $html ): string {
-		preg_match_all( '#<script\b[^>]*?(?<![\w-])(?:src|data-rcr-src)\s*=\s*["\']([^"\']+)["\']#i', $html, $m );
+		preg_match_all( '#<script\b[^>]*?(?<![\w-])(?:src|data-rso-src)\s*=\s*["\']([^"\']+)["\']#i', $html, $m );
 
 		$text = '';
 
@@ -508,7 +508,7 @@ final class UsedCss {
 	 */
 	public function clear(): void {
 		$this->forget_all();
-		do_action( 'rc-rocket/purge/all', 'unused-css' );
+		do_action( 'rhythm-speed/purge/all', 'unused-css' );
 	}
 
 	/**
@@ -599,7 +599,7 @@ final class UsedCss {
 	public function directory(): string {
 		$uploads = wp_get_upload_dir();
 
-		return $uploads['basedir'] . '/rc-rocket/used-css';
+		return $uploads['basedir'] . '/rhythm-speed-optimizer/used-css';
 	}
 
 	/** Stored gzipped, as WP Rocket does: a page's CSS is mostly repetition. */
@@ -721,7 +721,7 @@ final class UsedCss {
 		$links = [];
 
 		foreach ( $m[0] as [ $tag, $offset ] ) {
-			if ( ! preg_match( '#(?<![\w-])rel\s*=\s*["\']?stylesheet["\'\s>/]#i', $tag ) || preg_match( '#data-no-optimize|data-rcr-href#i', $tag ) ) {
+			if ( ! preg_match( '#(?<![\w-])rel\s*=\s*["\']?stylesheet["\'\s>/]#i', $tag ) || preg_match( '#data-no-optimize|data-rso-href#i', $tag ) ) {
 				continue;
 			}
 

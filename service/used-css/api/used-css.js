@@ -1,12 +1,12 @@
 /**
  * POST /api/used-css
  *
- *   Authorization: Bearer <one of RCR_CSS_KEYS>
- *   { "url": "https://example.com/page/?rcr_ucss=1", "safelist": ["my-popup"] }
+ *   Authorization: Bearer <one of RSO_CSS_KEYS>
+ *   { "url": "https://example.com/page/?rso_ucss=1", "safelist": ["my-popup"] }
  *
  * 200 { "stylesheets": { "<href as written in the page>": "<used CSS>" }, "stats": {...} }
  *
- * RC Rocket calls this from WordPress's background job, stores the result on
+ * Rhythm Speed Optimizer calls this from WordPress's background job, stores the result on
  * the site and inlines it. If this service fails, the plugin builds the CSS
  * itself, so nothing here is on a visitor's path.
  */
@@ -17,8 +17,8 @@ import { usedCss } from '../lib/used-css.js';
 
 export const config = { maxDuration: 120 };
 
-const UA_MOBILE = 'Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Mobile Safari/537.36 RCRocket-UsedCSS';
-const UA_DESKTOP = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36 RCRocket-UsedCSS';
+const UA_MOBILE = 'Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Mobile Safari/537.36 RhythmSpeed-UsedCSS';
+const UA_DESKTOP = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36 RhythmSpeed-UsedCSS';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {

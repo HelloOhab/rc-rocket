@@ -1,12 +1,12 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Database;
+namespace RhythmSpeed\Database;
 
-use RCRocket\Container;
-use RCRocket\Contracts\Module;
-use RCRocket\Support\Logger;
-use RCRocket\Support\Settings;
+use RhythmSpeed\Container;
+use RhythmSpeed\Contracts\Module;
+use RhythmSpeed\Support\Logger;
+use RhythmSpeed\Support\Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -27,8 +27,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class DatabaseModule implements Module {
 
-	public const CRON_HOOK = 'rc-rocket/database/cleanup';
-	public const LAST_RUN  = 'rcrocket_db_last_run';
+	public const CRON_HOOK = 'rhythm-speed/database/cleanup';
+	public const LAST_RUN  = 'rhythmspeed_db_last_run';
 
 	/** Rows per item per run. Large backlogs clear over several runs. */
 	private const BATCH = 500;
@@ -38,7 +38,7 @@ final class DatabaseModule implements Module {
 	}
 
 	public function label(): string {
-		return __( 'Database', 'rc-rocket' );
+		return __( 'Database', 'rhythm-speed-optimizer' );
 	}
 
 	/**

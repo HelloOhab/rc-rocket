@@ -1,10 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Integrations;
+namespace RhythmSpeed\Integrations;
 
-use RCRocket\Support\Context;
-use RCRocket\Support\Logger;
+use RhythmSpeed\Support\Context;
+use RhythmSpeed\Support\Logger;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class DiviOptimizer {
 
-	private const META_KEY = '_rcr_divi_modules';
+	private const META_KEY = '_rso_divi_modules';
 
 	/**
 	 * Library handle to the modules that need it.
@@ -129,7 +129,7 @@ final class DiviOptimizer {
 			return;
 		}
 
-		if ( \RCRocket\Support\PageOptions::off( 'divi_unload' ) ) {
+		if ( \RhythmSpeed\Support\PageOptions::off( 'divi_unload' ) ) {
 			return;
 		}
 
@@ -196,7 +196,7 @@ final class DiviOptimizer {
 		 *
 		 * @param string[] $modules
 		 */
-		return array_values( array_unique( (array) apply_filters( 'rc-rocket/divi/modules_in_play', $modules ) ) );
+		return array_values( array_unique( (array) apply_filters( 'rhythm-speed/divi/modules_in_play', $modules ) ) );
 	}
 
 	/** @return int[] */
@@ -274,15 +274,15 @@ final class DiviOptimizer {
 
 	private function reason(): string {
 		if ( ! $this->divi->is_active() ) {
-			return __( 'Divi was not detected.', 'rc-rocket' );
+			return __( 'Divi was not detected.', 'rhythm-speed-optimizer' );
 		}
 
 		if ( $this->divi->is_divi_five() ) {
-			return __( 'Divi 5 already loads only the assets a page uses. Nothing here to improve, so this is switched off.', 'rc-rocket' );
+			return __( 'Divi 5 already loads only the assets a page uses. Nothing here to improve, so this is switched off.', 'rhythm-speed-optimizer' );
 		}
 
 		if ( $this->divi_settings instanceof DiviSettings && $this->divi_settings->is_on( 'dynamic_js' ) ) {
-			return __( 'Divi\'s own Dynamic JavaScript Libraries setting is on, and it knows better than we do which modules rendered. Switched off to avoid doing the same job twice.', 'rc-rocket' );
+			return __( 'Divi\'s own Dynamic JavaScript Libraries setting is on, and it knows better than we do which modules rendered. Switched off to avoid doing the same job twice.', 'rhythm-speed-optimizer' );
 		}
 
 		return '';

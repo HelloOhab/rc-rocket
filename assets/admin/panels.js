@@ -1,9 +1,9 @@
 /**
- * RC Rocket admin: the Preload and Housekeeping tabs.
+ * Rhythm Speed Optimizer admin: the Preload and Housekeeping tabs.
  *
  * Plain JavaScript over WordPress's own React and components, like app.js,
  * so there is no build step. app.js renders these through
- * window.RCRocketPanels; this file must load first.
+ * window.RhythmSpeedPanels; this file must load first.
  */
 (function () {
   var el = wp.element.createElement;
@@ -65,7 +65,7 @@
           value: lines(p.links_exclusions),
           onChange: function (value) { set('links_exclusions')(list(value)); },
         }),
-        el('p', { className: 'rcr-note' },
+        el('p', { className: 'rso-note' },
           'On Kinsta a preloaded page is answered from the edge cache, so preloading costs your server nothing.'
         )
       ),
@@ -158,7 +158,7 @@
       el(
         c.PanelBody,
         { title: 'Database cleanup', initialOpen: true },
-        el('p', { className: 'rcr-note' },
+        el('p', { className: 'rso-note' },
           'Ticked items are cleaned on the schedule below, or now with the button. Large backlogs clear 500 rows per item per run. Take a backup first if you have never run a cleanup on this site.'
         ),
         ITEMS.map(function (item) {
@@ -191,7 +191,7 @@
         }),
         el(
           'div',
-          { className: 'rcr-actions' },
+          { className: 'rso-actions' },
           el(c.Button, {
             variant: 'secondary',
             isBusy: busy,
@@ -200,16 +200,16 @@
           }, 'Clean ticked items now'),
           busy && el(c.Spinner, null)
         ),
-        counts && counts.last_run && counts.last_run.time && el('p', { className: 'rcr-note' },
+        counts && counts.last_run && counts.last_run.time && el('p', { className: 'rso-note' },
           'Last run ' + new Date(counts.last_run.time * 1000).toLocaleString() + '.',
           counts.next_run ? ' Next run ' + new Date(counts.next_run * 1000).toLocaleString() + '.' : ''
         ),
-        el('p', { className: 'rcr-note' }, 'Settings changes, including the schedule, take effect when you save.')
+        el('p', { className: 'rso-note' }, 'Settings changes, including the schedule, take effect when you save.')
       ),
       el(
         c.PanelBody,
         { title: 'Heartbeat', initialOpen: true },
-        el('p', { className: 'rcr-note' },
+        el('p', { className: 'rso-note' },
           'WordPress polls the server every 15 to 60 seconds from every open tab. On Kinsta each poll is an uncached PHP request that counts against your plan.'
         ),
         el(c.SelectControl, {
@@ -278,9 +278,9 @@
 
     return el(
       'section',
-      { className: 'rcr-presets' },
-      el('h2', { className: 'rcr-presets__title' }, 'Optimization level'),
-      el('p', { className: 'rcr-note' },
+      { className: 'rso-presets' },
+      el('h2', { className: 'rso-presets__title' }, 'Optimization level'),
+      el('p', { className: 'rso-note' },
         current === 'custom'
           ? 'Custom: settings have been tuned by hand. Pick a level to reset every speed option to it; exclusions and rules you added are kept.'
           : 'Every speed option follows the level below. Change any setting and this becomes Custom.'
@@ -289,14 +289,14 @@
       props.dirty && el(c.Notice, { status: 'warning', isDismissible: false }, 'Save or discard your unsaved changes before switching level.'),
       el(
         'div',
-        { className: 'rcr-presets__grid' },
+        { className: 'rso-presets__grid' },
         Object.keys(catalogue).map(function (name) {
           var active = name === current;
           return el(
             'div',
-            { key: name, className: 'rcr-preset' + (active ? ' is-active' : '') },
-            el('strong', { className: 'rcr-preset__name' }, catalogue[name].label, active ? ' — active' : ''),
-            el('p', { className: 'rcr-preset__text' }, catalogue[name].description),
+            { key: name, className: 'rso-preset' + (active ? ' is-active' : '') },
+            el('strong', { className: 'rso-preset__name' }, catalogue[name].label, active ? ' — active' : ''),
+            el('p', { className: 'rso-preset__text' }, catalogue[name].description),
             el(c.Button, {
               variant: active ? 'secondary' : 'primary',
               isBusy: busy === name,
@@ -372,7 +372,7 @@
         items.length
           ? el(
             'table',
-            { className: 'widefat striped rcr-lcp-table' },
+            { className: 'widefat striped rso-lcp-table' },
             el('thead', null, el('tr', null, el('th', null, 'Page'), el('th', null, 'Phone'), el('th', null, 'Computer'))),
             el('tbody', null, items.slice(0, 30).map(function (row) {
               return el('tr', { key: row.key },
@@ -382,8 +382,8 @@
               );
             }))
           )
-          : el('p', { className: 'rcr-note' }, 'Nothing measured yet. Pages are measured as visitors arrive; most sites have their main pages measured within a day.'),
-        el('div', { className: 'rcr-actions' },
+          : el('p', { className: 'rso-note' }, 'Nothing measured yet. Pages are measured as visitors arrive; most sites have their main pages measured within a day.'),
+        el('div', { className: 'rso-actions' },
           el(c.Button, { variant: 'secondary', isBusy: busy, disabled: busy, onClick: reset }, 'Measure every page again')
         )
       )
@@ -393,7 +393,7 @@
   // ------------------------------------------------------------- Easy view
   //
   // One page for people who manage a site but do not build it: is the site
-  // healthy, how hard should RC Rocket work, clear the cache, and what to do
+  // healthy, how hard should Rhythm Speed Optimizer work, clear the cache, and what to do
   // when something looks wrong. Every technical option is still one click
   // away under Advanced.
 
@@ -460,23 +460,23 @@
       : result.summary.warn ? 'Your site is fast, with ' + result.summary.warn + (result.summary.warn === 1 ? ' thing' : ' things') + ' worth a look'
       : 'Everything is working';
 
-    return el('section', { className: 'rcr-easy__card rcr-easy__health is-' + (!result ? 'pending' : result.summary.fail ? 'fail' : result.summary.warn ? 'warn' : 'pass') },
-      el('div', { className: 'rcr-easy__head' },
+    return el('section', { className: 'rso-easy__card rso-easy__health is-' + (!result ? 'pending' : result.summary.fail ? 'fail' : result.summary.warn ? 'warn' : 'pass') },
+      el('div', { className: 'rso-easy__head' },
         el('h2', null, headline),
         el(c.Button, { variant: 'secondary', isBusy: busy, disabled: busy, onClick: run }, busy ? 'Checking…' : 'Check again')
       ),
       error && el(c.Notice, { status: 'error', isDismissible: false }, 'The check could not run: ' + error),
-      result && el('p', { className: 'rcr-note' }, result.summary.pass + ' checks passed. ' + (open.length ? 'Here is what to look at, most important first:' : 'Nothing to do here.')),
-      open.length > 0 && el('ul', { className: 'rcr-easy__issues' },
+      result && el('p', { className: 'rso-note' }, result.summary.pass + ' checks passed. ' + (open.length ? 'Here is what to look at, most important first:' : 'Nothing to do here.')),
+      open.length > 0 && el('ul', { className: 'rso-easy__issues' },
         open.slice(0, 6).map(function (x) {
           var plain = PLAIN[x.id];
 
           return el('li', { key: x.id + x.label, className: 'is-' + x.status },
-            el('span', { className: 'rcr-easy__tag' }, STATUS_WORDS[x.status]),
+            el('span', { className: 'rso-easy__tag' }, STATUS_WORDS[x.status]),
             el('strong', null, plain ? plain[0] : x.label),
             el('p', null, plain ? plain[1] : x.detail),
-            (plain ? plain[2] : x.fix) && el('p', { className: 'rcr-easy__fix' }, el('b', null, 'What to do: '), plain ? plain[2] : x.fix),
-            plain && el('details', { className: 'rcr-easy__details' },
+            (plain ? plain[2] : x.fix) && el('p', { className: 'rso-easy__fix' }, el('b', null, 'What to do: '), plain ? plain[2] : x.fix),
+            plain && el('details', { className: 'rso-easy__details' },
               el('summary', null, 'Technical details'),
               el('p', null, x.label + ': ' + x.detail),
               x.fix && el('p', null, x.fix)
@@ -484,7 +484,7 @@
           );
         })
       ),
-      open.length > 6 && el('p', { className: 'rcr-note' }, (open.length - 6) + ' more under System check.')
+      open.length > 6 && el('p', { className: 'rso-note' }, (open.length - 6) + ' more under System check.')
     );
   }
 
@@ -495,8 +495,8 @@
     var busy = busyState[0], setBusy = busyState[1];
     var messageState = useState(null);
     var message = messageState[0], setMessage = messageState[1];
-    var home = (window.RCRocketBoot || {}).siteUrl || '/';
-    var compare = home + (home.indexOf('?') === -1 ? '?' : '&') + 'rcr_safe=1';
+    var home = (window.RhythmSpeedBoot || {}).siteUrl || '/';
+    var compare = home + (home.indexOf('?') === -1 ? '?' : '&') + 'rso_safe=1';
 
     var done = function (text) { setMessage({ status: 'success', text: text }); };
     var failed = function (e) { setMessage({ status: 'error', text: e.message }); };
@@ -538,20 +538,20 @@
         .then(function () { setBusy(''); });
     };
 
-    return el('div', { className: 'rcr-easy' },
+    return el('div', { className: 'rso-easy' },
       message && el(c.Notice, { status: message.status, onRemove: function () { setMessage(null); } }, message.text),
       safeMode && el(c.Notice, { status: 'warning', isDismissible: false }, 'Safe mode is on, so Rhythm Speed Optimizer is not speeding up your site right now.'),
 
       el(Health, { api: props.api }),
 
-      el('section', { className: 'rcr-easy__card' },
+      el('section', { className: 'rso-easy__card' },
         el('h2', null, 'How hard should Rhythm Speed Optimizer work?'),
-        current === 'custom' && el('p', { className: 'rcr-note' }, 'Someone has fine-tuned the settings by hand, so none of these is selected. Choosing one replaces those changes (your exclusions are kept).'),
+        current === 'custom' && el('p', { className: 'rso-note' }, 'Someone has fine-tuned the settings by hand, so none of these is selected. Choosing one replaces those changes (your exclusions are kept).'),
         props.dirty && el(c.Notice, { status: 'warning', isDismissible: false }, 'You have unsaved changes in Advanced. Save or discard them first.'),
-        el('div', { className: 'rcr-easy__levels' },
+        el('div', { className: 'rso-easy__levels' },
           LEVELS.map(function (l) {
             var active = l.name === current;
-            return el('div', { key: l.name, className: 'rcr-easy__level' + (active ? ' is-active' : '') },
+            return el('div', { key: l.name, className: 'rso-easy__level' + (active ? ' is-active' : '') },
               el('strong', null, l.title, active ? ' (in use)' : ''),
               el('p', null, l.text),
               !active && el(c.Button, { variant: l.name === 'recommended' ? 'primary' : 'secondary', isBusy: busy === 'level-' + l.name, disabled: !!busy || props.dirty, onClick: function () { level(l.name); } }, 'Use ' + l.title)
@@ -560,29 +560,29 @@
         )
       ),
 
-      el('section', { className: 'rcr-easy__card' },
+      el('section', { className: 'rso-easy__card' },
         el('h2', null, 'Clear the cache'),
         el('p', null, 'Rhythm Speed Optimizer keeps ready-made copies of your pages so they open instantly. It refreshes a page by itself when you save it. Clear everything after changing something that appears on every page, such as the menu, header, footer or Divi Theme Options.'),
         el(c.Button, { variant: 'primary', isBusy: busy === 'clear', disabled: !!busy, onClick: clear }, 'Clear the whole cache'),
-        unusedCss && el('p', { className: 'rcr-easy__also' },
+        unusedCss && el('p', { className: 'rso-easy__also' },
           'Pages still look wrong until someone scrolls? ',
           el(c.Button, { variant: 'link', isBusy: busy === 'css', disabled: !!busy, onClick: clearCss }, 'Prepare page styles again')
         )
       ),
 
-      el('section', { className: 'rcr-easy__card' },
+      el('section', { className: 'rso-easy__card' },
         el('h2', null, 'Something looks wrong on the site?'),
-        el('ol', { className: 'rcr-easy__steps' },
+        el('ol', { className: 'rso-easy__steps' },
           el('li', null,
             el('strong', null, 'Find out whether Rhythm Speed Optimizer is the cause. '),
             'Open your home page with Rhythm Speed Optimizer switched off, just for you: ',
             el('a', { href: compare, target: '_blank', rel: 'noopener noreferrer' }, 'open without Rhythm Speed Optimizer'),
-            '. To check another page, add ', el('code', null, '?rcr_safe=1'), ' to the end of its address. If it looks right that way, Rhythm Speed Optimizer is involved.'
+            '. To check another page, add ', el('code', null, '?rso_safe=1'), ' to the end of its address. If it looks right that way, Rhythm Speed Optimizer is involved.'
           ),
           el('li', null,
             el('strong', null, 'Switch the speed features off for everyone while it gets fixed. '),
             'Visitors then get the site exactly as it is without Rhythm Speed Optimizer. Nothing is deleted, and you can switch back at any time.',
-            el('div', { className: 'rcr-easy__action' },
+            el('div', { className: 'rso-easy__action' },
               el(c.Button, { variant: safeMode ? 'primary' : 'secondary', isDestructive: !safeMode, isBusy: busy === 'safe', disabled: !!busy, onClick: function () { safe(!safeMode); } }, safeMode ? 'Turn Rhythm Speed Optimizer back on' : 'Turn on Safe mode')
             )
           ),
@@ -593,7 +593,7 @@
         )
       ),
 
-      el('p', { className: 'rcr-easy__more' },
+      el('p', { className: 'rso-easy__more' },
         'Every individual setting is under ',
         el(c.Button, { variant: 'link', onClick: props.openAdvanced }, 'Advanced view'),
         '.'
@@ -601,5 +601,5 @@
     );
   }
 
-  window.RCRocketPanels = { Preload: Preload, Housekeeping: Housekeeping, PresetBar: PresetBar, HeroDetection: HeroDetection, EasyHome: EasyHome };
+  window.RhythmSpeedPanels = { Preload: Preload, Housekeeping: Housekeeping, PresetBar: PresetBar, HeroDetection: HeroDetection, EasyHome: EasyHome };
 })();

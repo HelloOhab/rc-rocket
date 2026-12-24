@@ -59,7 +59,7 @@ export default function AssetsPanel({ settings, update, status }) {
 
   if (!data) {
     return (
-      <div className="rcr-loading">
+      <div className="rso-loading">
         <Spinner />
         <span>Reading the asset inventory…</span>
       </div>
@@ -103,21 +103,21 @@ export default function AssetsPanel({ settings, update, status }) {
             />
 
             {Object.entries(grouped).map(([owner, items]) => (
-              <div key={owner} className="rcr-group">
-                <h3 className="rcr-group__title">{owner}</h3>
+              <div key={owner} className="rso-group">
+                <h3 className="rso-group__title">{owner}</h3>
                 {items.map((h) => {
                   const rule = ruleFor(h.handle, h.kind);
                   return (
-                    <div key={h.kind + h.handle} className="rcr-asset">
-                      <div className="rcr-asset__id">
+                    <div key={h.kind + h.handle} className="rso-asset">
+                      <div className="rso-asset__id">
                         <code>{h.handle}</code>
-                        <span className="rcr-asset__kind">{h.kind}</span>
-                        {h.protected && <span className="rcr-asset__locked">protected</span>}
-                        <span className="rcr-asset__where">
+                        <span className="rso-asset__kind">{h.kind}</span>
+                        {h.protected && <span className="rso-asset__locked">protected</span>}
+                        <span className="rso-asset__where">
                           {h.templates.length} template{h.templates.length === 1 ? '' : 's'}
                         </span>
                       </div>
-                      <div className="rcr-asset__controls">
+                      <div className="rso-asset__controls">
                         {!rule ? (
                           <Button
                             variant="secondary"
@@ -160,15 +160,15 @@ export default function AssetsPanel({ settings, update, status }) {
       </PanelBody>
 
       <PanelBody title="Suggested removals" initialOpen={false}>
-        <p className="rcr-note">
+        <p className="rso-note">
           Each of these loads on pages that cannot use it. Applied only when you
           click, never automatically.
         </p>
         {data.suggestions.map((s) => (
-          <div key={s.kind + s.handle} className="rcr-suggestion">
+          <div key={s.kind + s.handle} className="rso-suggestion">
             <div>
               <code>{s.handle}</code>
-              <p className="rcr-note">{s.reason}</p>
+              <p className="rso-note">{s.reason}</p>
             </div>
             <Button
               variant="secondary"
@@ -196,7 +196,7 @@ export default function AssetsPanel({ settings, update, status }) {
             onChange={(v) => update('assets', 'fonts', { ...fonts, preload: v })}
           />
         )}
-        <p className="rcr-note">
+        <p className="rso-note">
           Files are refreshed weekly on cron. Nothing is re-encoded, so this is
           safe on hosts that forbid server-side media processing.
         </p>

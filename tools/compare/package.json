@@ -1,8 +1,8 @@
 {
-  "name": "rc-rocket-compare",
+  "name": "rhythm-speed-optimizer-compare",
   "private": true,
   "type": "module",
-  "description": "Loads pages with RC Rocket on and off (?rcr_safe=1) and reports the differences.",
+  "description": "Loads pages with Rhythm Speed Optimizer on and off (?rso_safe=1) and reports the differences.",
   "scripts": {
     "compare": "node compare.mjs --sites sites.txt"
   },

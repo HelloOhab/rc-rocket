@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Assets;
+namespace RhythmSpeed\Assets;
 
-use RCRocket\Support\Context;
+use RhythmSpeed\Support\Context;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Registry {
 
-	public const OPTION = 'rcrocket_asset_index';
+	public const OPTION = 'rhythmspeed_asset_index';
 
 	private const REFRESH_AFTER = DAY_IN_SECONDS;
 	private const MAX_TEMPLATES = 60;

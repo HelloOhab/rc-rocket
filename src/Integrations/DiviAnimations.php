@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Integrations;
+namespace RhythmSpeed\Integrations;
 
-use RCRocket\Frontend\HtmlPipeline;
+use RhythmSpeed\Frontend\HtmlPipeline;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -51,7 +51,7 @@ final class DiviAnimations {
 			return $html;
 		}
 
-		return HtmlPipeline::after_head_start( $html, '<style id="rcr-divi-animations">' . $css . '</style>' );
+		return HtmlPipeline::after_head_start( $html, '<style id="rso-divi-animations">' . $css . '</style>' );
 	}
 
 	private function css(): string {
@@ -69,7 +69,7 @@ final class DiviAnimations {
 			$delay = max( 1, (int) ( $this->config['reveal_after'] ?? 3 ) );
 
 			$rules[] = sprintf(
-				'@keyframes rcr-reveal{to{opacity:1}}%s{animation:rcr-reveal .01s linear %ds forwards}',
+				'@keyframes rso-reveal{to{opacity:1}}%s{animation:rso-reveal .01s linear %ds forwards}',
 				$pending,
 				$delay
 			);

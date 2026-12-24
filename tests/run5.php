@@ -9,20 +9,20 @@ define( 'ET_CORE_VERSION', '5.11.1' );
 
 $src = __DIR__ . '/../src';
 require "$src/Autoloader.php";
-RCRocket\Autoloader::register( 'RCRocket', $src );
+RhythmSpeed\Autoloader::register( 'RhythmSpeed', $src );
 
-use RCRocket\Container;
-use RCRocket\Integrations\Divi;
-use RCRocket\Media\MediaModule;
-use RCRocket\Media\Video;
-use RCRocket\Js\JsModule;
-use RCRocket\Support\Context;
-use RCRocket\Support\Logger;
-use RCRocket\Support\SafeMode;
-use RCRocket\Support\Settings;
+use RhythmSpeed\Container;
+use RhythmSpeed\Integrations\Divi;
+use RhythmSpeed\Media\MediaModule;
+use RhythmSpeed\Media\Video;
+use RhythmSpeed\Js\JsModule;
+use RhythmSpeed\Support\Context;
+use RhythmSpeed\Support\Logger;
+use RhythmSpeed\Support\SafeMode;
+use RhythmSpeed\Support\Settings;
 
 $settings = new Settings();
-$logger   = new Logger( '/tmp/rcr.log', false );
+$logger   = new Logger( '/tmp/rso.log', false );
 $c = new Container();
 $c->set( 'settings', fn() => $settings );
 $c->set( 'logger', fn() => $logger );

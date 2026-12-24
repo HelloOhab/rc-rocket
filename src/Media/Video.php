@@ -1,11 +1,11 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Media;
+namespace RhythmSpeed\Media;
 
-use RCRocket\Frontend\HtmlPipeline;
-use RCRocket\Integrations\Divi;
-use RCRocket\Support\Context;
+use RhythmSpeed\Frontend\HtmlPipeline;
+use RhythmSpeed\Integrations\Divi;
+use RhythmSpeed\Support\Context;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -87,7 +87,7 @@ final class Video {
 				}
 
 				// Already handled, or explicitly left alone by the site.
-				if ( str_contains( $attributes, 'data-rcr-video' ) || preg_match( '#\b(skip-lazy|no-lazy|data-no-lazy|data-rcr-skip)\b#i', $attributes ) ) {
+				if ( str_contains( $attributes, 'data-rso-video' ) || preg_match( '#\b(skip-lazy|no-lazy|data-no-lazy|data-rso-skip)\b#i', $attributes ) ) {
 					return $m[0];
 				}
 
@@ -128,21 +128,21 @@ final class Video {
 				}
 
 				$has_gate    = true;
-				$attributes .= ' data-rcr-video="1"';
+				$attributes .= ' data-rso-video="1"';
 
 				// Detach the sources. The browser cannot request what it cannot
 				// see, and JavaScript decides later whether it ever should.
 				// Divi 5 already ships the source as data-src and lets its own
 				// script fill in src; take that over too, or the rename would
-				// produce data-data-rcr-src and the video would never play.
+				// produce data-data-rso-src and the video would never play.
 				$inner = (string) preg_replace(
 					'#(<source\b[^>]*?)(?<![\w-])(?:data-)?src\s*=#i',
-					'$1data-rcr-src=',
+					'$1data-rso-src=',
 					$inner
 				);
 
 				// Some Divi builds put the source on the video element itself.
-				$attributes = (string) preg_replace( '#(?<![\w-])(?:data-)?src\s*=#i', 'data-rcr-src=', $attributes );
+				$attributes = (string) preg_replace( '#(?<![\w-])(?:data-)?src\s*=#i', 'data-rso-src=', $attributes );
 
 				return '<video' . $attributes . '>' . $inner . '</video>';
 			},
@@ -205,7 +205,7 @@ final class Video {
 			return '';
 		}
 
-		if ( ! preg_match_all( '#(?:data-rcr-src|src)\s*=\s*["\']([^"\']+)["\']#i', $haystack, $matches ) ) {
+		if ( ! preg_match_all( '#(?:data-rso-src|src)\s*=\s*["\']([^"\']+)["\']#i', $haystack, $matches ) ) {
 			return '';
 		}
 
@@ -254,9 +254,9 @@ final class Video {
 		$lazy        = ! empty( $config['lazy_until_visible'] ) ? 'true' : 'false';
 
 		return <<<HTML
-<script id="rcr-bg-video">
+<script id="rso-bg-video">
 (function () {
-  var videos = document.querySelectorAll('video[data-rcr-video]');
+  var videos = document.querySelectorAll('video[data-rso-video]');
   if (!videos.length) return;
 
   var MIN_WIDTH = {$min_width};
@@ -285,18 +285,18 @@ final class Video {
   }
 
   function activate(video) {
-    if (video.dataset.rcrLoaded) return;
-    video.dataset.rcrLoaded = '1';
+    if (video.dataset.rsoLoaded) return;
+    video.dataset.rsoLoaded = '1';
 
-    if (video.hasAttribute('data-rcr-src')) {
-      video.setAttribute('src', video.getAttribute('data-rcr-src'));
-      video.removeAttribute('data-rcr-src');
+    if (video.hasAttribute('data-rso-src')) {
+      video.setAttribute('src', video.getAttribute('data-rso-src'));
+      video.removeAttribute('data-rso-src');
     }
 
-    var sources = video.querySelectorAll('source[data-rcr-src]');
+    var sources = video.querySelectorAll('source[data-rso-src]');
     for (var i = 0; i < sources.length; i++) {
-      sources[i].setAttribute('src', sources[i].getAttribute('data-rcr-src'));
-      sources[i].removeAttribute('data-rcr-src');
+      sources[i].setAttribute('src', sources[i].getAttribute('data-rso-src'));
+      sources[i].removeAttribute('data-rso-src');
     }
 
     // Divi 4 applies muted from JavaScript after the fact, and a browser will

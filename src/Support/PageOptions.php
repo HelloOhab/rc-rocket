@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Support;
+namespace RhythmSpeed\Support;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class PageOptions {
 
-	public const META = '_rcr_page_options';
+	public const META = '_rso_page_options';
 
 	/** Per-request memo: post id => options. */
 	private static array $cache = [];
@@ -35,62 +35,62 @@ final class PageOptions {
 	public static function features(): array {
 		return [
 			'lazyload'         => [
-				'label'     => __( 'Lazy load images', 'rc-rocket' ),
+				'label'     => __( 'Lazy load images', 'rhythm-speed-optimizer' ),
 				'setting'   => 'media.lazy_load',
 				'wp_rocket' => 'lazyload',
 			],
 			'lazyload_iframes' => [
-				'label'     => __( 'Lazy load iframes and videos', 'rc-rocket' ),
+				'label'     => __( 'Lazy load iframes and videos', 'rhythm-speed-optimizer' ),
 				'setting'   => 'media.lazy_iframes',
 				'wp_rocket' => 'lazyload_iframes',
 			],
 			'lazy_backgrounds' => [
-				'label'     => __( 'Lazy load Divi background images', 'rc-rocket' ),
+				'label'     => __( 'Lazy load Divi background images', 'rhythm-speed-optimizer' ),
 				'setting'   => 'media.lazy_backgrounds',
 				'wp_rocket' => 'lazyload',
 			],
 			'video'            => [
-				'label'     => __( 'Video posters and click-to-play embeds', 'rc-rocket' ),
+				'label'     => __( 'Video posters and click-to-play embeds', 'rhythm-speed-optimizer' ),
 				'setting'   => 'media.video.enabled',
 				'wp_rocket' => '',
 			],
 			'defer'            => [
-				'label'     => __( 'Defer JS', 'rc-rocket' ),
+				'label'     => __( 'Defer JS', 'rhythm-speed-optimizer' ),
 				'setting'   => 'js.defer',
 				'wp_rocket' => 'defer_all_js',
 			],
 			'delay'            => [
-				'label'     => __( 'Delay JavaScript execution', 'rc-rocket' ),
+				'label'     => __( 'Delay JavaScript execution', 'rhythm-speed-optimizer' ),
 				'setting'   => 'js.delay',
 				'wp_rocket' => 'delay_js',
 			],
 			'lazy_render'      => [
-				'label'     => __( 'Lazy render offscreen sections', 'rc-rocket' ),
+				'label'     => __( 'Lazy render offscreen sections', 'rhythm-speed-optimizer' ),
 				'setting'   => 'js.lazy_render',
 				'wp_rocket' => '',
 			],
 			'unused_css'       => [
-				'label'     => __( 'Remove unused CSS', 'rc-rocket' ),
+				'label'     => __( 'Remove unused CSS', 'rhythm-speed-optimizer' ),
 				'setting'   => 'assets.unused_css.enabled',
 				'wp_rocket' => 'remove_unused_css',
 			],
 			'fonts'            => [
-				'label'     => __( 'Serve Google Fonts locally', 'rc-rocket' ),
+				'label'     => __( 'Serve Google Fonts locally', 'rhythm-speed-optimizer' ),
 				'setting'   => 'assets.fonts.localize',
 				'wp_rocket' => '',
 			],
 			'divi_unload'      => [
-				'label'     => __( 'Unload unused Divi libraries', 'rc-rocket' ),
+				'label'     => __( 'Unload unused Divi libraries', 'rhythm-speed-optimizer' ),
 				'setting'   => 'assets.divi.unload_modules',
 				'wp_rocket' => '',
 			],
 			'asset_rules'      => [
-				'label'     => __( 'Asset manager rules', 'rc-rocket' ),
+				'label'     => __( 'Asset manager rules', 'rhythm-speed-optimizer' ),
 				'setting'   => 'assets.rules',
 				'wp_rocket' => '',
 			],
 			'preload_links'    => [
-				'label'     => __( 'Preload links on this page', 'rc-rocket' ),
+				'label'     => __( 'Preload links on this page', 'rhythm-speed-optimizer' ),
 				'setting'   => 'preload.links',
 				'wp_rocket' => '',
 			],

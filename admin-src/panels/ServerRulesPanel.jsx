@@ -18,7 +18,7 @@ export default function ServerRulesPanel() {
 
   if (!rules) {
     return (
-      <div className="rcr-loading">
+      <div className="rso-loading">
         <Spinner />
         <span>Generating rules for this install…</span>
       </div>
@@ -33,7 +33,7 @@ export default function ServerRulesPanel() {
 
   return (
     <>
-      <p className="rcr-note">
+      <p className="rso-note">
         A cache hit served through PHP still costs a process and 15–40ms. These
         rules let the web server answer from the same files with PHP never
         starting. Turn on <strong>Write server-readable copies</strong> first, or
@@ -41,7 +41,7 @@ export default function ServerRulesPanel() {
       </p>
 
       <TabPanel
-        className="rcr-rules-tabs"
+        className="rso-rules-tabs"
         tabs={[
           { name: 'nginx', title: 'nginx' },
           { name: 'apache', title: 'Apache' },
@@ -49,9 +49,9 @@ export default function ServerRulesPanel() {
         ]}
       >
         {(tab) => (
-          <div className="rcr-rules">
-            <p className="rcr-note">{COPY[tab.name]}</p>
-            <pre className="rcr-code">{rules[tab.name]}</pre>
+          <div className="rso-rules">
+            <p className="rso-note">{COPY[tab.name]}</p>
+            <pre className="rso-code">{rules[tab.name]}</pre>
             <Button variant="secondary" onClick={() => copy(tab.name)}>
               {copied === tab.name ? 'Copied' : 'Copy rules'}
             </Button>

@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Support;
+namespace RhythmSpeed\Support;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Settings {
 
-	public const OPTION = 'rcrocket_settings';
+	public const OPTION = 'rhythmspeed_settings';
 
 	/** @var array<string, mixed> */
 	private array $data = [];
@@ -124,11 +124,11 @@ final class Settings {
 		 * @param array $new Incoming settings.
 		 * @param array $old Currently stored settings.
 		 */
-		do_action( 'rc-rocket/settings/before_save', $this->data, get_option( self::OPTION, [] ) );
+		do_action( 'rhythm-speed/settings/before_save', $this->data, get_option( self::OPTION, [] ) );
 
 		$saved = update_option( self::OPTION, $this->data, true );
 
-		do_action( 'rc-rocket/settings/saved', $this->data );
+		do_action( 'rhythm-speed/settings/saved', $this->data );
 
 		return $saved;
 	}

@@ -1,16 +1,16 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Cli;
+namespace RhythmSpeed\Cli;
 
-use RCRocket\Cache\Preloader;
-use RCRocket\Cache\ServerRules;
-use RCRocket\Cache\Store;
-use RCRocket\Container;
-use RCRocket\Assets\Registry;
-use RCRocket\Integrations\Divi;
-use RCRocket\Support\SafeMode;
-use RCRocket\Support\Settings;
+use RhythmSpeed\Cache\Preloader;
+use RhythmSpeed\Cache\ServerRules;
+use RhythmSpeed\Cache\Store;
+use RhythmSpeed\Container;
+use RhythmSpeed\Assets\Registry;
+use RhythmSpeed\Integrations\Divi;
+use RhythmSpeed\Support\SafeMode;
+use RhythmSpeed\Support\Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -19,8 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * WP-CLI surface.
  *
- * Config-as-code is the point: `wp rc-rocket config export > perf.json`,
- * commit it, `wp rc-rocket config import perf.json` on the next site. Agencies
+ * Config-as-code is the point: `wp rhythm-speed-optimizer config export > perf.json`,
+ * commit it, `wp rhythm-speed-optimizer config import perf.json` on the next site. Agencies
  * running dozens of Divi builds should not be clicking the same 30 toggles.
  */
 final class Commands {
@@ -28,7 +28,7 @@ final class Commands {
 	public function __construct( private Container $container ) {}
 
 	public static function register( Container $container ): void {
-		\WP_CLI::add_command( 'rc-rocket', new self( $container ) );
+		\WP_CLI::add_command( 'rhythm-speed-optimizer', new self( $container ) );
 	}
 
 	/**
@@ -47,8 +47,8 @@ final class Commands {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp rc-rocket purge
-	 *     wp rc-rocket purge --key=divi-tb-118
+	 *     wp rhythm-speed-optimizer purge
+	 *     wp rhythm-speed-optimizer purge --key=divi-tb-118
 	 *
 	 * @when after_wp_load
 	 */
@@ -63,7 +63,7 @@ final class Commands {
 		} elseif ( ! empty( $assoc['expired'] ) ) {
 			$count = $store->purge_expired();
 		} else {
-			$count = \RCRocket\Plugin::instance()->purge_everything( 'manual' );
+			$count = \RhythmSpeed\Plugin::instance()->purge_everything( 'manual' );
 
 			if ( $this->container->get( 'hosting' )->manages_page_cache() ) {
 				\WP_CLI::success( 'Purge forwarded to ' . $this->container->get( 'hosting' )->detect()['label'] . '.' );
@@ -172,7 +172,7 @@ final class Commands {
 		$report = $updater->report();
 
 		if ( ! $report['configured'] ) {
-			\WP_CLI::warning( 'No update source configured. Define RC_ROCKET_UPDATE_URL or RC_ROCKET_UPDATE_GITHUB in wp-config.php.' );
+			\WP_CLI::warning( 'No update source configured. Define RHYTHM_SPEED_UPDATE_URL or RHYTHM_SPEED_UPDATE_GITHUB in wp-config.php.' );
 
 			return;
 		}
@@ -182,7 +182,7 @@ final class Commands {
 		\WP_CLI::line( 'Available: ' . ( $report['available'] ?? 'unknown' ) );
 
 		if ( $report['update'] ) {
-			\WP_CLI::warning( 'An update is available. Run: wp plugin update rc-rocket' );
+			\WP_CLI::warning( 'An update is available. Run: wp plugin update rhythm-speed-optimizer' );
 
 			return;
 		}
@@ -197,7 +197,7 @@ final class Commands {
 	 * @when after_wp_load
 	 */
 	public function check(): void {
-		$result = ( new \RCRocket\Admin\SelfTest( $this->container ) )->run();
+		$result = ( new \RhythmSpeed\Admin\SelfTest( $this->container ) )->run();
 
 		\WP_CLI\Utils\format_items(
 			'table',
@@ -282,7 +282,7 @@ final class Commands {
 		$settings = $this->container->get( 'settings' );
 
 		if ( ! in_array( $state, [ 'on', 'off' ], true ) ) {
-			\WP_CLI::error( 'Use: wp rc-rocket safe-mode on|off' );
+			\WP_CLI::error( 'Use: wp rhythm-speed-optimizer safe-mode on|off' );
 		}
 
 		$settings->set( 'general.safe_mode', 'on' === $state );

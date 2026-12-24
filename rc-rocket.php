@@ -1,71 +1,22 @@
 <?php
 /**
- * Plugin Name:       Rhythm Speed Optimizer
- * Plugin URI:        https://rhythmco.com/
- * Description:       Performance tuning built around Divi. Asset control, media delivery, JavaScript timing and a safety net that switches itself off when something breaks.
- * Version:           0.13.0
- * Requires at least: 6.5
- * Requires PHP:      8.1
- * Author:            Abdul
- * License:           GPL-2.0-or-later
- * Text Domain:       rc-rocket
- * Update URI:        https://rhythmco.com/rc-rocket/
+ * The plugin's main file is now rhythm-speed-optimizer.php.
  *
- * @package RCRocket
+ * Sites updated from 0.13 or older still have WordPress pointed at this
+ * file. It loads the real one and points WordPress there, once. There is no
+ * plugin header here, so it is never listed as a second plugin.
+ *
+ * @package RhythmSpeed
  */
 
 declare( strict_types=1 );
-
-namespace RCRocket;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const VERSION  = '0.13.0';
-const MIN_PHP  = '8.1';
-const MIN_WP   = '6.5';
+require_once __DIR__ . '/rhythm-speed-optimizer.php';
 
-define( 'RCROCKET_FILE', __FILE__ );
-define( 'RCROCKET_DIR', plugin_dir_path( __FILE__ ) );
-define( 'RCROCKET_URL', plugin_dir_url( __FILE__ ) );
-define( 'RCROCKET_BASENAME', plugin_basename( __FILE__ ) );
-
-/**
- * Fail loudly and early rather than fataling on an unsupported stack.
- */
-function requirements_met(): bool {
-	global $wp_version;
-
-	return version_compare( PHP_VERSION, MIN_PHP, '>=' )
-		&& version_compare( $wp_version, MIN_WP, '>=' );
+if ( class_exists( \RhythmSpeed\Support\Legacy::class ) ) {
+	\RhythmSpeed\Support\Legacy::switch_basename( plugin_basename( __DIR__ . '/rhythm-speed-optimizer.php' ), [ plugin_basename( __FILE__ ) ] );
 }
-
-if ( ! requirements_met() ) {
-	add_action(
-		'admin_notices',
-		static function (): void {
-			printf(
-				'<div class="notice notice-error"><p>%s</p></div>',
-				esc_html(
-					sprintf(
-						/* translators: 1: required PHP version, 2: required WP version */
-						__( 'Rhythm Speed Optimizer needs PHP %1$s and WordPress %2$s or newer. It has not been loaded.', 'rc-rocket' ),
-						MIN_PHP,
-						MIN_WP
-					)
-				)
-			);
-		}
-	);
-
-	return;
-}
-
-require_once __DIR__ . '/src/Autoloader.php';
-Autoloader::register( __NAMESPACE__, __DIR__ . '/src' );
-
-register_activation_hook( __FILE__, [ Plugin::class, 'activate' ] );
-register_deactivation_hook( __FILE__, [ Plugin::class, 'deactivate' ] );
-
-Plugin::instance()->boot();
