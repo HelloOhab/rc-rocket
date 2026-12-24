@@ -1,6 +1,6 @@
-# RC Rocket CSS service
+# Rhythm Speed Optimizer CSS service
 
-Measures which CSS a page uses, in headless Chrome, for RC Rocket's
+Measures which CSS a page uses, in headless Chrome, for Rhythm Speed Optimizer's
 **Remove unused CSS**. Like WP Rocket's own service: this only *builds* the
 trimmed CSS. Each WordPress site stores it and serves it inlined, so
 visitors never wait on this service, and if it is down the site trims the
@@ -23,9 +23,9 @@ stylesheets blocked.
 
 ## Deploy on Vercel (once)
 
-1. In Vercel: **Add New → Project**, import the `rc-rocket` repository and
+1. In Vercel: **Add New → Project**, import the `rhythm-speed-optimizer` repository and
    set **Root Directory** to `service/used-css`. No build settings needed.
-2. **Settings → Environment Variables**: add `RCR_CSS_KEYS` with a long
+2. **Settings → Environment Variables**: add `RSO_CSS_KEYS` with a long
    random key, for example the output of `openssl rand -hex 32`. Several
    keys, comma separated, let you replace one without downtime.
 3. Deploy. The address is `https://<project>.vercel.app/api/used-css`.
@@ -36,13 +36,13 @@ function time, once per page until it changes.
 
 ## Connect a site
 
-In WordPress: **RC Rocket → Advanced → Assets → Unused CSS**, switch on
+In WordPress: **Rhythm Speed Optimizer → Advanced → Assets → Unused CSS**, switch on
 **Remove unused CSS**, and fill in **Service address** and **Service key**.
 Or, for every site at once, in `wp-config.php`:
 
 ```php
-define( 'RC_ROCKET_CSS_SERVICE', 'https://<project>.vercel.app/api/used-css' );
-define( 'RC_ROCKET_CSS_KEY', '<one of RCR_CSS_KEYS>' );
+define( 'RHYTHM_SPEED_CSS_SERVICE', 'https://<project>.vercel.app/api/used-css' );
+define( 'RHYTHM_SPEED_CSS_KEY', '<one of RSO_CSS_KEYS>' );
 ```
 
 System check then says how many pages the service measured.
@@ -52,7 +52,7 @@ System check then says how many pages the service measured.
 ```
 POST /api/used-css
 Authorization: Bearer <key>
-{ "url": "https://example.com/page/?rcr_ucss=1", "safelist": ["my-popup"] }
+{ "url": "https://example.com/page/?rso_ucss=1", "safelist": ["my-popup"] }
 
 200 { "stylesheets": { "<href as written in the page>": "<used CSS>" },
       "stats": { "stylesheets", "selectors", "used", "before", "after" }, "ms" }

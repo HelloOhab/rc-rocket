@@ -1,15 +1,15 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Assets;
+namespace RhythmSpeed\Assets;
 
-use RCRocket\Container;
-use RCRocket\Contracts\Module;
-use RCRocket\Integrations\DiviOptimizer;
-use RCRocket\Support\Context;
-use RCRocket\Support\Logger;
-use RCRocket\Support\SafeMode;
-use RCRocket\Support\Settings;
+use RhythmSpeed\Container;
+use RhythmSpeed\Contracts\Module;
+use RhythmSpeed\Integrations\DiviOptimizer;
+use RhythmSpeed\Support\Context;
+use RhythmSpeed\Support\Logger;
+use RhythmSpeed\Support\SafeMode;
+use RhythmSpeed\Support\Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -29,7 +29,7 @@ final class AssetsModule implements Module {
 	}
 
 	public function label(): string {
-		return __( 'Assets', 'rc-rocket' );
+		return __( 'Assets', 'rhythm-speed-optimizer' );
 	}
 
 	public function defaults(): array {
@@ -42,7 +42,7 @@ final class AssetsModule implements Module {
 			'unused_css' => [
 				'enabled'     => false,
 				'safelist'    => [],
-				// Optional: the RC Rocket CSS service measures pages in a
+				// Optional: the Rhythm Speed Optimizer CSS service measures pages in a
 				// real browser instead of this site's own PHP.
 				'service_url' => '',
 				'service_key' => '',
@@ -136,7 +136,7 @@ final class AssetsModule implements Module {
 		// Head cleanup is all remove_action() calls; no query needed. Never
 		// inside the Divi builder: it runs on the front end, and taking
 		// jQuery Migrate or comment-reply away from it is not a speed-up.
-		if ( ! \RCRocket\Integrations\Divi::is_builder_request() ) {
+		if ( ! \RhythmSpeed\Integrations\Divi::is_builder_request() ) {
 			$this->apply_bloat_rules( $settings );
 		}
 
@@ -170,7 +170,7 @@ final class AssetsModule implements Module {
 
 		$rules = (array) $settings->get( 'assets.rules', [] );
 
-		if ( ! $rules || \RCRocket\Support\PageOptions::off( 'asset_rules' ) ) {
+		if ( ! $rules || \RhythmSpeed\Support\PageOptions::off( 'asset_rules' ) ) {
 			return;
 		}
 
@@ -340,7 +340,7 @@ final class AssetsModule implements Module {
 			// The Divi Visual Builder is an editor that happens to run on
 			// the front end: post locking, autosave and the "you have been
 			// logged out" check all ride on Heartbeat there.
-			if ( ! is_admin() && \RCRocket\Integrations\Divi::is_builder_request() ) {
+			if ( ! is_admin() && \RhythmSpeed\Integrations\Divi::is_builder_request() ) {
 				$editor = (string) ( $config['editor'] ?? 'default' );
 
 				return 'disable' === $editor ? 'reduce' : $editor;

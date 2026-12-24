@@ -13,12 +13,12 @@ require __DIR__ . '/stubs.php';
 
 $src = __DIR__ . '/../src';
 require "$src/Autoloader.php";
-RCRocket\Autoloader::register( 'RCRocket', $src );
+RhythmSpeed\Autoloader::register( 'RhythmSpeed', $src );
 
-use RCRocket\Container;
-use RCRocket\Preload\PreloadModule;
-use RCRocket\Support\SafeMode;
-use RCRocket\Support\Settings;
+use RhythmSpeed\Container;
+use RhythmSpeed\Preload\PreloadModule;
+use RhythmSpeed\Support\SafeMode;
+use RhythmSpeed\Support\Settings;
 
 if ( ! class_exists( 'WP_Rewrite' ) ) {
 	class WP_Rewrite {}

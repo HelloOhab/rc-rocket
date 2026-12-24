@@ -1,21 +1,21 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Admin;
+namespace RhythmSpeed\Admin;
 
-use RCRocket\Container;
-use RCRocket\Media\Lcp;
-use RCRocket\Plugin;
-use RCRocket\Support\PageOptions;
-use RCRocket\Support\Presets;
-use RCRocket\Support\Settings;
+use RhythmSpeed\Container;
+use RhythmSpeed\Media\Lcp;
+use RhythmSpeed\Plugin;
+use RhythmSpeed\Support\PageOptions;
+use RhythmSpeed\Support\Presets;
+use RhythmSpeed\Support\Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * RC Rocket for AI assistants: WordPress Abilities (WordPress 6.9+).
+ * Rhythm Speed Optimizer for AI assistants: WordPress Abilities (WordPress 6.9+).
  *
  * Every ability is also an MCP tool once the MCP Adapter plugin is active,
  * so Claude, ChatGPT or Cursor can ask "is the cache working?", read the
@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Abilities {
 
-	public const CATEGORY = 'rc-rocket';
+	public const CATEGORY = 'rhythm-speed-optimizer';
 
 	/** Lists of structured entries: edited in the admin, where they have a form. */
 	private const OBJECT_LISTS = [ 'assets.rules', 'media.hero_preloads', 'media.video.posters', 'media.video.embed_posters' ];
@@ -50,8 +50,8 @@ final class Abilities {
 		wp_register_ability_category(
 			self::CATEGORY,
 			[
-				'label'       => __( 'Rhythm Speed Optimizer', 'rc-rocket' ),
-				'description' => __( 'Page cache, speed optimizations and diagnostics for Divi sites.', 'rc-rocket' ),
+				'label'       => __( 'Rhythm Speed Optimizer', 'rhythm-speed-optimizer' ),
+				'description' => __( 'Page cache, speed optimizations and diagnostics for Divi sites.', 'rhythm-speed-optimizer' ),
 			]
 		);
 	}
@@ -63,8 +63,8 @@ final class Abilities {
 
 		$this->ability(
 			'get-status',
-			__( 'Get Rhythm Speed Optimizer status', 'rc-rocket' ),
-			__( 'A summary of Rhythm Speed Optimizer on this site: version, host and who serves the page cache, the active preset, which optimizations are on, safe mode, cached page count, recent front-end errors and how many pages have a measured hero image. Start here before changing anything.', 'rc-rocket' ),
+			__( 'Get Rhythm Speed Optimizer status', 'rhythm-speed-optimizer' ),
+			__( 'A summary of Rhythm Speed Optimizer on this site: version, host and who serves the page cache, the active preset, which optimizations are on, safe mode, cached page count, recent front-end errors and how many pages have a measured hero image. Start here before changing anything.', 'rhythm-speed-optimizer' ),
 			null,
 			fn() => $this->status(),
 			$manage,
@@ -73,8 +73,8 @@ final class Abilities {
 
 		$this->ability(
 			'run-system-check',
-			__( 'Run the system check', 'rc-rocket' ),
-			__( 'Runs Rhythm Speed Optimizer\'s health checks (cache loader, host cache, file permissions, Divi, scheduled tasks) and returns each check with its result and advice.', 'rc-rocket' ),
+			__( 'Run the system check', 'rhythm-speed-optimizer' ),
+			__( 'Runs Rhythm Speed Optimizer\'s health checks (cache loader, host cache, file permissions, Divi, scheduled tasks) and returns each check with its result and advice.', 'rhythm-speed-optimizer' ),
 			null,
 			fn() => ( new SelfTest( $this->container ) )->run(),
 			$manage,
@@ -83,8 +83,8 @@ final class Abilities {
 
 		$this->ability(
 			'get-errors',
-			__( 'Get front-end JavaScript errors', 'rc-rocket' ),
-			__( 'JavaScript errors visitors\' browsers reported, grouped by problem with a count, the pages it happened on, and whether it counts toward the automatic rollback. Use it to find out whether an optimization broke something.', 'rc-rocket' ),
+			__( 'Get front-end JavaScript errors', 'rhythm-speed-optimizer' ),
+			__( 'JavaScript errors visitors\' browsers reported, grouped by problem with a count, the pages it happened on, and whether it counts toward the automatic rollback. Use it to find out whether an optimization broke something.', 'rhythm-speed-optimizer' ),
 			null,
 			fn() => [ 'errors' => array_slice( (array) ( $this->rest->get_errors()->get_data()['errors'] ?? [] ), 0, 25 ) ],
 			$manage,
@@ -93,15 +93,15 @@ final class Abilities {
 
 		$this->ability(
 			'get-settings',
-			__( 'Get Rhythm Speed Optimizer settings', 'rc-rocket' ),
-			__( 'Current settings, or one section of them (cache, media, js, assets, preload, database, safety, general).', 'rc-rocket' ),
+			__( 'Get Rhythm Speed Optimizer settings', 'rhythm-speed-optimizer' ),
+			__( 'Current settings, or one section of them (cache, media, js, assets, preload, database, safety, general).', 'rhythm-speed-optimizer' ),
 			[
 				'type'       => 'object',
 				'default'    => [],
 				'properties' => [
 					'section' => [
 						'type'        => 'string',
-						'description' => __( 'Only this section. Omit for everything.', 'rc-rocket' ),
+						'description' => __( 'Only this section. Omit for everything.', 'rhythm-speed-optimizer' ),
 					],
 				],
 			],
@@ -117,8 +117,8 @@ final class Abilities {
 
 		$this->ability(
 			'get-hero-measurements',
-			__( 'Get measured hero images', 'rc-rocket' ),
-			__( 'For each measured page, the element that is its Largest Contentful Paint on phones and on computers (an image, a Divi background, a video poster or text) and its URL. Rhythm Speed Optimizer loads these first.', 'rc-rocket' ),
+			__( 'Get measured hero images', 'rhythm-speed-optimizer' ),
+			__( 'For each measured page, the element that is its Largest Contentful Paint on phones and on computers (an image, a Divi background, a video poster or text) and its URL. Rhythm Speed Optimizer loads these first.', 'rhythm-speed-optimizer' ),
 			null,
 			static fn() => [ 'pages' => Lcp::listing() ],
 			$manage,
@@ -127,8 +127,8 @@ final class Abilities {
 
 		$this->ability(
 			'get-page-options',
-			__( 'Get a page\'s Rhythm Speed Optimizer options', 'rc-rocket' ),
-			__( 'Whether one post or page is excluded from the cache, and which optimizations are switched off for it alone.', 'rc-rocket' ),
+			__( 'Get a page\'s Rhythm Speed Optimizer options', 'rhythm-speed-optimizer' ),
+			__( 'Whether one post or page is excluded from the cache, and which optimizations are switched off for it alone.', 'rhythm-speed-optimizer' ),
 			[
 				'type'       => 'object',
 				'required'   => [ 'post_id' ],
@@ -154,8 +154,8 @@ final class Abilities {
 
 		$this->ability(
 			'clear-cache',
-			__( 'Clear the cache', 'rc-rocket' ),
-			__( 'Clears cached pages: the whole site, one URL, or one post. On Kinsta it clears Kinsta\'s cache. Pages are warmed again afterwards. Use after content changes that do not show up.', 'rc-rocket' ),
+			__( 'Clear the cache', 'rhythm-speed-optimizer' ),
+			__( 'Clears cached pages: the whole site, one URL, or one post. On Kinsta it clears Kinsta\'s cache. Pages are warmed again afterwards. Use after content changes that do not show up.', 'rhythm-speed-optimizer' ),
 			[
 				'type'       => 'object',
 				'default'    => [ 'scope' => 'all' ],
@@ -167,11 +167,11 @@ final class Abilities {
 					],
 					'url'     => [
 						'type'        => 'string',
-						'description' => __( 'For scope "url": a URL on this site.', 'rc-rocket' ),
+						'description' => __( 'For scope "url": a URL on this site.', 'rhythm-speed-optimizer' ),
 					],
 					'post_id' => [
 						'type'        => 'integer',
-						'description' => __( 'For scope "post".', 'rc-rocket' ),
+						'description' => __( 'For scope "post".', 'rhythm-speed-optimizer' ),
 					],
 				],
 			],
@@ -198,8 +198,8 @@ final class Abilities {
 
 		$this->ability(
 			'apply-preset',
-			__( 'Apply an optimization preset', 'rc-rocket' ),
-			__( 'Switches the speed options to a preset: "safe" (nothing that can change how a page behaves), "recommended" (the default), or "maximum". Exclusions and other typed-in settings are kept, and the change can be rolled back from the settings history.', 'rc-rocket' ),
+			__( 'Apply an optimization preset', 'rhythm-speed-optimizer' ),
+			__( 'Switches the speed options to a preset: "safe" (nothing that can change how a page behaves), "recommended" (the default), or "maximum". Exclusions and other typed-in settings are kept, and the change can be rolled back from the settings history.', 'rhythm-speed-optimizer' ),
 			[
 				'type'       => 'object',
 				'required'   => [ 'preset' ],
@@ -214,7 +214,7 @@ final class Abilities {
 				$name = (string) $input['preset'];
 
 				if ( ! Presets::apply( $this->settings(), $name ) ) {
-					return new \WP_Error( 'rcrocket_unknown_preset', __( 'Unknown preset.', 'rc-rocket' ) );
+					return new \WP_Error( 'rhythmspeed_unknown_preset', __( 'Unknown preset.', 'rhythm-speed-optimizer' ) );
 				}
 
 				return [ 'applied' => $name ];
@@ -229,15 +229,15 @@ final class Abilities {
 
 		$this->ability(
 			'update-settings',
-			__( 'Change Rhythm Speed Optimizer settings', 'rc-rocket' ),
-			__( 'Changes individual settings by dotted path, for example {"js.delay": false, "media.skip_first": 3}. Only existing settings can be changed, and each value must have the same type as the current one. Read the settings first. The change is recorded in the settings history and can be rolled back there.', 'rc-rocket' ),
+			__( 'Change Rhythm Speed Optimizer settings', 'rhythm-speed-optimizer' ),
+			__( 'Changes individual settings by dotted path, for example {"js.delay": false, "media.skip_first": 3}. Only existing settings can be changed, and each value must have the same type as the current one. Read the settings first. The change is recorded in the settings history and can be rolled back there.', 'rhythm-speed-optimizer' ),
 			[
 				'type'       => 'object',
 				'required'   => [ 'changes' ],
 				'properties' => [
 					'changes' => [
 						'type'                 => 'object',
-						'description'          => __( 'Setting path => new value.', 'rc-rocket' ),
+						'description'          => __( 'Setting path => new value.', 'rhythm-speed-optimizer' ),
 						'additionalProperties' => true,
 					],
 				],
@@ -253,8 +253,8 @@ final class Abilities {
 
 		$this->ability(
 			'set-page-options',
-			__( 'Set a page\'s Rhythm Speed Optimizer options', 'rc-rocket' ),
-			__( 'Excludes one post or page from the cache, or switches individual optimizations off for it alone, without touching the rest of the site. Use get-page-options to see the names of the optimizations.', 'rc-rocket' ),
+			__( 'Set a page\'s Rhythm Speed Optimizer options', 'rhythm-speed-optimizer' ),
+			__( 'Excludes one post or page from the cache, or switches individual optimizations off for it alone, without touching the rest of the site. Use get-page-options to see the names of the optimizations.', 'rhythm-speed-optimizer' ),
 			[
 				'type'       => 'object',
 				'required'   => [ 'post_id' ],
@@ -267,7 +267,7 @@ final class Abilities {
 							'type' => 'string',
 							'enum' => array_keys( PageOptions::features() ),
 						],
-						'description' => __( 'The optimizations to switch off on this page. Everything not listed is on.', 'rc-rocket' ),
+						'description' => __( 'The optimizations to switch off on this page. Everything not listed is on.', 'rhythm-speed-optimizer' ),
 					],
 				],
 			],
@@ -292,8 +292,8 @@ final class Abilities {
 
 		$this->ability(
 			'set-safe-mode',
-			__( 'Switch safe mode on or off', 'rc-rocket' ),
-			__( 'Safe mode stops every optimization (the page cache keeps working) and clears cached pages. Switch it on to check whether Rhythm Speed Optimizer causes a problem; switching it off also ends an automatic rollback.', 'rc-rocket' ),
+			__( 'Switch safe mode on or off', 'rhythm-speed-optimizer' ),
+			__( 'Safe mode stops every optimization (the page cache keeps working) and clears cached pages. Switch it on to check whether Rhythm Speed Optimizer causes a problem; switching it off also ends an automatic rollback.', 'rhythm-speed-optimizer' ),
 			[
 				'type'       => 'object',
 				'required'   => [ 'enabled' ],
@@ -324,8 +324,8 @@ final class Abilities {
 
 		$this->ability(
 			'remeasure-heroes',
-			__( 'Measure hero images again', 'rc-rocket' ),
-			__( 'Forgets every measured hero image and clears the cache, so each page is measured again as visitors arrive. Use after a redesign.', 'rc-rocket' ),
+			__( 'Measure hero images again', 'rhythm-speed-optimizer' ),
+			__( 'Forgets every measured hero image and clears the cache, so each page is measured again as visitors arrive. Use after a redesign.', 'rhythm-speed-optimizer' ),
 			null,
 			fn() => $this->rest->reset_lcp()->get_data(),
 			$manage,
@@ -338,8 +338,8 @@ final class Abilities {
 
 		$this->ability(
 			'clean-database',
-			__( 'Clean up the database', 'rc-rocket' ),
-			__( 'Permanently deletes old revisions, auto-drafts, spam and trashed comments, and expired transients; optionally trashed posts and table optimization. Without "items" it cleans what is ticked in the settings. This cannot be undone: ask the person first.', 'rc-rocket' ),
+			__( 'Clean up the database', 'rhythm-speed-optimizer' ),
+			__( 'Permanently deletes old revisions, auto-drafts, spam and trashed comments, and expired transients; optionally trashed posts and table optimization. Without "items" it cleans what is ticked in the settings. This cannot be undone: ask the person first.', 'rhythm-speed-optimizer' ),
 			[
 				'type'       => 'object',
 				'default'    => [],
@@ -400,7 +400,7 @@ final class Abilities {
 			$args['input_schema'] = $input_schema;
 		}
 
-		wp_register_ability( 'rc-rocket/' . $name, $args );
+		wp_register_ability( 'rhythm-speed/' . $name, $args );
 	}
 
 	private function settings(): Settings {
@@ -422,9 +422,9 @@ final class Abilities {
 		}
 
 		return [
-			'version'          => \RCRocket\VERSION,
+			'version'          => \RhythmSpeed\VERSION,
 			'host'             => $hosting->report(),
-			'page_cache'       => $managed ? 'host' : 'rc-rocket',
+			'page_cache'       => $managed ? 'host' : 'rhythm-speed-optimizer',
 			'cached_files'     => $managed ? null : ( $this->container->get( 'cache.store' )->stats()['files'] ?? null ),
 			'preset'           => (string) $settings->get( Presets::OPTION_PATH, 'custom' ),
 			'features'         => $features,
@@ -447,7 +447,7 @@ final class Abilities {
 			$url = esc_url_raw( (string) ( $input['url'] ?? '' ) );
 
 			if ( '' === $url || wp_validate_redirect( $url, '' ) !== $url ) {
-				return new \WP_Error( 'rcrocket_bad_url', __( 'Give a URL on this site.', 'rc-rocket' ) );
+				return new \WP_Error( 'rhythmspeed_bad_url', __( 'Give a URL on this site.', 'rhythm-speed-optimizer' ) );
 			}
 
 			$plugin->purge_url( $url );
@@ -459,7 +459,7 @@ final class Abilities {
 			$post_id = (int) ( $input['post_id'] ?? 0 );
 
 			if ( ! get_post( $post_id ) ) {
-				return new \WP_Error( 'rcrocket_bad_post', __( 'No such post.', 'rc-rocket' ) );
+				return new \WP_Error( 'rhythmspeed_bad_post', __( 'No such post.', 'rhythm-speed-optimizer' ) );
 			}
 
 			$plugin->purge_post( $post_id );

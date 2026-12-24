@@ -1,6 +1,6 @@
 <?php
 /**
- * RC Rocket advanced-cache drop-in
+ * Rhythm Speed Optimizer advanced-cache drop-in
  *
  * Loaded by wp-settings.php before plugins, before the theme, before the
  * database is queried. Everything here runs on every single request, so it
@@ -8,7 +8,7 @@
  *
  * Do not edit: this file is overwritten by the plugin.
  *
- * @package RCRocket
+ * @package RhythmSpeed
  */
 
 declare( strict_types=1 );
@@ -21,11 +21,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 	// The kill switch in wp-config.php has to reach cached pages too, or it
 	// is not a kill switch.
-	if ( defined( 'RC_ROCKET_SAFE_MODE' ) && RC_ROCKET_SAFE_MODE ) {
+	// The plugin's old name (RC_ROCKET_*) still counts in wp-config.php.
+	if ( ( defined( 'RHYTHM_SPEED_SAFE_MODE' ) && RHYTHM_SPEED_SAFE_MODE ) || ( defined( 'RC_ROCKET_SAFE_MODE' ) && RC_ROCKET_SAFE_MODE ) ) {
 		return;
 	}
 
-	$cache_dir = defined( 'RC_ROCKET_CACHE_DIR' ) ? (string) RC_ROCKET_CACHE_DIR : WP_CONTENT_DIR . '/cache/rc-rocket';
+	if ( defined( 'RHYTHM_SPEED_CACHE_DIR' ) ) {
+		$cache_dir = (string) RHYTHM_SPEED_CACHE_DIR;
+	} elseif ( defined( 'RC_ROCKET_CACHE_DIR' ) ) {
+		$cache_dir = (string) RC_ROCKET_CACHE_DIR;
+	} else {
+		$cache_dir = WP_CONTENT_DIR . '/cache/rhythm-speed-optimizer';
+	}
 
 	// A PHP file rather than JSON: it holds the preload secret, and a PHP file
 	// requested over HTTP prints nothing.
@@ -46,8 +53,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	// The stored path is absolute. After a move to another server or folder
 	// it points nowhere (or at another install); the usual location is the
 	// best guess until settings are saved again.
-	if ( ! is_readable( $key_class ) ) {
-		$key_class = WP_CONTENT_DIR . '/plugins/rc-rocket/src/Cache/Key.php';
+	// The plugin also moves folder once, from rc-rocket to its new name.
+	foreach ( [ 'rhythm-speed-optimizer', 'rc-rocket' ] as $folder ) {
+		if ( ! is_readable( $key_class ) ) {
+			$key_class = WP_CONTENT_DIR . '/plugins/' . $folder . '/src/Cache/Key.php';
+		}
 	}
 
 	if ( ! is_readable( $key_class ) ) {
@@ -66,38 +76,38 @@ if ( ! defined( 'ABSPATH' ) ) {
 	// A preload request wants a fresh render, not the copy it is replacing.
 	// Only our own preloader knows the secret; anyone else sending the header
 	// is treated as a normal visitor, so it cannot be used to force renders.
-	$preload = (string) ( $server['HTTP_X_RC_ROCKET_PRELOAD'] ?? '' );
+	$preload = (string) ( $server['HTTP_X_RHYTHM_SPEED_PRELOAD'] ?? '' );
 	$secret  = (string) ( $config['preload_secret'] ?? '' );
 
 	if ( '' !== $preload && '' !== $secret && hash_equals( $secret, $preload ) ) {
-		define( 'RCROCKET_SERVE', 'preload' );
+		define( 'RHYTHMSPEED_SERVE', 'preload' );
 
 		return;
 	}
 
-	$reason = RCRocket\Cache\Key::bypass_reason( $server, $cookies, $config );
+	$reason = RhythmSpeed\Cache\Key::bypass_reason( $server, $cookies, $config );
 
 	if ( null !== $reason ) {
-		define( 'RCROCKET_SERVE', 'bypass:' . $reason );
+		define( 'RHYTHMSPEED_SERVE', 'bypass:' . $reason );
 
 		return;
 	}
 
 	$host    = (string) ( $server['HTTP_HOST'] ?? '' );
 	$uri     = (string) ( $server['REQUEST_URI'] ?? '/' );
-	$variant = RCRocket\Cache\Key::variant( $server, $cookies, $config );
-	$hash    = RCRocket\Cache\Key::hash( $host, $uri, $variant, $config );
+	$variant = RhythmSpeed\Cache\Key::variant( $server, $cookies, $config );
+	$hash    = RhythmSpeed\Cache\Key::hash( $host, $uri, $variant, $config );
 
 	if ( null === $hash ) {
-		define( 'RCROCKET_SERVE', 'bypass:query' );
+		define( 'RHYTHMSPEED_SERVE', 'bypass:query' );
 
 		return;
 	}
 
-	$paths = RCRocket\Cache\Key::paths( (string) $config['cache_dir'], $hash );
+	$paths = RhythmSpeed\Cache\Key::paths( (string) $config['cache_dir'], $hash );
 
 	if ( ! is_readable( $paths['html'] ) || ! is_readable( $paths['meta'] ) ) {
-		define( 'RCROCKET_SERVE', 'miss' );
+		define( 'RHYTHMSPEED_SERVE', 'miss' );
 
 		return;
 	}
@@ -105,7 +115,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	$meta = json_decode( (string) file_get_contents( $paths['meta'] ), true );
 
 	if ( ! is_array( $meta ) || ( (int) ( $meta['expires'] ?? 0 ) ) < time() ) {
-		define( 'RCROCKET_SERVE', 'expired' );
+		define( 'RHYTHMSPEED_SERVE', 'expired' );
 
 		return;
 	}
@@ -135,8 +145,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	header( 'Vary: Accept-Encoding' . ( empty( $config['separate_mobile'] ) ? '' : ', User-Agent' ) );
 
 	if ( ! empty( $config['debug_headers'] ) ) {
-		header( 'X-RC-Rocket-Cache: HIT' );
-		header( 'X-RC-Rocket-Age: ' . ( time() - $modified ) );
+		header( 'X-Rhythm-Speed-Cache: HIT' );
+		header( 'X-Rhythm-Speed-Age: ' . ( time() - $modified ) );
 	}
 
 	$if_none_match = trim( (string) ( $server['HTTP_IF_NONE_MATCH'] ?? '' ) );

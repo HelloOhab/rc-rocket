@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Support;
+namespace RhythmSpeed\Support;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Some hosts run a page cache at the server level and forbid PHP ones outright.
  * Kinsta is the strictest: its MU plugin owns advanced-cache.php and blocks
  * caching plugins at install time. Fighting that is not a fixable bug, it is a
- * category error — on those hosts RC Rocket must switch off its own page cache
+ * category error — on those hosts Rhythm Speed Optimizer must switch off its own page cache
  * and become the tuning layer instead, forwarding purges to the host.
  *
  * This is exactly what WP Rocket does to stay off Kinsta's banned list, and it
@@ -145,7 +145,7 @@ final class Hosting {
 	 */
 	public function should_forward_automatic_purges(): bool {
 		/** @param bool $forward */
-		return (bool) apply_filters( 'rc-rocket/host/forward_automatic_purges', false, $this->id() );
+		return (bool) apply_filters( 'rhythm-speed/host/forward_automatic_purges', false, $this->id() );
 	}
 
 	/**
@@ -154,11 +154,11 @@ final class Hosting {
 	 * drop, so the last change in a burst always lands.
 	 */
 	public function can_purge_now(): bool {
-		return ! get_transient( 'rcrocket_host_purge_at' );
+		return ! get_transient( 'rhythmspeed_host_purge_at' );
 	}
 
 	public function mark_purged(): void {
-		set_transient( 'rcrocket_host_purge_at', time(), MINUTE_IN_SECONDS );
+		set_transient( 'rhythmspeed_host_purge_at', time(), MINUTE_IN_SECONDS );
 	}
 
 	/**
@@ -221,7 +221,7 @@ final class Hosting {
 		 * @param bool   $handled
 		 * @param string $host_id
 		 */
-		return (bool) apply_filters( 'rc-rocket/host/purge', false, $id );
+		return (bool) apply_filters( 'rhythm-speed/host/purge', false, $id );
 	}
 
 	/**
@@ -259,7 +259,7 @@ final class Hosting {
 		 * @param string $url
 		 * @param string $host_id
 		 */
-		return (bool) apply_filters( 'rc-rocket/host/purge_url', false, $url, $this->id() );
+		return (bool) apply_filters( 'rhythm-speed/host/purge_url', false, $url, $this->id() );
 	}
 
 	/**
@@ -296,7 +296,7 @@ final class Hosting {
 			'reason'                  => $detected['page_cache']
 				? sprintf(
 					/* translators: %s: host name */
-					__( '%s runs its own server-level page cache, which is faster than any PHP cache and does not allow a second one. Rhythm Speed Optimizer has switched its page cache off and now forwards purges to the host instead.', 'rc-rocket' ),
+					__( '%s runs its own server-level page cache, which is faster than any PHP cache and does not allow a second one. Rhythm Speed Optimizer has switched its page cache off and now forwards purges to the host instead.', 'rhythm-speed-optimizer' ),
 					$detected['label']
 				)
 				: '',

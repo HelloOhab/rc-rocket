@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Admin;
+namespace RhythmSpeed\Admin;
 
-use RCRocket\Container;
+use RhythmSpeed\Container;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -11,19 +11,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class AdminMenu {
 
-	public const SLUG = 'rc-rocket';
+	public const SLUG = 'rhythm-speed-optimizer';
 
 	public function __construct( private Container $container ) {}
 
 	public function hooks(): void {
 		add_action( 'admin_menu', [ $this, 'register_page' ] );
-		add_filter( 'plugin_action_links_' . RCROCKET_BASENAME, [ $this, 'action_links' ] );
+		add_filter( 'plugin_action_links_' . RHYTHMSPEED_BASENAME, [ $this, 'action_links' ] );
 	}
 
 	public function register_page(): void {
 		$hook = add_menu_page(
-			__( 'Rhythm Speed Optimizer', 'rc-rocket' ),
-			__( 'Rhythm Speed Optimizer', 'rc-rocket' ),
+			__( 'Rhythm Speed Optimizer', 'rhythm-speed-optimizer' ),
+			__( 'Rhythm Speed Optimizer', 'rhythm-speed-optimizer' ),
 			'manage_options',
 			self::SLUG,
 			[ $this, 'render' ],
@@ -40,7 +40,7 @@ final class AdminMenu {
 			sprintf(
 				'<a href="%s">%s</a>',
 				esc_url( admin_url( 'admin.php?page=' . self::SLUG ) ),
-				esc_html__( 'Settings', 'rc-rocket' )
+				esc_html__( 'Settings', 'rhythm-speed-optimizer' )
 			)
 		);
 
@@ -52,24 +52,24 @@ final class AdminMenu {
 	}
 
 	public function enqueue(): void {
-		$script = RCROCKET_DIR . 'assets/admin/app.js';
+		$script = RHYTHMSPEED_DIR . 'assets/admin/app.js';
 
 		if ( ! file_exists( $script ) ) {
 			return;
 		}
 
 		wp_enqueue_script(
-			'rcrocket-admin-panels',
-			RCROCKET_URL . 'assets/admin/panels.js',
+			'rhythmspeed-admin-panels',
+			RHYTHMSPEED_URL . 'assets/admin/panels.js',
 			[ 'wp-element', 'wp-components' ],
-			(string) filemtime( RCROCKET_DIR . 'assets/admin/panels.js' ),
+			(string) filemtime( RHYTHMSPEED_DIR . 'assets/admin/panels.js' ),
 			true
 		);
 
 		wp_enqueue_script(
-			'rcrocket-admin',
-			RCROCKET_URL . 'assets/admin/app.js',
-			[ 'wp-element', 'wp-components', 'wp-api-fetch', 'wp-i18n', 'rcrocket-admin-panels' ],
+			'rhythmspeed-admin',
+			RHYTHMSPEED_URL . 'assets/admin/app.js',
+			[ 'wp-element', 'wp-components', 'wp-api-fetch', 'wp-i18n', 'rhythmspeed-admin-panels' ],
 			(string) filemtime( $script ),
 			true
 		);
@@ -77,19 +77,19 @@ final class AdminMenu {
 		wp_enqueue_style( 'wp-components' );
 
 		wp_enqueue_style(
-			'rcrocket-admin',
-			RCROCKET_URL . 'assets/admin/app.css',
+			'rhythmspeed-admin',
+			RHYTHMSPEED_URL . 'assets/admin/app.css',
 			[ 'wp-components' ],
-			(string) \RCRocket\VERSION
+			(string) \RhythmSpeed\VERSION
 		);
 
 		wp_add_inline_script(
-			'rcrocket-admin',
-			'window.RCRocketBoot = ' . wp_json_encode(
+			'rhythmspeed-admin',
+			'window.RhythmSpeedBoot = ' . wp_json_encode(
 				[
-					'root'    => esc_url_raw( rest_url( 'rc-rocket/v1' ) ),
+					'root'    => esc_url_raw( rest_url( 'rhythm-speed/v1' ) ),
 					'nonce'   => wp_create_nonce( 'wp_rest' ),
-					'version' => \RCRocket\VERSION,
+					'version' => \RhythmSpeed\VERSION,
 					'siteUrl' => home_url( '/' ),
 				]
 			) . ';',
@@ -98,15 +98,15 @@ final class AdminMenu {
 	}
 
 	public function render(): void {
-		if ( ! file_exists( RCROCKET_DIR . 'assets/admin/app.js' ) ) {
+		if ( ! file_exists( RHYTHMSPEED_DIR . 'assets/admin/app.js' ) ) {
 			printf(
 				'<div class="wrap"><h1>Rhythm Speed Optimizer</h1><div class="notice notice-error"><p>%s</p></div></div>',
-				esc_html__( 'The admin interface files are missing. Reinstall the plugin from its release zip.', 'rc-rocket' )
+				esc_html__( 'The admin interface files are missing. Reinstall the plugin from its release zip.', 'rhythm-speed-optimizer' )
 			);
 
 			return;
 		}
 
-		echo '<div class="wrap"><div id="rcrocket-root"></div></div>';
+		echo '<div class="wrap"><div id="rhythmspeed-root"></div></div>';
 	}
 }

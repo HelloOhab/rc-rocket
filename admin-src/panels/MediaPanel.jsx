@@ -21,7 +21,7 @@ export default function MediaPanel({ settings, update, status }) {
       {conversionBlocked && (
         <Notice status="info" isDismissible={false}>
           {status.hosting.label} does not permit server-based image conversion,
-          so RC Rocket does not attempt it. Compress and convert with a
+          so Rhythm Speed Optimizer does not attempt it. Compress and convert with a
           cloud-based optimizer; everything below still applies.
         </Notice>
       )}
@@ -78,7 +78,7 @@ export default function MediaPanel({ settings, update, status }) {
       </PanelBody>
 
       <PanelBody title="Divi background video" initialOpen>
-        <p className="rcr-note">
+        <p className="rso-note">
           Divi gives a background video no poster and no preload hint, so the
           browser pulls megabytes of video before it paints anything. On a
           throttled mobile connection that one decision can own your entire LCP.
@@ -91,9 +91,9 @@ export default function MediaPanel({ settings, update, status }) {
           worse than a slow hero.
         </Notice>
 
-        <p className="rcr-note">
+        <p className="rso-note">
           <strong>You usually do not need to add one.</strong> If the section
-          has a Background Image set in Divi alongside the video, RC Rocket
+          has a Background Image set in Divi alongside the video, Rhythm Speed Optimizer
           finds it and uses it as the poster automatically, per section. Add one
           below only to override that, or where Divi has no fallback image.
         </p>
@@ -107,7 +107,7 @@ export default function MediaPanel({ settings, update, status }) {
         {video.enabled && (
           <>
             {(video.posters || []).map((p, i) => (
-              <div key={i} className="rcr-preload">
+              <div key={i} className="rso-preload">
                 <TextControl
                   label="Poster image URL"
                   value={p.url || ''}
@@ -188,7 +188,7 @@ export default function MediaPanel({ settings, update, status }) {
       </PanelBody>
 
       <PanelBody title="Vimeo and YouTube embeds" initialOpen>
-        <p className="rcr-note">
+        <p className="rso-note">
           A Vimeo background costs you the video <em>and</em> the player —
           several hundred kilobytes of JavaScript across three extra origins,
           each needing its own DNS lookup and handshake before a frame exists.
@@ -229,7 +229,7 @@ export default function MediaPanel({ settings, update, status }) {
       </PanelBody>
 
       <PanelBody title="Divi hero backgrounds" initialOpen>
-        <p className="rcr-note">
+        <p className="rso-note">
           Divi renders section backgrounds as CSS, not as an image tag, so the
           browser only discovers your hero after the stylesheet parses. Naming
           it here moves it to the front of the queue. This is usually worth a
@@ -237,7 +237,7 @@ export default function MediaPanel({ settings, update, status }) {
         </p>
 
         {preloads.map((p, i) => (
-          <div key={i} className="rcr-preload">
+          <div key={i} className="rso-preload">
             <TextControl
               label="Image URL"
               value={p.url || ''}

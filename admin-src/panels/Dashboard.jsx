@@ -12,7 +12,7 @@ export default function Dashboard({ status, busy, onPurge, onPreload, reload }) 
 
   if (!status) {
     return (
-      <div className="rcr-loading">
+      <div className="rso-loading">
         <Spinner />
         <span>Reading cache state…</span>
       </div>
@@ -40,7 +40,7 @@ export default function Dashboard({ status, busy, onPurge, onPreload, reload }) 
       {hostOwnsCache && (
         <Notice status="info" isDismissible={false}>
           <strong>{hosting.label} detected.</strong> {hosting.reason} Everything
-          else in RC Rocket still applies, and it is where your remaining speed
+          else in Rhythm Speed Optimizer still applies, and it is where your remaining speed
           is.
         </Notice>
       )}
@@ -48,7 +48,7 @@ export default function Dashboard({ status, busy, onPurge, onPreload, reload }) 
       {!hostOwnsCache && dropin.foreign_dropin && (
         <Notice status="error" isDismissible={false}>
           Another plugin owns <code>advanced-cache.php</code>. Deactivate it, then
-          reactivate RC Rocket. Two page caches on one site fight each other.
+          reactivate Rhythm Speed Optimizer. Two page caches on one site fight each other.
         </Notice>
       )}
 
@@ -60,38 +60,38 @@ export default function Dashboard({ status, busy, onPurge, onPreload, reload }) 
         </Notice>
       )}
 
-      <div className="rcr-strip">
-        <div className="rcr-metric">
-          <span className="rcr-metric__value">
+      <div className="rso-strip">
+        <div className="rso-metric">
+          <span className="rso-metric__value">
             {hostOwnsCache ? hosting.label : cache.files}
           </span>
-          <span className="rcr-metric__label">
+          <span className="rso-metric__label">
             {hostOwnsCache ? 'page cache owner' : 'pages cached'}
           </span>
         </div>
-        <div className="rcr-metric">
-          <span className="rcr-metric__value">
+        <div className="rso-metric">
+          <span className="rso-metric__value">
             {hostOwnsCache ? 'forwarded' : formatBytes(cache.bytes)}
           </span>
-          <span className="rcr-metric__label">
+          <span className="rso-metric__label">
             {hostOwnsCache ? 'purges' : 'on disk'}
           </span>
         </div>
-        <div className="rcr-metric">
-          <span className={`rcr-metric__value ${hostOwnsCache || dropin.installed ? 'is-on' : 'is-off'}`}>
+        <div className="rso-metric">
+          <span className={`rso-metric__value ${hostOwnsCache || dropin.installed ? 'is-on' : 'is-off'}`}>
             {hostOwnsCache ? 'passthrough' : dropin.installed ? 'active' : 'inactive'}
           </span>
-          <span className="rcr-metric__label">mode</span>
+          <span className="rso-metric__label">mode</span>
         </div>
-        <div className="rcr-metric">
-          <span className="rcr-metric__value">{divi.active ? divi.version : '—'}</span>
-          <span className="rcr-metric__label">
+        <div className="rso-metric">
+          <span className="rso-metric__value">{divi.active ? divi.version : '—'}</span>
+          <span className="rso-metric__label">
             {divi.active ? divi.engine : 'Divi not detected'}
           </span>
         </div>
       </div>
 
-      <div className="rcr-actions">
+      <div className="rso-actions">
         <Button variant="primary" disabled={busy} onClick={() => act(() => onPurge('all'), () => (hostOwnsCache ? `Purge sent to ${hosting.label}.` : 'Cache cleared.'))}>
           {hostOwnsCache ? `Clear ${hosting.label}'s cache` : 'Clear all cached pages'}
         </Button>
@@ -115,13 +115,13 @@ export default function Dashboard({ status, busy, onPurge, onPreload, reload }) 
       </div>
 
       {running && (
-        <p className="rcr-progress">
+        <p className="rso-progress">
           Warming {preload.done} of {preload.total} URLs. Batches run on cron, a
           few at a time, so your own server is not the one taking the load.
         </p>
       )}
 
-      <table className="rcr-table">
+      <table className="rso-table">
         <tbody>
           <tr>
             <th>Server</th>

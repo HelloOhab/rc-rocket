@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Cache;
+namespace RhythmSpeed\Cache;
 
 /**
  * The cache key algorithm.
@@ -131,7 +131,7 @@ final class Key {
 			'ignored_params'  => [],
 			'excluded_uris'   => [],
 			'excluded_agents' => [ 'facebookexternalhit', 'ia_archiver' ],
-			// Added by other plugins through the rcrocket_cache_reject_user_agents
+			// Added by other plugins through the rhythmspeed_cache_reject_user_agents
 			// filter: [ [ 'agent' => 'GPTBot', 'by' => 'Scale with AI' ], ... ].
 			// Kept apart from the person's own list, which they edit.
 			'extra_agents'    => [],
@@ -391,3 +391,8 @@ final class Key {
 	}
 }
 
+// The advanced-cache.php installed by 0.13 and older calls this class by its
+// old name, until the plugin replaces that file on its first request.
+if ( ! class_exists( 'RCRocket\\Cache\\Key', false ) ) {
+	class_alias( Key::class, 'RCRocket\\Cache\\Key' );
+}

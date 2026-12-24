@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Assets;
+namespace RhythmSpeed\Assets;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -179,9 +179,9 @@ final class Presets {
 			'magnific-popup',
 			'et-jquery-visible-viewport',
 			'wp-emoji-release',
-			'rcr-bg-video',
-			'rcr-embeds',
-			'rcr-beacon',
+			'rso-bg-video',
+			'rso-embeds',
+			'rso-beacon',
 			'gtm.js',
 			'/recaptcha/',
 		];

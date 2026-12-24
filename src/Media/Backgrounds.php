@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Media;
+namespace RhythmSpeed\Media;
 
-use RCRocket\Frontend\HtmlPipeline;
+use RhythmSpeed\Frontend\HtmlPipeline;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -50,7 +50,7 @@ final class Backgrounds {
 					return $m[0];
 				}
 
-				return $m[1] . $m[2] . ' rcr-bg-in' . $m[3];
+				return $m[1] . $m[2] . ' rso-bg-in' . $m[3];
 			},
 			$html
 		);
@@ -64,14 +64,14 @@ final class Backgrounds {
 
 		$targets = '.et_pb_row,.et_pb_column,.et_pb_module,.et_parallax_bg,.et_pb_slide,.et_pb_slides,.et_pb_with_background';
 
-		$head = '<script id="rcr-bg-lazy-flag">document.documentElement.classList.add("rcr-bgl")</script>'
-			. '<style id="rcr-bg-lazy-css">.rcr-bgl .et_pb_section:not(.rcr-bg-in),.rcr-bgl .et_pb_section:not(.rcr-bg-in) :is(' . $targets . '){background-image:none!important}</style>';
+		$head = '<script id="rso-bg-lazy-flag">document.documentElement.classList.add("rso-bgl")</script>'
+			. '<style id="rso-bg-lazy-css">.rso-bgl .et_pb_section:not(.rso-bg-in),.rso-bgl .et_pb_section:not(.rso-bg-in) :is(' . $targets . '){background-image:none!important}</style>';
 
 		$foot = <<<HTML
-<script id="rcr-bg-lazy">
+<script id="rso-bg-lazy">
 (function () {
-  var sections = [].slice.call(document.querySelectorAll('.et_pb_section:not(.rcr-bg-in)'));
-  function show(s) { s.classList.add('rcr-bg-in'); }
+  var sections = [].slice.call(document.querySelectorAll('.et_pb_section:not(.rso-bg-in)'));
+  function show(s) { s.classList.add('rso-bg-in'); }
   if (!('IntersectionObserver' in window)) { sections.forEach(show); return; }
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } });

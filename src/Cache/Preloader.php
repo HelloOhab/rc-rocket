@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Cache;
+namespace RhythmSpeed\Cache;
 
-use RCRocket\Support\Logger;
+use RhythmSpeed\Support\Logger;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -24,9 +24,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Preloader {
 
-	public const CRON_HOOK = 'rc-rocket/preload/batch';
-	public const QUEUE_OPT = 'rcrocket_preload_queue';
-	public const STATE_OPT = 'rcrocket_preload_state';
+	public const CRON_HOOK = 'rhythm-speed/preload/batch';
+	public const QUEUE_OPT = 'rhythmspeed_preload_queue';
+	public const STATE_OPT = 'rhythmspeed_preload_state';
 
 	/** Hard ceiling on the queue, whatever feeds it. */
 	private const QUEUE_MAX = 2000;
@@ -41,11 +41,11 @@ final class Preloader {
 		add_action( self::CRON_HOOK, [ $this, 'run_batch' ] );
 
 		// Our own cache: re-warm exactly what a purge removed.
-		add_action( 'rc-rocket/cache/purged', [ $this, 'on_own_purge' ], 10, 3 );
+		add_action( 'rhythm-speed/cache/purged', [ $this, 'on_own_purge' ], 10, 3 );
 
 		// A host cache: we are told when it was flushed, and when content
 		// changed that the host purges by itself.
-		add_action( 'rc-rocket/host/purged', [ $this, 'on_host_purge' ], 10, 1 );
+		add_action( 'rhythm-speed/host/purged', [ $this, 'on_host_purge' ], 10, 1 );
 
 		if ( $this->host_cache && ! empty( $this->config['warm_after_publish'] ) ) {
 			add_action( 'transition_post_status', [ $this, 'on_publish' ], 20, 3 );
@@ -237,7 +237,7 @@ final class Preloader {
 		// Our own cache needs the secret to get a fresh render. A host cache
 		// needs the opposite: a plain anonymous request it will store.
 		if ( ! $this->host_cache ) {
-			$headers['X-RC-Rocket-Preload'] = Dropin::preload_secret();
+			$headers['X-Rhythm-Speed-Preload'] = Dropin::preload_secret();
 		}
 
 		$response = wp_remote_get(
@@ -245,8 +245,8 @@ final class Preloader {
 			[
 				'timeout'    => 10,
 				'blocking'   => true,
-				'sslverify'  => (bool) apply_filters( 'rc-rocket/preload/sslverify', ! $this->is_local( $url ) ),
-				'user-agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 RC-Rocket-Preloader',
+				'sslverify'  => (bool) apply_filters( 'rhythm-speed/preload/sslverify', ! $this->is_local( $url ) ),
+				'user-agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 Rhythm-Speed-Preloader',
 				'headers'    => $headers,
 				'cookies'    => [],
 			]
@@ -310,7 +310,7 @@ final class Preloader {
 		}
 
 		/** @param string[] $urls */
-		$urls = (array) apply_filters( 'rc-rocket/preload/urls', $urls );
+		$urls = (array) apply_filters( 'rhythm-speed/preload/urls', $urls );
 
 		return array_slice( array_values( array_unique( array_filter( array_map( 'strval', $urls ), [ $this, 'is_warmable' ] ) ) ), 0, self::QUEUE_MAX );
 	}

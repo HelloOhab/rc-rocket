@@ -5,14 +5,14 @@ define( 'ET_CORE_VERSION', '4.27.4' );
 
 $src = __DIR__ . '/../src';
 require "$src/Autoloader.php";
-RCRocket\Autoloader::register( 'RCRocket', $src );
+RhythmSpeed\Autoloader::register( 'RhythmSpeed', $src );
 
-use RCRocket\Integrations\Divi;
-use RCRocket\Integrations\DiviAnimations;
-use RCRocket\Support\Hosting;
-use RCRocket\Support\Logger;
+use RhythmSpeed\Integrations\Divi;
+use RhythmSpeed\Integrations\DiviAnimations;
+use RhythmSpeed\Support\Hosting;
+use RhythmSpeed\Support\Logger;
 
-$divi = new Divi( new Logger( '/tmp/rcr.log', false ), [] );
+$divi = new Divi( new Logger( '/tmp/rso.log', false ), [] );
 
 // ============ 22. Divi animations ============
 
@@ -25,7 +25,7 @@ ok( 'animations: counted', 2 === DiviAnimations::count_animated( $page ), (strin
 
 $a   = new DiviAnimations( $divi, DiviAnimations::defaults() );
 $out = $a->rewrite( $page );
-ok( 'animations: stylesheet is injected', str_contains( $out, 'rcr-divi-animations' ) );
+ok( 'animations: stylesheet is injected', str_contains( $out, 'rso-divi-animations' ) );
 ok( 'animations: reveal fallback is present', str_contains( $out, 'et-waypoint:not(.et-animated)' ) );
 ok( 'animations: reduced motion is honoured', str_contains( $out, 'prefers-reduced-motion' ) );
 ok( 'animations: mobile is untouched by default', ! str_contains( $out, 'max-width:980px' ) );
@@ -41,7 +41,7 @@ $off = DiviAnimations::defaults();
 $off['reveal_fallback'] = false;
 $off['respect_reduced_motion'] = false;
 ok( 'animations: nothing enabled means no stylesheet',
-	! str_contains( ( new DiviAnimations( $divi, $off ) )->rewrite( $page ), 'rcr-divi-animations' ) );
+	! str_contains( ( new DiviAnimations( $divi, $off ) )->rewrite( $page ), 'rso-divi-animations' ) );
 
 // Without Divi the module must do nothing at all.
 $nodivi = new DiviAnimations( new Divi( new Logger( '/tmp/x.log', false ), [] ), DiviAnimations::defaults() );

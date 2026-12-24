@@ -1,11 +1,11 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Assets;
+namespace RhythmSpeed\Assets;
 
-use RCRocket\Frontend\HtmlPipeline;
-use RCRocket\Support\Filesystem;
-use RCRocket\Support\Logger;
+use RhythmSpeed\Frontend\HtmlPipeline;
+use RhythmSpeed\Support\Filesystem;
+use RhythmSpeed\Support\Logger;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -29,15 +29,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Fonts {
 
-	public const CRON_HOOK     = 'rc-rocket/fonts/refresh';
-	public const LOCALIZE_HOOK = 'rc-rocket/fonts/localize';
+	public const CRON_HOOK     = 'rhythm-speed/fonts/refresh';
+	public const LOCALIZE_HOOK = 'rhythm-speed/fonts/localize';
 
-	private const INDEX_OPTION   = 'rcrocket_font_index';
-	private const PENDING_OPTION = 'rcrocket_font_pending';
+	private const INDEX_OPTION   = 'rhythmspeed_font_index';
+	private const PENDING_OPTION = 'rhythmspeed_font_pending';
 
 	/** Font files referenced straight from the page: remote URL => file and last sighting. */
-	private const INLINE_OPTION  = 'rcrocket_font_inline';
-	private const INLINE_PENDING = 'rcrocket_font_inline_pending';
+	private const INLINE_OPTION  = 'rhythmspeed_font_inline';
+	private const INLINE_PENDING = 'rhythmspeed_font_inline_pending';
 
 	/** An inline font file not seen on any page for this long is deleted. */
 	private const INLINE_FORGET = 60 * DAY_IN_SECONDS;
@@ -60,7 +60,7 @@ final class Fonts {
 			return;
 		}
 
-		add_filter( 'rc-rocket/html', [ $this, 'rewrite' ], 15 );
+		add_filter( 'rhythm-speed/html', [ $this, 'rewrite' ], 15 );
 
 		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
 			wp_schedule_event( time() + DAY_IN_SECONDS, 'weekly', self::CRON_HOOK );
@@ -70,13 +70,13 @@ final class Fonts {
 	public function directory(): string {
 		$uploads = wp_get_upload_dir();
 
-		return $uploads['basedir'] . '/rc-rocket/fonts';
+		return $uploads['basedir'] . '/rhythm-speed-optimizer/fonts';
 	}
 
 	public function directory_url(): string {
 		$uploads = wp_get_upload_dir();
 
-		return $uploads['baseurl'] . '/rc-rocket/fonts';
+		return $uploads['baseurl'] . '/rhythm-speed-optimizer/fonts';
 	}
 
 	/**
@@ -91,7 +91,7 @@ final class Fonts {
 		$stylesheets = str_contains( $html, 'fonts.googleapis.com' );
 		$inline      = str_contains( $html, 'fonts.gstatic.com' );
 
-		if ( ( ! $stylesheets && ! $inline ) || \RCRocket\Support\PageOptions::off( 'fonts' ) ) {
+		if ( ( ! $stylesheets && ! $inline ) || \RhythmSpeed\Support\PageOptions::off( 'fonts' ) ) {
 			return $html;
 		}
 
@@ -126,7 +126,7 @@ final class Fonts {
 					$preloads = array_merge( $preloads, $this->preload_candidates( $key, (array) ( $entry['files'] ?? [] ) ) );
 
 					return sprintf(
-						'<link rel="stylesheet" id="rcr-font-%s" href="%s" media="all">',
+						'<link rel="stylesheet" id="rso-font-%s" href="%s" media="all">',
 						esc_attr( $key ),
 						esc_url( $this->directory_url() . '/' . $key . '.css?ver=' . (int) ( $entry['time'] ?? 0 ) )
 					);
@@ -400,7 +400,7 @@ final class Fonts {
 
 		// Pages already cached still point at Google. Let them re-render.
 		if ( $localized > 0 ) {
-			do_action( 'rc-rocket/purge/all', 'fonts-localized' );
+			do_action( 'rhythm-speed/purge/all', 'fonts-localized' );
 		}
 	}
 

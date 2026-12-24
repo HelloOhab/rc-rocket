@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Support;
+namespace RhythmSpeed\Support;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -166,7 +166,7 @@ final class Presets {
 
 		/** @param array<string, array> $presets */
 		$presets = (array) apply_filters(
-			'rc-rocket/presets',
+			'rhythm-speed/presets',
 			[
 				'safe'        => $safe,
 				'recommended' => $recommended,

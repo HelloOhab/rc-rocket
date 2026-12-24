@@ -2,12 +2,12 @@
 /**
  * Keep only the CSS a page can use.
  *
- * @package RCRocket
+ * @package RhythmSpeed
  */
 
 declare( strict_types=1 );
 
-namespace RCRocket\Assets;
+namespace RhythmSpeed\Assets;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

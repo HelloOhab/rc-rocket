@@ -3,14 +3,14 @@
  * Every screen in the app reads and writes through here, so WP-CLI, CI and the
  * UI can never drift apart.
  */
-const boot = window.RCRocketBoot || {};
+const boot = window.RhythmSpeedBoot || {};
 
 // wp-api-fetch is already configured with this site's REST root and a nonce
 // by WordPress itself; re-registering middleware here would double them up.
 const { apiFetch } = wp;
 
 const call = (path, options = {}) =>
-  apiFetch({ path: `/rc-rocket/v1${path}`, ...options });
+  apiFetch({ path: `/rhythm-speed/v1${path}`, ...options });
 
 export const api = {
   boot,

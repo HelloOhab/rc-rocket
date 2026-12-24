@@ -42,7 +42,7 @@ export default function CacheSettings({ settings, update }) {
         />
         <ToggleControl
           label="Send debug headers"
-          help="Adds X-RC-Rocket-Cache so you can confirm a hit in DevTools. Safe to leave on."
+          help="Adds X-Rhythm-Speed-Cache so you can confirm a hit in DevTools. Safe to leave on."
           checked={!!cache.debug_headers}
           onChange={set('debug_headers')}
         />
@@ -67,16 +67,16 @@ export default function CacheSettings({ settings, update }) {
           checked={!!cache.refresh_form_nonces}
           onChange={set('refresh_form_nonces')}
         />
-        <p className="rcr-note">
+        <p className="rso-note">
           The Visual Builder, Theme Builder previews, Divi Leads split tests and
           the Blog module's AJAX pagination are never cached. Those rules are not
           optional and cannot be switched off.
         </p>
-        <p className="rcr-note">
+        <p className="rso-note">
           <strong>Troubleshooting:</strong> if a section background or hero video
           stops rendering, switch off <em>Clear Divi's asset cache too</em>,
           clear the cache once, and reload. That isolates Divi's generated CSS
-          from anything RC Rocket does to it.
+          from anything Rhythm Speed Optimizer does to it.
         </p>
       </PanelBody>
 

@@ -1,4 +1,4 @@
-# RC Rocket
+# Rhythm Speed Optimizer
 
 **Performance tuning built around Divi.**
 Version 0.5.1 · Divi 4 and Divi 5 · WordPress 6.5+ · PHP 8.1+
@@ -33,7 +33,7 @@ host that already caches pages at the server level, you are paying for a
 feature you cannot use — and on a Divi site, a generic plugin misunderstands
 the theme in ways that break pages.
 
-RC Rocket inverts both assumptions. It detects the host and switches its page
+Rhythm Speed Optimizer inverts both assumptions. It detects the host and switches its page
 cache off where the host owns that layer. It detects the Divi generation and
 adapts, because Divi 4 and Divi 5 are different products wearing the same name.
 
@@ -58,7 +58,7 @@ adapts, because Divi 4 and Divi 5 are different products wearing the same name.
 
 ## 2. Installation
 
-Upload the zip through **Plugins → Add New → Upload**, activate, open **RC Rocket**.
+Upload the zip through **Plugins → Add New → Upload**, activate, open **Rhythm Speed Optimizer**.
 
 On first run, go to **System check**. It fetches your home page over HTTP with
 no cookies — exactly what a logged-out visitor gets — and reports what actually
@@ -70,6 +70,29 @@ either and says so in the admin.
 **Recommended first settings:** leave everything at defaults, turn
 **Automatic rollback off**, and browse your own site logged out for two minutes
 to populate the asset inventory.
+
+### Upgrading from RC Rocket (0.13 and older)
+
+The plugin was called RC Rocket. 0.14.0 renamed it everywhere: namespace
+`RhythmSpeed`, options `rhythmspeed_*`, constants `RHYTHM_SPEED_*`, hooks
+`rhythm-speed/*`, REST namespace `rhythm-speed/v1`, front-end prefix `rso-`,
+response headers `X-Rhythm-Speed-*`, folders `rhythm-speed-optimizer`. All old
+names live in one class, `src/Support/Legacy.php`:
+
+- `RC_ROCKET_*` constants in wp-config.php still count (the new name wins if both are set).
+- `rcrocket_cache_reject_user_agents`, `rcrocket_refresh_cache_config` and the
+  `rc-rocket/purge/all|url|key` actions are forwarded to the new names.
+- On the first request after the update, settings, per-page switches, history
+  and safety data are copied to the new names (once; caches are rebuilt), the
+  drop-in is replaced, the page cache is cleared, and the old wp-config.php
+  marker is renamed. The old rows and folders are deleted a week later.
+- `rc-rocket.php` (no plugin header) stays in the package for sites that
+  update from 0.13: WordPress still loads that file, which loads
+  `rhythm-speed-optimizer.php` and points WordPress at it. The next update
+  unpacks into the `rhythm-speed-optimizer` folder and moves WordPress's
+  active-plugin entry with it.
+- Updates come from `HelloOhab/rhythm-speed-optimizer`, falling back to the
+  old repository name until GitHub has the rename.
 
 ### Building the admin interface from source
 
@@ -89,7 +112,7 @@ globals. No webpack, no `@wordpress/scripts`, no 300MB toolchain.
 ## 3. Architecture
 
 ```
-rc-rocket.php              Bootstrap, requirement guards, lifecycle hooks
+rhythm-speed-optimizer.php              Bootstrap, requirement guards, lifecycle hooks
 src/
   Autoloader.php           PSR-4, no Composer — installs from a zip anywhere
   Container.php            Lazy service factories
@@ -131,7 +154,7 @@ tests/                     Eight suites, run with plain php
 
 ### The HTML pipeline
 
-Every module that rewrites markup attaches to one filter, `rc-rocket/html`, in
+Every module that rewrites markup attaches to one filter, `rhythm-speed/html`, in
 a fixed order:
 
 | Priority | Does |
@@ -159,7 +182,7 @@ Rocket.net, Cloudways**. Anything else is treated as self-managed.
 
 On a host that runs its own page cache:
 
-- RC Rocket's page cache never boots — no buffering, no drop-in, no disk writes
+- Rhythm Speed Optimizer's page cache never boots — no buffering, no drop-in, no disk writes
 - The `advanced-cache.php` drop-in is never installed, and an existing one is never overwritten
 - The **Server rules** tab is hidden, because you cannot edit the host's nginx
 - Image conversion is refused on hosts that forbid it
@@ -173,7 +196,7 @@ changes, because that part is ours.
 To override:
 
 ```php
-add_filter( 'rc-rocket/host/forward_automatic_purges', '__return_true' );
+add_filter( 'rhythm-speed/host/forward_automatic_purges', '__return_true' );
 ```
 
 **On a self-managed host** the full cache engine runs: sharded disk store,
@@ -210,7 +233,7 @@ nothing.
 ### Divi's asset cache
 
 Divi keeps generated CSS in `wp-content/et-cache`, and section background
-images live in that CSS rather than in the markup. RC Rocket invalidates it
+images live in that CSS rather than in the markup. Rhythm Speed Optimizer invalidates it
 through **Divi's own API**, never by deleting the directory. Deleting it while
 a page cache sits in front strips the CSS that draws your backgrounds — this is
 the mechanism behind "I cleared the cache and the old design is still showing".
@@ -218,7 +241,7 @@ the mechanism behind "I cleared the cache and the old design is still showing".
 ### Form nonces
 
 Divi contact and optin forms embed a nonce that expires in 12 hours, silently
-capping every Divi site's usable cache lifetime. RC Rocket strips it at write
+capping every Divi site's usable cache lifetime. Rhythm Speed Optimizer strips it at write
 time and hydrates a fresh one from a REST endpoint on load.
 
 ### Background video
@@ -253,7 +276,7 @@ in **System check**: emoji removal set in both places, two systems unloading the
 same libraries, Google Fonts handled twice, delay stacked on Divi's deferred
 jQuery, or one of Divi's own optimizations left switched off.
 
-Where Divi's Dynamic JavaScript Libraries is on, RC Rocket's builder library
+Where Divi's Dynamic JavaScript Libraries is on, Rhythm Speed Optimizer's builder library
 unloader stands down. Divi knows which modules rendered; parsing shortcodes
 after the fact is worse information.
 
@@ -303,7 +326,7 @@ own domain.
 | `general.safe_mode` | `false` | Master kill switch |
 | `general.skip_logged_in` | `true` | Logged-in users see the unoptimized site |
 | `general.debug` | `false` | Verbose logging |
-| `general.debug_comment` | `true` | Appends the RC Rocket marker to optimized pages |
+| `general.debug_comment` | `true` | Appends the Rhythm Speed Optimizer marker to optimized pages |
 
 ### safety
 
@@ -326,7 +349,7 @@ own domain.
 | `cache.separate_mobile` | `true` | Separate mobile bucket |
 | `cache.cache_logged_in` | `false` | |
 | `cache.gzip` | `true` | Write pre-compressed twins |
-| `cache.debug_headers` | `true` | `X-RC-Rocket-Cache` |
+| `cache.debug_headers` | `true` | `X-Rhythm-Speed-Cache` |
 | `cache.query_whitelist` | `p, page_id, s, paged, lang, currency` | Anything else is uncacheable |
 | `cache.excluded_uris` | `[]` | Wildcards, or `#regex#` |
 | `cache.excluded_agents` | `facebookexternalhit, ia_archiver` | |
@@ -422,20 +445,20 @@ own domain.
 ## 8. WP-CLI
 
 ```
-wp rc-rocket check                     # every diagnostic; exits non-zero on failure
-wp rc-rocket status                    # cache size, drop-in, host, Divi, safe mode
-wp rc-rocket purge                     # everything
-wp rc-rocket purge --url=<url>
-wp rc-rocket purge --key=divi-tb-118   # one surrogate key
-wp rc-rocket purge --expired
-wp rc-rocket preload                   # warm from published URLs
-wp rc-rocket preload --stop
-wp rc-rocket assets                    # full inventory as a table
-wp rc-rocket assets --unused           # handles on only one template
-wp rc-rocket safe-mode on|off
-wp rc-rocket rules [nginx|apache|cloudflare]
-wp rc-rocket config export > site.json
-wp rc-rocket config import site.json
+wp rhythm-speed-optimizer check                     # every diagnostic; exits non-zero on failure
+wp rhythm-speed-optimizer status                    # cache size, drop-in, host, Divi, safe mode
+wp rhythm-speed-optimizer purge                     # everything
+wp rhythm-speed-optimizer purge --url=<url>
+wp rhythm-speed-optimizer purge --key=divi-tb-118   # one surrogate key
+wp rhythm-speed-optimizer purge --expired
+wp rhythm-speed-optimizer preload                   # warm from published URLs
+wp rhythm-speed-optimizer preload --stop
+wp rhythm-speed-optimizer assets                    # full inventory as a table
+wp rhythm-speed-optimizer assets --unused           # handles on only one template
+wp rhythm-speed-optimizer safe-mode on|off
+wp rhythm-speed-optimizer rules [nginx|apache|cloudflare]
+wp rhythm-speed-optimizer config export > site.json
+wp rhythm-speed-optimizer config import site.json
 ```
 
 `check` exiting non-zero is what makes it useful across many sites — it loops in
@@ -445,7 +468,7 @@ a shell script and tells you which installs need attention.
 
 ## 9. REST API
 
-Namespace `rc-rocket/v1`. All routes require `manage_options` except the two
+Namespace `rhythm-speed/v1`. All routes require `manage_options` except the two
 marked public.
 
 | Route | Method | Does |
@@ -471,69 +494,69 @@ marked public.
 **Actions you can call**
 
 ```php
-do_action( 'rc-rocket/purge/all' );
-do_action( 'rc-rocket/purge/key', 'post-42' );
-do_action( 'rc-rocket/purge/url', 'https://example.com/about/' );
-do_action( 'rcrocket_refresh_cache_config' ); // after changing rcrocket_cache_reject_user_agents
+do_action( 'rhythm-speed/purge/all' );
+do_action( 'rhythm-speed/purge/key', 'post-42' );
+do_action( 'rhythm-speed/purge/url', 'https://example.com/about/' );
+do_action( 'rhythmspeed_refresh_cache_config' ); // after changing rhythmspeed_cache_reject_user_agents
 ```
 
 **Actions you can listen to**
 
 | Hook | Arguments |
 |---|---|
-| `rc-rocket/booted` | `Container` |
-| `rc-rocket/cache/purged` | `string $scope`, `int $entries` |
-| `rc-rocket/settings/before_save` | `array $new`, `array $old` |
-| `rc-rocket/settings/saved` | `array $settings` |
+| `rhythm-speed/booted` | `Container` |
+| `rhythm-speed/cache/purged` | `string $scope`, `int $entries` |
+| `rhythm-speed/settings/before_save` | `array $new`, `array $old` |
+| `rhythm-speed/settings/saved` | `array $settings` |
 
 **Filters**
 
 | Filter | Purpose |
 |---|---|
-| `rc-rocket/html` | The rewrite chain |
-| `rc-rocket/should_optimize` | Final say on whether to touch a request |
-| `rc-rocket/cache/bypass_reason` | Return a string to skip caching |
-| `rc-rocket/cache/surrogate_keys` | Add invalidation tags |
-| `rc-rocket/cache/dir` | Move the cache directory |
-| `rc-rocket/context/tokens` | Add targeting tokens |
-| `rc-rocket/divi/modules_in_play` | Declare modules rendered dynamically |
-| `rc-rocket/host/forward_automatic_purges` | Forward content purges to the host |
-| `rc-rocket/host/purge` | Support an unrecognised host |
-| `rc-rocket/preload/urls` | Control what gets warmed |
-| `rc-rocket/modules` | Add or remove modules |
-| `rcrocket_cache_reject_user_agents` | User agents another plugin sends past the page cache (0.13.0) |
+| `rhythm-speed/html` | The rewrite chain |
+| `rhythm-speed/should_optimize` | Final say on whether to touch a request |
+| `rhythm-speed/cache/bypass_reason` | Return a string to skip caching |
+| `rhythm-speed/cache/surrogate_keys` | Add invalidation tags |
+| `rhythm-speed/cache/dir` | Move the cache directory |
+| `rhythm-speed/context/tokens` | Add targeting tokens |
+| `rhythm-speed/divi/modules_in_play` | Declare modules rendered dynamically |
+| `rhythm-speed/host/forward_automatic_purges` | Forward content purges to the host |
+| `rhythm-speed/host/purge` | Support an unrecognised host |
+| `rhythm-speed/preload/urls` | Control what gets warmed |
+| `rhythm-speed/modules` | Add or remove modules |
+| `rhythmspeed_cache_reject_user_agents` | User agents another plugin sends past the page cache (0.13.0) |
 
 **Examples**
 
 ```php
 // Never optimize a specific page.
-add_filter( 'rc-rocket/should_optimize', function ( $yes ) {
+add_filter( 'rhythm-speed/should_optimize', function ( $yes ) {
     return is_page( 'booking' ) ? false : $yes;
 } );
 
 // A plugin renders a Divi gallery dynamically; keep the lightbox loaded.
-add_filter( 'rc-rocket/divi/modules_in_play', function ( array $modules ) {
+add_filter( 'rhythm-speed/divi/modules_in_play', function ( array $modules ) {
     $modules[] = 'et_pb_gallery';
     return $modules;
 } );
 
 // Tag cached pages so a custom object can invalidate them.
-add_filter( 'rc-rocket/cache/surrogate_keys', function ( array $keys ) {
+add_filter( 'rhythm-speed/cache/surrogate_keys', function ( array $keys ) {
     $keys[] = 'pricing-table';
     return $keys;
 } );
-do_action( 'rc-rocket/purge/key', 'pricing-table' );
+do_action( 'rhythm-speed/purge/key', 'pricing-table' );
 
 // Another plugin needs certain bots to reach WordPress (e.g. to count them).
 // Each entry names the agent (a case-insensitive part of the User-Agent, at
 // least 4 characters) and who asked; the settings page shows both. The list is
 // written into the drop-in config and checked on every request, so no purge
 // is needed: call the refresh action whenever your list changes.
-add_filter( 'rcrocket_cache_reject_user_agents', function ( array $agents ) {
+add_filter( 'rhythmspeed_cache_reject_user_agents', function ( array $agents ) {
     $agents[] = [ 'agent' => 'GPTBot', 'by' => 'Scale with AI' ];
     return $agents;
 } );
-do_action( 'rcrocket_refresh_cache_config' );
+do_action( 'rhythmspeed_refresh_cache_config' );
 ```
 
 Agents added this way are kept apart from the site's own "excluded agents"
@@ -546,22 +569,22 @@ deactivating that plugin and refreshing) takes them out again.
 
 | Option | Autoloaded | Contents |
 |---|---|---|
-| `rcrocket_settings` | yes | Every setting |
-| `rcrocket_history` | no | Change history with diffs |
-| `rcrocket_asset_index` | no | Recorded assets per template |
-| `rcrocket_error_log` | no | Last 100 reported errors |
-| `rcrocket_error_baseline` | no | Errors the site produced unoptimized |
-| `rcrocket_auto_safe_mode` | no | Automatic rollback state |
-| `rcrocket_font_index` | no | Localized font stylesheets |
-| `rcrocket_embed_posters` | no | oEmbed thumbnails |
-| `rcrocket_image_dimensions` | no | Measured image sizes |
-| `rcrocket_preload_queue` / `_state` | no | Warming progress |
+| `rhythmspeed_settings` | yes | Every setting |
+| `rhythmspeed_history` | no | Change history with diffs |
+| `rhythmspeed_asset_index` | no | Recorded assets per template |
+| `rhythmspeed_error_log` | no | Last 100 reported errors |
+| `rhythmspeed_error_baseline` | no | Errors the site produced unoptimized |
+| `rhythmspeed_auto_safe_mode` | no | Automatic rollback state |
+| `rhythmspeed_font_index` | no | Localized font stylesheets |
+| `rhythmspeed_embed_posters` | no | oEmbed thumbnails |
+| `rhythmspeed_image_dimensions` | no | Measured image sizes |
+| `rhythmspeed_preload_queue` / `_state` | no | Warming progress |
 
-**Files:** `wp-content/cache/rc-rocket/` (pages, keys, mirror, config.json, log)
-and `wp-content/uploads/rc-rocket/fonts/`.
+**Files:** `wp-content/cache/rhythm-speed-optimizer/` (pages, keys, mirror, config.json, log)
+and `wp-content/uploads/rhythm-speed-optimizer/fonts/`.
 
-**Cron:** `rc-rocket/cache/cleanup` hourly, `rc-rocket/preload/batch` as needed,
-`rc-rocket/fonts/refresh` weekly.
+**Cron:** `rhythm-speed/cache/cleanup` hourly, `rhythm-speed/preload/batch` as needed,
+`rhythm-speed/fonts/refresh` weekly.
 
 Deactivation removes the drop-in, the `WP_CACHE` line it added, cached pages
 and scheduled events. Deletion removes everything including options.
@@ -577,19 +600,19 @@ Two config files, one per Divi generation, kept in Git.
 
 ```bash
 # On a proven site
-wp rc-rocket config export > configs/divi5-kinsta.json
+wp rhythm-speed-optimizer config export > configs/divi5-kinsta.json
 
 # On each new site
-wp plugin install rc-rocket-0.5.1.zip --activate
-wp rc-rocket config import configs/divi5-kinsta.json
-wp rc-rocket check
+wp plugin install rhythm-speed-optimizer-0.5.1.zip --activate
+wp rhythm-speed-optimizer config import configs/divi5-kinsta.json
+wp rhythm-speed-optimizer check
 ```
 
 Across many installs:
 
 ```bash
 for site in $(cat sites.txt); do
-  ssh "$site" 'cd ~/public && wp rc-rocket check' || echo "NEEDS ATTENTION: $site"
+  ssh "$site" 'cd ~/public && wp rhythm-speed-optimizer check' || echo "NEEDS ATTENTION: $site"
 done
 ```
 
@@ -610,11 +633,11 @@ is not what visitors see. Test in a private window.
 
 **Something broke.** In order of speed:
 
-1. `?rcr_safe=1` on the URL — if the problem disappears it is RC Rocket, if not it is not
+1. `?rso_safe=1` on the URL — if the problem disappears it is Rhythm Speed Optimizer, if not it is not
 2. Safety → Change history → roll back
 3. Safety → Safe mode on
-4. `wp rc-rocket safe-mode on`
-5. `define( 'RC_ROCKET_SAFE_MODE', true );` in wp-config.php
+4. `wp rhythm-speed-optimizer safe-mode on`
+5. `define( 'RHYTHM_SPEED_SAFE_MODE', true );` in wp-config.php
 
 **A slider, tab or form stopped working.** Almost always script delay. Add the
 script's filename to the JavaScript exclusions rather than switching the whole
@@ -628,7 +651,7 @@ that `hard_clear_divi_cache` is off.
 script never ran. Enable the animation reveal fallback.
 
 **Fonts fell back to a system stack.** The localizer could not download them.
-Check the log at `wp-content/cache/rc-rocket/rc-rocket.log` and switch
+Check the log at `wp-content/cache/rhythm-speed-optimizer/rhythm-speed-optimizer.log` and switch
 `assets.fonts.localize` off until resolved.
 
 **The plugin keeps switching itself off.** Check whether the errors are yours.

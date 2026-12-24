@@ -1,10 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Admin;
+namespace RhythmSpeed\Admin;
 
-use RCRocket\Container;
-use RCRocket\Support\Settings;
+use RhythmSpeed\Container;
+use RhythmSpeed\Support\Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -70,9 +70,9 @@ final class SelfTest {
 	private function fetch_front_page(): ?string {
 		$args = [
 			'timeout'    => 20,
-			'sslverify'  => (bool) apply_filters( 'rc-rocket/preload/sslverify', true ),
+			'sslverify'  => (bool) apply_filters( 'rhythm-speed/preload/sslverify', true ),
 			'cookies'    => [],
-			'user-agent' => 'Mozilla/5.0 (compatible; RCRocketSelfTest/1.0)',
+			'user-agent' => 'Mozilla/5.0 (compatible; RhythmSpeedSelfTest/1.0)',
 			'headers'    => [ 'Accept' => 'text/html' ],
 		];
 
@@ -117,7 +117,7 @@ final class SelfTest {
 			);
 		}
 
-		$header = $this->front_headers['x-kinsta-cache'] ?? $this->front_headers['x-rc-rocket-cache'] ?? $this->front_headers['x-cache'] ?? '';
+		$header = $this->front_headers['x-kinsta-cache'] ?? $this->front_headers['x-rhythm-speed-cache'] ?? $this->front_headers['x-cache'] ?? '';
 		$header = is_array( $header ) ? (string) reset( $header ) : (string) $header;
 
 		if ( '' === $header ) {
@@ -208,7 +208,7 @@ final class SelfTest {
 				'Updates',
 				self::WARN,
 				'Updates are switched off in wp-config.php, so this install will never be told a new version exists.',
-				'Remove the empty RC_ROCKET_UPDATE_GITHUB line from wp-config.php to get updates again.'
+				'Remove the empty RHYTHM_SPEED_UPDATE_GITHUB line from wp-config.php to get updates again.'
 			);
 		} else {
 			$checks[] = $this->check(
@@ -244,10 +244,10 @@ final class SelfTest {
 
 		if ( $safe->is_active() ) {
 			$reasons = [
-				'wp-config' => 'The RC_ROCKET_SAFE_MODE constant is set in wp-config.php.',
+				'wp-config' => 'The RHYTHM_SPEED_SAFE_MODE constant is set in wp-config.php.',
 				'setting'   => 'The safe mode toggle is switched on.',
 				'auto'      => 'Rhythm Speed Optimizer switched itself off after JavaScript errors.',
-				'url'       => 'This request carried ?rcr_safe=1.',
+				'url'       => 'This request carried ?rso_safe=1.',
 			];
 
 			$checks[] = $this->check(
@@ -305,7 +305,7 @@ final class SelfTest {
 
 		$checks = [];
 
-		$optimized = str_contains( $markup, 'RC Rocket · optimized' );
+		$optimized = str_contains( $markup, 'Rhythm Speed Optimizer · optimized' );
 
 		$checks[] = $this->check(
 			'pipeline',
@@ -317,7 +317,7 @@ final class SelfTest {
 			$optimized ? '' : 'Either safe mode is on, or a cached copy predates your last change. Clear the cache and retest.'
 		);
 
-		$beacon = str_contains( $markup, 'rcr-beacon' );
+		$beacon = str_contains( $markup, 'rso-beacon' );
 
 		$checks[] = $this->check(
 			'beacon',
@@ -328,7 +328,7 @@ final class SelfTest {
 				: 'Switched off.'
 		);
 
-		$animated = \RCRocket\Integrations\DiviAnimations::count_animated( $markup );
+		$animated = \RhythmSpeed\Integrations\DiviAnimations::count_animated( $markup );
 
 		if ( $animated > 0 ) {
 			$checks[] = $this->check(
@@ -354,7 +354,7 @@ final class SelfTest {
 		}
 
 		if ( $settings->enabled( 'js.delay' ) ) {
-			$delayed = substr_count( $markup, 'rcrocket/delayed' );
+			$delayed = substr_count( $markup, 'rhythmspeed/delayed' );
 
 			$checks[] = $this->check(
 				'delay',
@@ -393,14 +393,14 @@ final class SelfTest {
 			$attributes = $script[1][0];
 			$offset     = $script[0][1];
 
-			if ( null === $tag && preg_match( '#(?:src|data-rcr-src)\s*=\s*["\'][^"\']*/jquery(?:\.min)?\.js#i', $attributes ) ) {
+			if ( null === $tag && preg_match( '#(?:src|data-rso-src)\s*=\s*["\'][^"\']*/jquery(?:\.min)?\.js#i', $attributes ) ) {
 				$tag      = $attributes;
 				$position = $offset;
 				continue;
 			}
 
 			// Inline JavaScript only: not data blocks, not our own.
-			if ( preg_match( '#(?<![\w-])src\s*=#i', $attributes ) || preg_match( '#type\s*=\s*["\']?(?!text/javascript|module)[^"\'\s>]+#i', $attributes ) || str_contains( $attributes, 'rcr-' ) ) {
+			if ( preg_match( '#(?<![\w-])src\s*=#i', $attributes ) || preg_match( '#type\s*=\s*["\']?(?!text/javascript|module)[^"\'\s>]+#i', $attributes ) || str_contains( $attributes, 'rso-' ) ) {
 				continue;
 			}
 
@@ -426,7 +426,7 @@ final class SelfTest {
 				: $this->check( 'jquery', 'jQuery loading', self::PASS, 'The home page does not load jQuery and nothing on it needs it.' );
 		}
 
-		$delayed  = str_contains( $tag, 'rcrocket/delayed' );
+		$delayed  = str_contains( $tag, 'rhythmspeed/delayed' );
 		$deferred = (bool) preg_match( '#(?<![\w-])(defer|async)(?![\w-])#i', $tag );
 		$by_wp    = str_contains( $tag, 'data-wp-strategy' );
 
@@ -495,7 +495,7 @@ final class SelfTest {
 
 		// Background video, and the two ways it commonly goes wrong.
 		if ( preg_match_all( '#<video\b[^>]*>#i', $markup, $videos ) ) {
-			$gated    = substr_count( $markup, 'data-rcr-video' );
+			$gated    = substr_count( $markup, 'data-rso-video' );
 			$postered = 0;
 			$foreign  = [];
 			$home     = (string) ( wp_parse_url( home_url(), PHP_URL_HOST ) ?: '' );
@@ -506,7 +506,7 @@ final class SelfTest {
 				}
 			}
 
-			if ( preg_match_all( '#<source\b[^>]*(?:data-rcr-)?src\s*=\s*["\']([^"\']+)["\']#i', $markup, $sources ) ) {
+			if ( preg_match_all( '#<source\b[^>]*(?:data-rso-)?src\s*=\s*["\']([^"\']+)["\']#i', $markup, $sources ) ) {
 				foreach ( $sources[1] as $src ) {
 					$host = (string) ( wp_parse_url( $src, PHP_URL_HOST ) ?: '' );
 
@@ -619,7 +619,7 @@ final class SelfTest {
 	private function health_checks(): array {
 		$checks = [];
 
-		$errors = (array) get_option( \RCRocket\Safety\SafetyModule::ERRORS_OPTION, [] );
+		$errors = (array) get_option( \RhythmSpeed\Safety\SafetyModule::ERRORS_OPTION, [] );
 		$recent = array_filter(
 			$errors,
 			static fn( $e ): bool => is_array( $e ) && (int) ( $e['time'] ?? 0 ) > ( time() - DAY_IN_SECONDS )
@@ -643,8 +643,8 @@ final class SelfTest {
 		);
 
 		foreach ( [
-			\RCRocket\Cache\CacheModule::CLEANUP_HOOK => 'Cache cleanup',
-			\RCRocket\Assets\Fonts::CRON_HOOK         => 'Font refresh',
+			\RhythmSpeed\Cache\CacheModule::CLEANUP_HOOK => 'Cache cleanup',
+			\RhythmSpeed\Assets\Fonts::CRON_HOOK         => 'Font refresh',
 		] as $hook => $label ) {
 			$next = wp_next_scheduled( $hook );
 
@@ -669,7 +669,7 @@ final class SelfTest {
 			return [];
 		}
 
-		/** @var \RCRocket\Integrations\DiviSettings $divi_settings */
+		/** @var \RhythmSpeed\Integrations\DiviSettings $divi_settings */
 		$divi_settings = $this->container->get( 'divi.settings' );
 		$options       = $divi_settings->all();
 

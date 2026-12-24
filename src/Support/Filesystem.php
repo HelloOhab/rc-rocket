@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Support;
+namespace RhythmSpeed\Support;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

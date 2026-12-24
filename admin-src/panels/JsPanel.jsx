@@ -78,7 +78,7 @@ export default function JsPanel({ settings, update, status }) {
       </PanelBody>
 
       <PanelBody title="Divi animations" initialOpen>
-        <p className="rcr-note">
+        <p className="rso-note">
           Divi hides every animated element until a script reveals it. That is
           fine until the script is deferred, delayed or slow — then the element
           never appears, and because it is invisible rather than missing,

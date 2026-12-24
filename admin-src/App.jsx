@@ -82,14 +82,14 @@ export default function App() {
   }
 
   return (
-    <div className="rcr-app">
-      <header className="rcr-header">
+    <div className="rso-app">
+      <header className="rso-header">
         <div>
-          <h1 className="rcr-title">RC Rocket</h1>
-          <p className="rcr-subtitle">Performance tuning built around Divi</p>
+          <h1 className="rso-title">Rhythm Speed Optimizer</h1>
+          <p className="rso-subtitle">Performance tuning built around Divi</p>
         </div>
-        <div className="rcr-header__actions">
-          {dirty && <span className="rcr-dirty">Unsaved changes</span>}
+        <div className="rso-header__actions">
+          {dirty && <span className="rso-dirty">Unsaved changes</span>}
           <Button variant="primary" isBusy={busy} disabled={!dirty || busy} onClick={save}>
             Save changes
           </Button>
@@ -103,11 +103,11 @@ export default function App() {
       )}
 
       <TabPanel
-        className="rcr-tabs"
+        className="rso-tabs"
         tabs={tabs}
       >
         {(tab) => (
-          <div className="rcr-panel">
+          <div className="rso-panel">
             {tab.name === 'dashboard' && (
               <Dashboard
                 status={status}

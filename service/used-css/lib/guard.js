@@ -5,8 +5,8 @@ import { lookup } from 'node:dns/promises';
 import { timingSafeEqual } from 'node:crypto';
 import net from 'node:net';
 
-/** Keys from RCR_CSS_KEYS (comma separated), so one can be rotated at a time. */
-export function authorised(header, keys = process.env.RCR_CSS_KEYS || '') {
+/** Keys from RSO_CSS_KEYS (comma separated), so one can be rotated at a time. */
+export function authorised(header, keys = process.env.RSO_CSS_KEYS || '') {
   const given = String(header || '').replace(/^Bearer\s+/i, '').trim();
   if (!given) return false;
   return keys.split(',').map((k) => k.trim()).filter(Boolean).some((key) => {

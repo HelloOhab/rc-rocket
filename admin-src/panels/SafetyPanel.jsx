@@ -38,7 +38,7 @@ export default function SafetyPanel({ settings, update, reload }) {
     <>
       {history && history.safe_mode.active && (
         <Notice status="warning" isDismissible={false}>
-          Safe mode is active ({history.safe_mode.reason}). RC Rocket is not
+          Safe mode is active ({history.safe_mode.reason}). Rhythm Speed Optimizer is not
           changing any page output right now.
           {history.safe_mode.auto_reason && <> Reason given: {history.safe_mode.auto_reason}.</>}
           {history.safe_mode.reason === 'auto' && (
@@ -65,11 +65,11 @@ export default function SafetyPanel({ settings, update, reload }) {
           checked={!!general.skip_logged_in}
           onChange={(v) => update('general', 'skip_logged_in', v)}
         />
-        <p className="rcr-note">
+        <p className="rso-note">
           Two ways in that do not need this screen: add{' '}
-          <code>?rcr_safe=1</code> to any URL to bypass optimization for one
+          <code>?rso_safe=1</code> to any URL to bypass optimization for one
           request, or put{' '}
-          <code>define( 'RC_ROCKET_SAFE_MODE', true );</code> in wp-config.php if
+          <code>define( 'RHYTHM_SPEED_SAFE_MODE', true );</code> in wp-config.php if
           you are ever locked out.
         </p>
       </PanelBody>
@@ -105,37 +105,37 @@ export default function SafetyPanel({ settings, update, reload }) {
         {errors === null ? (
           <Spinner />
         ) : errors.length === 0 ? (
-          <p className="rcr-note">Nothing reported. That is the result you want.</p>
+          <p className="rso-note">Nothing reported. That is the result you want.</p>
         ) : (
           <>
-            <table className="rcr-table">
+            <table className="rso-table">
               <tbody>
                 {errors.slice(0, 20).map((e, i) => (
                   <tr key={i}>
                     <th>
                       {when(e.time)}
-                      {e.count > 1 && <span className="rcr-count">×{e.count}</span>}
+                      {e.count > 1 && <span className="rso-count">×{e.count}</span>}
                     </th>
                     <td>
                       <strong>{e.kind}</strong>
-                      {e.own_site && <span className="rcr-flag rcr-flag--own">your site</span>}
-                      {!e.own_site && e.source && <span className="rcr-flag">third party</span>}
-                      {e.baseline && <span className="rcr-flag rcr-flag--base">already happening</span>}
+                      {e.own_site && <span className="rso-flag rso-flag--own">your site</span>}
+                      {!e.own_site && e.source && <span className="rso-flag">third party</span>}
+                      {e.baseline && <span className="rso-flag rso-flag--base">already happening</span>}
                       {!e.baseline && !e.counts && (
-                        <span className="rcr-flag">cannot trigger rollback</span>
+                        <span className="rso-flag">cannot trigger rollback</span>
                       )}
                       <br />
                       {e.message}
                       {e.source && (
                         <>
                           <br />
-                          <code className="rcr-source">{e.source}</code>
+                          <code className="rso-source">{e.source}</code>
                         </>
                       )}
                       {e.pages && e.pages.length > 0 && (
                         <>
                           <br />
-                          <span className="rcr-note">on {e.pages.join(', ')}</span>
+                          <span className="rso-note">on {e.pages.join(', ')}</span>
                         </>
                       )}
                     </td>
@@ -143,14 +143,14 @@ export default function SafetyPanel({ settings, update, reload }) {
                 ))}
               </tbody>
             </table>
-            <p className="rcr-note">
+            <p className="rso-note">
               Errors flagged <strong>your site</strong> are worth fixing at the
               source — a missing image size, a broken template, a file that no
               longer exists. Only script failures can ever trigger a rollback:
               a 404ing image cannot be caused by deferring a script, so undoing
               the optimization would not fix it.
             </p>
-            <div className="rcr-actions">
+            <div className="rso-actions">
               <Button variant="primary" isBusy={busy} onClick={() => clearErrors(false)}>
                 Clear the log and leave safe mode
               </Button>
@@ -158,7 +158,7 @@ export default function SafetyPanel({ settings, update, reload }) {
                 Also forget the baseline
               </Button>
             </div>
-            <p className="rcr-note">
+            <p className="rso-note">
               Errors marked <strong>already happening</strong> were recorded
               while nothing was being optimized, so they are part of how the
               site normally behaves and never trigger a rollback. Only new,
@@ -173,13 +173,13 @@ export default function SafetyPanel({ settings, update, reload }) {
         {history === null ? (
           <Spinner />
         ) : history.entries.length === 0 ? (
-          <p className="rcr-note">No changes recorded yet.</p>
+          <p className="rso-note">No changes recorded yet.</p>
         ) : (
           history.entries.map((entry) => (
-            <div key={entry.id} className="rcr-history">
+            <div key={entry.id} className="rso-history">
               <div>
                 <strong>{when(entry.time)}</strong> · {entry.user}
-                <ul className="rcr-diff">
+                <ul className="rso-diff">
                   {entry.changes.map((c, i) => (
                     <li key={i}>
                       <code>{c.path}</code> {c.from} → {c.to}

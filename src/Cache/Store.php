@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Cache;
+namespace RhythmSpeed\Cache;
 
-use RCRocket\Support\Filesystem;
+use RhythmSpeed\Support\Filesystem;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

@@ -4,14 +4,14 @@ require __DIR__ . '/fixtures.php';
 
 $src = __DIR__ . '/../src';
 require "$src/Autoloader.php";
-RCRocket\Autoloader::register( 'RCRocket', $src );
+RhythmSpeed\Autoloader::register( 'RhythmSpeed', $src );
 
-use RCRocket\Cache\Key;
-use RCRocket\Cache\Store;
-use RCRocket\Frontend\HtmlPipeline;
-use RCRocket\Support\Logger;
-use RCRocket\Support\SafeMode;
-use RCRocket\Support\Settings;
+use RhythmSpeed\Cache\Key;
+use RhythmSpeed\Cache\Store;
+use RhythmSpeed\Frontend\HtmlPipeline;
+use RhythmSpeed\Support\Logger;
+use RhythmSpeed\Support\SafeMode;
+use RhythmSpeed\Support\Settings;
 
 // ============ 17. The pipeline's failure guards ============
 // apply_filters is stubbed, so drive process() through a subclass that runs
@@ -19,15 +19,15 @@ use RCRocket\Support\Settings;
 
 
 
-$logger   = new Logger( '/tmp/rcr.log', false );
+$logger   = new Logger( '/tmp/rso.log', false );
 $settings = new Settings();
 $pipeline = new HtmlPipeline( new SafeMode( $settings ), $logger, false );
 
 $doc = '<html><head></head><body>' . str_repeat( 'real content here. ', 300 ) . '</body></html>';
 
 // Stub apply_filters to simulate a module that throws.
-function rcr_test_filter_throws( $html ) { throw new \RuntimeException( 'module blew up' ); }
-function rcr_test_filter_destroys( $html ) { return '<html><body>oops</body></html>'; }
+function rso_test_filter_throws( $html ) { throw new \RuntimeException( 'module blew up' ); }
+function rso_test_filter_destroys( $html ) { return '<html><body>oops</body></html>'; }
 
 $GLOBALS['filter_behaviour'] = 'none';
 
@@ -47,7 +47,7 @@ ok( 'pipeline: original is returned on failure', str_contains( file_get_contents
 
 // ============ 18. Store, on a real filesystem ============
 
-$dir = sys_get_temp_dir() . '/rcr-store-' . mt_rand();
+$dir = sys_get_temp_dir() . '/rso-store-' . mt_rand();
 $config = Key::config_defaults();
 $config['cache_dir'] = $dir;
 $config['gzip'] = true;

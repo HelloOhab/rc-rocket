@@ -20,7 +20,7 @@ export default function CheckPanel() {
 
   if (!result) {
     return (
-      <div className="rcr-loading">
+      <div className="rso-loading">
         <Spinner />
         <span>Loading your home page the way a visitor would…</span>
       </div>
@@ -31,11 +31,11 @@ export default function CheckPanel() {
 
   return (
     <>
-      <div className="rcr-actions">
+      <div className="rso-actions">
         <Button variant="primary" isBusy={busy} onClick={run}>
           Run the checks again
         </Button>
-        <span className="rcr-note">
+        <span className="rso-note">
           {summary.pass} passed · {summary.warn} to look at · {summary.fail} failed
         </span>
       </div>
@@ -47,20 +47,20 @@ export default function CheckPanel() {
         </Notice>
       )}
 
-      <div className="rcr-checks">
+      <div className="rso-checks">
         {checks.map((c, i) => (
-          <div key={i} className={`rcr-check is-${c.status}`}>
-            <span className="rcr-check__badge">{LABEL[c.status]}</span>
+          <div key={i} className={`rso-check is-${c.status}`}>
+            <span className="rso-check__badge">{LABEL[c.status]}</span>
             <div>
               <strong>{c.label}</strong>
-              <div className="rcr-check__detail">{c.detail}</div>
-              {c.fix && <div className="rcr-check__fix">{c.fix}</div>}
+              <div className="rso-check__detail">{c.detail}</div>
+              {c.fix && <div className="rso-check__fix">{c.fix}</div>}
             </div>
           </div>
         ))}
       </div>
 
-      <p className="rcr-note">
+      <p className="rso-note">
         These read what your visitors actually received, not what the settings
         say should happen. If a change is not showing up here, it is not
         reaching anyone — clear the cache and run them again.

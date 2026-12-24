@@ -1,11 +1,11 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Integrations;
+namespace RhythmSpeed\Integrations;
 
-use RCRocket\Frontend\HtmlPipeline;
-use RCRocket\Support\Filesystem;
-use RCRocket\Support\Logger;
+use RhythmSpeed\Frontend\HtmlPipeline;
+use RhythmSpeed\Support\Filesystem;
+use RhythmSpeed\Support\Logger;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Divi {
 
 	/** Cron hook that drops a page Divi rendered mid-rebuild from the host cache. */
-	public const COLD_PURGE_HOOK = 'rc-rocket/divi/purge-cold-page';
+	public const COLD_PURGE_HOOK = 'rhythm-speed/divi/purge-cold-page';
 
 	/** Backup purge by cron: long enough for the host to have stored it and Divi to finish. */
 	public const COLD_PURGE_DELAY = 60;
@@ -284,7 +284,7 @@ final class Divi {
 		// Divi Theme Options saved: global styles changed on every page. The
 		// raw et_divi option is deliberately not watched — Divi writes it for
 		// bookkeeping far more often than anyone changes a design.
-		add_action( 'et_after_update_options', static fn() => do_action( 'rc-rocket/purge/all', 'divi-options' ) );
+		add_action( 'et_after_update_options', static fn() => do_action( 'rhythm-speed/purge/all', 'divi-options' ) );
 
 		// The hooks above are not fired by Divi 4.27 or Divi 5 (checked in
 		// their source). What does happen: Theme Builder templates and their
@@ -295,17 +295,17 @@ final class Divi {
 			add_action( 'save_post_' . $post_type, [ $this, 'on_theme_builder_post' ], 10, 1 );
 		}
 
-		add_action( 'et_epanel_changing_options', static fn() => do_action( 'rc-rocket/purge/all', 'divi-options' ) );
-		add_action( 'et_core_page_resource_auto_clear', static fn() => do_action( 'rc-rocket/purge/all', 'divi-static-css' ) );
+		add_action( 'et_epanel_changing_options', static fn() => do_action( 'rhythm-speed/purge/all', 'divi-options' ) );
+		add_action( 'et_core_page_resource_auto_clear', static fn() => do_action( 'rhythm-speed/purge/all', 'divi-static-css' ) );
 
 		// Our purge should take Divi's stale static CSS with it.
-		add_action( 'rc-rocket/cache/purged', [ $this, 'clear_et_cache' ], 10, 2 );
+		add_action( 'rhythm-speed/cache/purged', [ $this, 'clear_et_cache' ], 10, 2 );
 
 		// Runs first: decides whether this response may be cached at all.
-		add_filter( 'rc-rocket/html', [ $this, 'guard_cold_css' ], 1, 1 );
+		add_filter( 'rhythm-speed/html', [ $this, 'guard_cold_css' ], 1, 1 );
 
 		// Runs last in the rewrite chain, after scripts have been delayed.
-		add_filter( 'rc-rocket/html', [ $this, 'strip_nonces' ], 40, 1 );
+		add_filter( 'rhythm-speed/html', [ $this, 'strip_nonces' ], 40, 1 );
 	}
 
 	// ------------------------------------------------------ cold CSS renders
@@ -324,7 +324,7 @@ final class Divi {
 	 * Divi 4 and Divi 5 sites). The very next request is fine.
 	 *
 	 * The page itself is still served — it is only this one copy that must not
-	 * be stored, or the host serves it to everyone for hours. RC Rocket's own
+	 * be stored, or the host serves it to everyone for hours. Rhythm Speed Optimizer's own
 	 * cache and most page caches honour the no-cache headers; Kinsta does not,
 	 * so the URL is also purged from the host cache straight afterwards.
 	 */
@@ -347,7 +347,7 @@ final class Divi {
 
 		if ( ! headers_sent() ) {
 			header( 'Cache-Control: no-cache, no-store, must-revalidate, max-age=0' );
-			header( 'X-RC-Rocket-Divi: css-rebuilding' );
+			header( 'X-Rhythm-Speed-Divi: css-rebuilding' );
 		}
 
 		// Kinsta's server and edge caches ignore the headers above (seen on
@@ -456,9 +456,9 @@ final class Divi {
 		}
 
 		foreach ( [ 'divi_critical_css', 'et_pb_critical_css', 'critical_css_enabled', 'et_pb_critical_css_enabled' ] as $key ) {
-			$value = et_get_option( $key, 'rcr-missing' );
+			$value = et_get_option( $key, 'rso-missing' );
 
-			if ( 'rcr-missing' !== $value && '' !== $value && null !== $value ) {
+			if ( 'rso-missing' !== $value && '' !== $value && null !== $value ) {
 				return true === $value || in_array( strtolower( (string) $value ), [ 'on', 'yes', '1', 'true' ], true );
 			}
 		}
@@ -476,7 +476,7 @@ final class Divi {
 	public const COLD_LIMIT_WINDOW = 30 * MINUTE_IN_SECONDS;
 
 	private function over_cold_limit( string $url ): bool {
-		$key   = 'rcrocket_cold_' . md5( $url );
+		$key   = 'rhythmspeed_cold_' . md5( $url );
 		$count = (int) get_transient( $key ) + 1;
 
 		set_transient( $key, $count, self::COLD_LIMIT_WINDOW );
@@ -499,13 +499,13 @@ final class Divi {
 		$post_id = (int) ( is_array( $post_id ) ? ( $post_id['post_id'] ?? 0 ) : $post_id );
 
 		if ( $post_id > 0 ) {
-			do_action( 'rc-rocket/purge/key', 'post-' . $post_id );
+			do_action( 'rhythm-speed/purge/key', 'post-' . $post_id );
 		}
 
 		// A Divi Library layout can be embedded anywhere; there is no cheap
 		// way to know where, so this is the one case that warrants a full flush.
 		if ( $post_id > 0 && 'et_pb_layout' === get_post_type( $post_id ) ) {
-			do_action( 'rc-rocket/purge/all', 'divi-library' );
+			do_action( 'rhythm-speed/purge/all', 'divi-library' );
 		}
 	}
 
@@ -514,7 +514,7 @@ final class Divi {
 			return;
 		}
 
-		do_action( 'rc-rocket/purge/all', 'divi-theme-builder' );
+		do_action( 'rhythm-speed/purge/all', 'divi-theme-builder' );
 	}
 
 	public function on_theme_builder_save( mixed $template ): void {
@@ -527,15 +527,15 @@ final class Divi {
 		}
 
 		if ( $id > 0 ) {
-			do_action( 'rc-rocket/purge/key', 'divi-tb-' . $id );
-			do_action( 'rc-rocket/purge/key', 'divi-tb-template-' . $id );
+			do_action( 'rhythm-speed/purge/key', 'divi-tb-' . $id );
+			do_action( 'rhythm-speed/purge/key', 'divi-tb-template-' . $id );
 
 			$this->logger->debug( 'Divi Theme Builder purge', [ 'template' => $id ] );
 
 			return;
 		}
 
-		do_action( 'rc-rocket/purge/all', 'divi-theme-builder' );
+		do_action( 'rhythm-speed/purge/all', 'divi-theme-builder' );
 	}
 
 	/**
@@ -796,7 +796,7 @@ final class Divi {
 				}
 
 				return sprintf(
-					'<input type="hidden" id="%1$s" name="%2$s" value="%3$s" data-rcr-nonce="%4$s" />',
+					'<input type="hidden" id="%1$s" name="%2$s" value="%3$s" data-rso-nonce="%4$s" />',
 					esc_attr( $m[1] ),
 					esc_attr( $m[2] ),
 					esc_attr( $m[3] ),
@@ -831,7 +831,7 @@ final class Divi {
 	public static function nonce_actions(): array {
 		/** @param array<string, string> $map */
 		return (array) apply_filters(
-			'rc-rocket/divi/nonce_actions',
+			'rhythm-speed/divi/nonce_actions',
 			[
 				'_wpnonce-et-pb-contact-form-submitted' => 'et-pb-contact-form-submit',
 			]
@@ -861,22 +861,22 @@ final class Divi {
 	}
 
 	private function hydration_script( bool $signup ): string {
-		$endpoint = esc_url_raw( rest_url( 'rc-rocket/v1/nonces' ) );
+		$endpoint = esc_url_raw( rest_url( 'rhythm-speed/v1/nonces' ) );
 		$signup   = $signup ? 'true' : 'false';
 
 		return <<<HTML
-<script id="rcr-divi-nonces">
+<script id="rso-divi-nonces">
 (function () {
-  var fields = document.querySelectorAll('input[data-rcr-nonce]');
+  var fields = document.querySelectorAll('input[data-rso-nonce]');
   var SIGNUP = {$signup} && window.et_pb_custom;
   if (!fields.length && !SIGNUP) return;
-  var actions = [].map.call(fields, function (f) { return f.dataset.rcrNonce; });
+  var actions = [].map.call(fields, function (f) { return f.dataset.rsoNonce; });
   if (SIGNUP) actions.push('et_frontend_nonce');
   fetch('{$endpoint}?actions=' + encodeURIComponent(actions.join(',')), { credentials: 'omit' })
     .then(function (r) { return r.ok ? r.json() : {}; })
     .then(function (data) {
       [].forEach.call(fields, function (f) {
-        if (data[f.dataset.rcrNonce]) f.value = data[f.dataset.rcrNonce];
+        if (data[f.dataset.rsoNonce]) f.value = data[f.dataset.rsoNonce];
       });
       if (SIGNUP && data.et_frontend_nonce) window.et_pb_custom.et_frontend_nonce = data.et_frontend_nonce;
     })

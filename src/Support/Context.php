@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Support;
+namespace RhythmSpeed\Support;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -80,7 +80,7 @@ final class Context {
 		}
 
 		/** @param string[] $tokens */
-		$this->tokens = array_values( array_unique( (array) apply_filters( 'rc-rocket/context/tokens', $tokens ) ) );
+		$this->tokens = array_values( array_unique( (array) apply_filters( 'rhythm-speed/context/tokens', $tokens ) ) );
 
 		return $this->tokens;
 	}

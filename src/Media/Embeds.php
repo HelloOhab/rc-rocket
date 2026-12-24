@@ -1,10 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Media;
+namespace RhythmSpeed\Media;
 
-use RCRocket\Frontend\HtmlPipeline;
-use RCRocket\Support\Logger;
+use RhythmSpeed\Frontend\HtmlPipeline;
+use RhythmSpeed\Support\Logger;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -34,7 +34,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Embeds {
 
-	private const POSTER_OPTION = 'rcrocket_embed_posters';
+	private const POSTER_OPTION = 'rhythmspeed_embed_posters';
 
 	private const PROVIDERS = [
 		'vimeo'   => '#player\.vimeo\.com/video/(\d+)#i',
@@ -67,7 +67,7 @@ final class Embeds {
 			function ( array $m ) use ( $config, $fitvids, &$touched, &$has_bg ): string {
 				$attributes = $m[1];
 
-				if ( str_contains( $attributes, 'data-rcr-embed' ) || self::opted_out( $attributes ) ) {
+				if ( str_contains( $attributes, 'data-rso-embed' ) || self::opted_out( $attributes ) ) {
 					return $m[0];
 				}
 
@@ -132,7 +132,7 @@ final class Embeds {
 				}
 
 				$attributes .= sprintf(
-					' data-rcr-src="%s" data-rcr-embed="%s" srcdoc="%s"',
+					' data-rso-src="%s" data-rso-embed="%s" srcdoc="%s"',
 					esc_attr( $src ),
 					$is_background ? 'background' : 'facade',
 					esc_attr( $this->placeholder( $poster, $is_background ? '' : self::with_autoplay( $src ) ) )
@@ -182,7 +182,7 @@ final class Embeds {
 					}
 				}
 
-				return '<iframe' . $m[1][0] . ' data-rcr-skip>' . $m[2][0] . '</iframe>';
+				return '<iframe' . $m[1][0] . ' data-rso-skip>' . $m[2][0] . '</iframe>';
 			},
 			$html,
 			-1,
@@ -195,7 +195,7 @@ final class Embeds {
 
 	/** class="skip-lazy", "no-lazy" or data-no-lazy: leave it alone. */
 	private static function opted_out( string $attributes ): bool {
-		return (bool) preg_match( '#\b(skip-lazy|no-lazy|data-no-lazy|data-rcr-skip)\b#i', $attributes );
+		return (bool) preg_match( '#\b(skip-lazy|no-lazy|data-no-lazy|data-rso-skip)\b#i', $attributes );
 	}
 
 	private static function page_scripts_players( string $html ): bool {
@@ -206,7 +206,7 @@ final class Embeds {
 		}
 
 		/** @param bool $scripted Force the answer for pages a check above misses. */
-		return (bool) apply_filters( 'rc-rocket/embeds/page_is_scripted', false, $html );
+		return (bool) apply_filters( 'rhythm-speed/embeds/page_is_scripted', false, $html );
 	}
 
 	private static function with_autoplay( string $src ): string {
@@ -233,7 +233,7 @@ final class Embeds {
 			'<!doctype html><style>%s</style><a class="p" href="%s" aria-label="%s"><span class="b"></span></a>',
 			$css,
 			esc_url( $play_url ),
-			esc_attr__( 'Play video', 'rc-rocket' )
+			esc_attr__( 'Play video', 'rhythm-speed-optimizer' )
 		);
 	}
 
@@ -408,7 +408,7 @@ final class Embeds {
 		$reduced   = ! empty( $config['respect_reduced_motion'] ) ? 'true' : 'false';
 
 		return <<<HTML
-<script id="rcr-embeds">
+<script id="rso-embeds">
 (function () {
   var MIN_WIDTH = {$min_width};
   var FAST_ONLY = {$fast_only};
@@ -417,15 +417,15 @@ final class Embeds {
 
   // Background embeds: decoration, and only when the visitor can spare it.
   // Otherwise the poster stays, filling the same box the player would.
-  var frames = [].slice.call(document.querySelectorAll('iframe[data-rcr-embed="background"]'));
+  var frames = [].slice.call(document.querySelectorAll('iframe[data-rso-embed="background"]'));
   if (!frames.length) return;
 
   function attach(frame) {
-    if (frame.dataset.rcrLoaded) return;
-    frame.dataset.rcrLoaded = '1';
-    var src = frame.getAttribute('data-rcr-src');
+    if (frame.dataset.rsoLoaded) return;
+    frame.dataset.rsoLoaded = '1';
+    var src = frame.getAttribute('data-rso-src');
     frame.removeAttribute('srcdoc');
-    frame.removeAttribute('data-rcr-src');
+    frame.removeAttribute('data-rso-src');
     frame.setAttribute('src', src);
   }
 

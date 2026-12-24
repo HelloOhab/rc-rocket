@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * RC Rocket A/B check: every page with the plugin's optimizations on, and
- * the same page with ?rcr_safe=1 (everything off), on a throttled phone and
+ * Rhythm Speed Optimizer A/B check: every page with the plugin's optimizations on, and
+ * the same page with ?rso_safe=1 (everything off), on a throttled phone and
  * on a desktop. Run it against a handful of real sites before a release
  * goes out to the fleet.
  *
@@ -80,25 +80,25 @@ const DEVICES = {
 
 const VARIANTS = ['on', 'off'];
 const MARKERS = [
-  ['delayed scripts', /type=["']rcrocket\/delayed/g],
-  ['delay loader', /id=["']rcr-delay-loader/g],
-  ['video poster gate', /data-rcr-video/g],
-  ['embed facade', /data-rcr-embed/g],
-  ['lazy backgrounds', /id=["']rcr-bg-lazy["']/g],
-  ['lazy render', /id=["']rcr-lazy-render/g],
-  ['hero beacon', /id=["']rcr-lcp/g],
-  ['error beacon', /id=["']rcr-beacon/g],
+  ['delayed scripts', /type=["']rhythmspeed\/delayed/g],
+  ['delay loader', /id=["']rso-delay-loader/g],
+  ['video poster gate', /data-rso-video/g],
+  ['embed facade', /data-rso-embed/g],
+  ['lazy backgrounds', /id=["']rso-bg-lazy["']/g],
+  ['lazy render', /id=["']rso-lazy-render/g],
+  ['hero beacon', /id=["']rso-lcp/g],
+  ['error beacon', /id=["']rso-beacon/g],
   ['fetchpriority=high', /fetchpriority=["']high/g],
   ['preload hints', /rel=["']preload/g],
   ['loading=lazy', /loading=["']lazy/g],
   ['Google Fonts (remote)', /fonts\.(googleapis|gstatic)\.com/g],
 ];
-const CACHE_HEADERS = ['x-rc-rocket-cache', 'x-rc-rocket-age', 'x-kinsta-cache', 'cf-cache-status', 'x-cache', 'x-proxy-cache', 'age', 'cache-control', 'server'];
+const CACHE_HEADERS = ['x-rhythm-speed-cache', 'x-rhythm-speed-age', 'x-kinsta-cache', 'cf-cache-status', 'x-cache', 'x-proxy-cache', 'age', 'cache-control', 'server'];
 
 // Collected in the page from the first byte.
 const OBSERVERS = `
 (() => {
-  const m = window.__rcr = { lcp: 0, lcpEl: '', cls: 0, tbt: 0, longTasks: 0 };
+  const m = window.__rso = { lcp: 0, lcpEl: '', cls: 0, tbt: 0, longTasks: 0 };
   try {
     new PerformanceObserver((l) => {
       for (const e of l.getEntries()) {
@@ -129,7 +129,7 @@ const median = (xs) => {
 
 const withSafe = (url, variant) => {
   const u = new URL(url);
-  if (variant === 'off') u.searchParams.set('rcr_safe', '1');
+  if (variant === 'off') u.searchParams.set('rso_safe', '1');
   return u.toString();
 };
 
@@ -139,10 +139,10 @@ const slug = (url) =>
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 // Normalise messages so the same error on both variants compares equal.
-const norm = (s) => String(s).replace(/rcr_safe=1&?/g, '').replace(/[?&]ver=[^\s&'")]+/g, '').replace(/:\d+:\d+/g, '').slice(0, 300);
+const norm = (s) => String(s).replace(/rso_safe=1&?/g, '').replace(/[?&]ver=[^\s&'")]+/g, '').replace(/:\d+:\d+/g, '').slice(0, 300);
 
 // A failed request is identified by status, host and path. Query strings
-// carry the page address (with ?rcr_safe=1 on the off side), timestamps and
+// carry the page address (with ?rso_safe=1 on the off side), timestamps and
 // one-time tokens, so the same failure never has the same full URL twice.
 const requestKey = (line) => {
   const m = String(line).match(/^(\S+)\s+(\S+)/);
@@ -160,8 +160,8 @@ function judge(row) {
   row.issues = [];
   row.warnings = [];
 
-  if (on.navError) row.issues.push(`Page did not load with RC Rocket on: ${on.navError}`);
-  if (on.status && on.status !== 200) row.issues.push(`HTTP ${on.status} with RC Rocket on`);
+  if (on.navError) row.issues.push(`Page did not load with Rhythm Speed Optimizer on: ${on.navError}`);
+  if (on.status && on.status !== 200) row.issues.push(`HTTP ${on.status} with Rhythm Speed Optimizer on`);
 
   const onlyOn = (k, key = (x) => x) => {
     const seen = new Set((off[k] || []).map(key));
@@ -169,20 +169,20 @@ function judge(row) {
     for (const e of on[k] || []) if (!seen.has(key(e)) && !out.has(key(e))) out.set(key(e), e);
     return [...out.values()];
   };
-  for (const e of onlyOn('pageErrors')) row.issues.push(`JS error only with RC Rocket on: ${e}`);
-  for (const e of onlyOn('failed', requestKey)) row.issues.push(`Request failing only with RC Rocket on: ${e}`);
-  for (const e of onlyOn('brokenImages', requestKey)) row.issues.push(`Image broken only with RC Rocket on: ${e}`);
-  for (const e of onlyOn('consoleErrors', (x) => x.replace(/https?:\/\/\S+/g, (u) => requestKey('x ' + u)))) row.warnings.push(`Console error only with RC Rocket on: ${e}`);
+  for (const e of onlyOn('pageErrors')) row.issues.push(`JS error only with Rhythm Speed Optimizer on: ${e}`);
+  for (const e of onlyOn('failed', requestKey)) row.issues.push(`Request failing only with Rhythm Speed Optimizer on: ${e}`);
+  for (const e of onlyOn('brokenImages', requestKey)) row.issues.push(`Image broken only with Rhythm Speed Optimizer on: ${e}`);
+  for (const e of onlyOn('consoleErrors', (x) => x.replace(/https?:\/\/\S+/g, (u) => requestKey('x ' + u)))) row.warnings.push(`Console error only with Rhythm Speed Optimizer on: ${e}`);
   if (on.jquery === 'stand-in') row.issues.push('jQuery is still a stand-in after interaction: a delayed script never released');
 
-  if (on.lcp && off.lcp && on.lcp > off.lcp * 1.1 + 100) row.warnings.push(`LCP slower with RC Rocket on (${Math.round(on.lcp)} vs ${Math.round(off.lcp)} ms)`);
-  if (on.cls != null && off.cls != null && on.cls > off.cls + 0.05) row.warnings.push(`More layout shift with RC Rocket on (CLS ${on.cls.toFixed(3)} vs ${off.cls.toFixed(3)})`);
+  if (on.lcp && off.lcp && on.lcp > off.lcp * 1.1 + 100) row.warnings.push(`LCP slower with Rhythm Speed Optimizer on (${Math.round(on.lcp)} vs ${Math.round(off.lcp)} ms)`);
+  if (on.cls != null && off.cls != null && on.cls > off.cls + 0.05) row.warnings.push(`More layout shift with Rhythm Speed Optimizer on (CLS ${on.cls.toFixed(3)} vs ${off.cls.toFixed(3)})`);
   if (on.height && off.height && Math.abs(on.height - off.height) / off.height > 0.03)
     row.warnings.push(`Page height differs (${on.height}px on vs ${off.height}px off): a section may be missing, collapsed or resized`);
-  if (on.markers && !on.headers?.['x-rc-rocket-cache'] && !on.headers?.['x-kinsta-cache'] && !on.headers?.['cf-cache-status'] && !on.headers?.['x-cache'])
+  if (on.markers && !on.headers?.['x-rhythm-speed-cache'] && !on.headers?.['x-kinsta-cache'] && !on.headers?.['cf-cache-status'] && !on.headers?.['x-cache'])
     row.warnings.push('No page-cache header on the response: the page may not be cached');
   const fold = row.diff_fold?.pct ?? 0;
-  if (fold > 5) row.warnings.push(`Above the fold looks different with RC Rocket on (${fold.toFixed(1)}% of pixels): check the screenshots (sliders and animations also cause this)`);
+  if (fold > 5) row.warnings.push(`Above the fold looks different with Rhythm Speed Optimizer on (${fold.toFixed(1)}% of pixels): check the screenshots (sliders and animations also cause this)`);
 
   row.verdict = row.issues.length ? 'FAIL' : row.warnings.length ? 'CHECK' : 'PASS';
   return row;
@@ -265,10 +265,10 @@ async function load(browser, url, deviceName, variant, run, shotDir) {
       fcp: fcp ? fcp.startTime : null,
       dcl: nav.domContentLoadedEventEnd,
       load: nav.loadEventEnd,
-      lcp: window.__rcr.lcp,
-      lcpEl: window.__rcr.lcpEl,
-      lcpUrl: window.__rcr.lcpUrl,
-      tbt: window.__rcr.tbt,
+      lcp: window.__rso.lcp,
+      lcpEl: window.__rso.lcpEl,
+      lcpUrl: window.__rso.lcpUrl,
+      tbt: window.__rso.tbt,
     };
   });
   Object.assign(r, before);
@@ -283,7 +283,7 @@ async function load(browser, url, deviceName, variant, run, shotDir) {
   await scrollThrough(page);
   await page.waitForTimeout(2500);
 
-  r.cls = await page.evaluate(() => window.__rcr.cls);
+  r.cls = await page.evaluate(() => window.__rso.cls);
   r.height = await page.evaluate(() => document.documentElement.scrollHeight);
   r.jquery = await page.evaluate(() => (window.jQuery && window.jQuery.fn && window.jQuery.fn.jquery) || (window.jQuery ? 'stand-in' : 'none'));
   r.brokenImages = await page.evaluate(() =>
@@ -371,7 +371,7 @@ async function writeReport() {
 
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RC Rocket Comparison</title>
+<title>Rhythm Speed Optimizer Comparison</title>
 <style>
 :root{--bg:#fff;--fg:#1d2327;--muted:#646970;--line:#dcdcde;--card:#f6f7f7;--pass:#00a32a;--check:#dba617;--fail:#d63638}
 @media (prefers-color-scheme:dark){:root{--bg:#1d2327;--fg:#f0f0f1;--muted:#a7aaad;--line:#3c434a;--card:#2c3338}}
@@ -394,8 +394,8 @@ figcaption{font-size:12px;color:var(--muted)}ul{margin:4px 0;padding-left:18px}l
 code{font-size:12px}
 @media (max-width:640px){.shots{grid-template-columns:1fr}}
 </style></head><body><main>
-<h1>RC Rocket Comparison</h1>
-<p class="muted">Each page loaded ${opt.runs}× with RC Rocket on and ${opt.runs}× with <code>?rcr_safe=1</code> (optimizations off), median shown. Mobile is throttled to slow 4G and a 4× slower CPU. ${new Date().toISOString()}</p>
+<h1>Rhythm Speed Optimizer Comparison</h1>
+<p class="muted">Each page loaded ${opt.runs}× with Rhythm Speed Optimizer on and ${opt.runs}× with <code>?rso_safe=1</code> (optimizations off), median shown. Mobile is throttled to slow 4G and a 4× slower CPU. ${new Date().toISOString()}</p>
 <div class="sum"><span class="pill">${results.length} checks</span><span class="pill" style="color:var(--pass)">${counts.PASS} pass</span><span class="pill" style="color:var(--check)">${counts.CHECK} to check</span><span class="pill" style="color:var(--fail)">${counts.FAIL} fail</span></div>
 ${results.map((r) => `
 <section>
@@ -405,7 +405,7 @@ ${r.warnings.length ? `<h3>To check</h3><ul class="warnings">${r.warnings.map((x
 <div class="grid">
 <div><h3>Metrics</h3><table><thead><tr><th></th><th>On</th><th>Off</th><th>Δ</th></tr></thead><tbody>${METRICS.map((m) => m(r)).join('')}</tbody></table>
 <p class="muted">LCP element (on): <code>${esc(r.on.lcpEl || '–')}</code>${r.on.lcpUrl ? `<br><code>${esc(r.on.lcpUrl)}</code>` : ''}<br>LCP element (off): <code>${esc(r.off.lcpEl || '–')}</code></p></div>
-<div><h3>What RC Rocket changed</h3>${r.on.markers ? `<table><tbody>${Object.entries(r.on.markers).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">–</p>'}
+<div><h3>What Rhythm Speed Optimizer changed</h3>${r.on.markers ? `<table><tbody>${Object.entries(r.on.markers).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">–</p>'}
 <h3>Response headers (on)</h3>${r.on.headers && Object.keys(r.on.headers).length ? `<table><tbody>${Object.entries(r.on.headers).map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">None</p>'}
 <p class="muted">jQuery after interaction: on ${esc(r.on.jquery)}, off ${esc(r.off.jquery)}</p></div>
 </div>

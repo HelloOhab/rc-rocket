@@ -1,9 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Update;
+namespace RhythmSpeed\Update;
 
-use RCRocket\Support\Logger;
+use RhythmSpeed\Support\Legacy;
+use RhythmSpeed\Support\Logger;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -12,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Private plugin updates.
  *
- * RC Rocket is not on wordpress.org and never will be, so WordPress has no
+ * Rhythm Speed Optimizer is not on wordpress.org and never will be, so WordPress has no
  * idea a newer version exists. This teaches it — a new release appears in
  * Dashboard → Updates on every site, updates with one click, and supports
  * WordPress's own automatic updates.
@@ -35,24 +36,27 @@ if ( ! defined( 'ABSPATH' ) ) {
  * wp-config.php constants still override everything, for the odd site that
  * needs it:
  *
- *   define( 'RC_ROCKET_UPDATE_URL', 'https://updates.example.com/rc-rocket.json' );
- *   define( 'RC_ROCKET_UPDATE_GITHUB', 'youragency/rc-rocket' ); // '' switches updates off
- *   define( 'RC_ROCKET_UPDATE_TOKEN', 'ghp_...' );   // private repos only
- *   define( 'RC_ROCKET_UPDATE_CHANNEL', 'beta' );     // or 'stable'; beats the setting
+ *   define( 'RHYTHM_SPEED_UPDATE_URL', 'https://updates.example.com/rhythm-speed-optimizer.json' );
+ *   define( 'RHYTHM_SPEED_UPDATE_GITHUB', 'youragency/rhythm-speed-optimizer' ); // '' switches updates off
+ *   define( 'RHYTHM_SPEED_UPDATE_TOKEN', 'ghp_...' );   // private repos only
+ *   define( 'RHYTHM_SPEED_UPDATE_CHANNEL', 'beta' );     // or 'stable'; beats the setting
  */
 final class Updater {
 
 	/** Where releases come from when wp-config.php says nothing. */
-	public const DEFAULT_REPOSITORY = 'HelloOhab/rc-rocket';
+	public const DEFAULT_REPOSITORY = 'HelloOhab/rhythm-speed-optimizer';
 
-	private const TRANSIENT = 'rcrocket_update_check';
+	/** The folder the plugin lives in. Updates unpack into it. */
+	public const SLUG = 'rhythm-speed-optimizer';
+
+	private const TRANSIENT = 'rhythmspeed_update_check';
 	private const TTL       = 6 * HOUR_IN_SECONDS;
 
 	public function __construct(
 		private string $file,
 		private string $version,
 		private Logger $logger,
-		private ?\RCRocket\Support\Settings $settings = null
+		private ?\RhythmSpeed\Support\Settings $settings = null
 	) {}
 
 	public function hooks(): void {
@@ -64,12 +68,13 @@ final class Updater {
 		add_filter( 'plugins_api', [ $this, 'details' ], 10, 3 );
 		add_filter( 'upgrader_pre_download', [ $this, 'download_private' ], 10, 4 );
 		add_filter( 'upgrader_source_selection', [ $this, 'fix_folder_name' ], 10, 4 );
-		add_action( 'rc-rocket/update/flush', [ $this, 'flush' ] );
+		add_filter( 'upgrader_post_install', [ $this, 'follow_folder_move' ], 10, 3 );
+		add_action( 'rhythm-speed/update/flush', [ $this, 'flush' ] );
 
 		// Switching a site on or off the beta channel should show the right
 		// version straight away, not after the 6-hour cache runs out.
 		add_action(
-			'rc-rocket/settings/before_save',
+			'rhythm-speed/settings/before_save',
 			function ( mixed $next, mixed $previous ): void {
 				$was = is_array( $previous ) && ! empty( $previous['general']['beta_updates'] );
 				$now = is_array( $next ) && ! empty( $next['general']['beta_updates'] );
@@ -99,15 +104,15 @@ final class Updater {
 	}
 
 	private function manifest_url(): string {
-		$url = defined( 'RC_ROCKET_UPDATE_URL' ) ? (string) RC_ROCKET_UPDATE_URL : '';
+		$url = defined( 'RHYTHM_SPEED_UPDATE_URL' ) ? (string) RHYTHM_SPEED_UPDATE_URL : '';
 
 		/** @param string $url */
-		return (string) apply_filters( 'rc-rocket/update/manifest_url', $url );
+		return (string) apply_filters( 'rhythm-speed/update/manifest_url', $url );
 	}
 
 	private function repository(): string {
-		if ( defined( 'RC_ROCKET_UPDATE_GITHUB' ) ) {
-			$repo = (string) RC_ROCKET_UPDATE_GITHUB;
+		if ( defined( 'RHYTHM_SPEED_UPDATE_GITHUB' ) ) {
+			$repo = (string) RHYTHM_SPEED_UPDATE_GITHUB;
 		} else {
 			// A site pointed at its own manifest keeps it; everyone else gets
 			// the public repository without touching wp-config.php.
@@ -115,14 +120,14 @@ final class Updater {
 		}
 
 		/** @param string $repo */
-		return (string) apply_filters( 'rc-rocket/update/repository', $repo );
+		return (string) apply_filters( 'rhythm-speed/update/repository', $repo );
 	}
 
 	private function token(): string {
-		$token = defined( 'RC_ROCKET_UPDATE_TOKEN' ) ? (string) RC_ROCKET_UPDATE_TOKEN : '';
+		$token = defined( 'RHYTHM_SPEED_UPDATE_TOKEN' ) ? (string) RHYTHM_SPEED_UPDATE_TOKEN : '';
 
 		/** @param string $token */
-		return (string) apply_filters( 'rc-rocket/update/token', $token );
+		return (string) apply_filters( 'rhythm-speed/update/token', $token );
 	}
 
 	// ------------------------------------------------------------- the check
@@ -200,14 +205,14 @@ final class Updater {
 	}
 
 	public function channel(): string {
-		if ( defined( 'RC_ROCKET_UPDATE_CHANNEL' ) ) {
-			$channel = (string) RC_ROCKET_UPDATE_CHANNEL;
+		if ( defined( 'RHYTHM_SPEED_UPDATE_CHANNEL' ) ) {
+			$channel = (string) RHYTHM_SPEED_UPDATE_CHANNEL;
 		} else {
-			$channel = $this->settings instanceof \RCRocket\Support\Settings && $this->settings->enabled( 'general.beta_updates' ) ? 'beta' : 'stable';
+			$channel = $this->settings instanceof \RhythmSpeed\Support\Settings && $this->settings->enabled( 'general.beta_updates' ) ? 'beta' : 'stable';
 		}
 
 		/** @param string $channel "stable" or "beta". */
-		return 'beta' === apply_filters( 'rc-rocket/update/channel', $channel ) ? 'beta' : 'stable';
+		return 'beta' === apply_filters( 'rhythm-speed/update/channel', $channel ) ? 'beta' : 'stable';
 	}
 
 	private function from_github(): ?array {
@@ -250,7 +255,7 @@ final class Updater {
 
 	/** GitHub's "latest": the newest full release, never a pre-release. */
 	private function latest_release(): ?array {
-		$body = $this->fetch( sprintf( 'https://api.github.com/repos/%s/releases/latest', $this->repository() ) );
+		$body = $this->from_repository( 'releases/latest' );
 		$data = null === $body ? null : json_decode( $body, true );
 
 		return is_array( $data ) && ! empty( $data['tag_name'] ) ? $data : null;
@@ -258,7 +263,7 @@ final class Updater {
 
 	/** The highest version among recent releases, pre-releases included. */
 	public function newest_release( ?string $body = null ): ?array {
-		$body ??= $this->fetch( sprintf( 'https://api.github.com/repos/%s/releases?per_page=20', $this->repository() ) );
+		$body ??= $this->from_repository( 'releases?per_page=20' );
 		$list = null === $body ? null : json_decode( $body, true );
 
 		if ( ! is_array( $list ) ) {
@@ -280,10 +285,33 @@ final class Updater {
 		return $best;
 	}
 
+	/**
+	 * The repository was renamed with the plugin. GitHub forwards the old name
+	 * to the new one, but not the other way round: until the rename is done,
+	 * only the old name answers.
+	 */
+	private function from_repository( string $path ): ?string {
+		$repos = [ $this->repository() ];
+
+		if ( self::DEFAULT_REPOSITORY === $this->repository() ) {
+			$repos[] = Legacy::REPOSITORY;
+		}
+
+		foreach ( $repos as $repo ) {
+			$body = $this->fetch( sprintf( 'https://api.github.com/repos/%s/%s', $repo, $path ) );
+
+			if ( null !== $body ) {
+				return $body;
+			}
+		}
+
+		return null;
+	}
+
 	private function fetch( string $url, bool $binary = false ): ?string {
 		$args = [
 			'timeout'    => 10,
-			'user-agent' => 'RCRocket/' . $this->version . '; ' . home_url( '/' ),
+			'user-agent' => 'RhythmSpeed/' . $this->version . '; ' . home_url( '/' ),
 			'headers'    => [ 'Accept' => $binary ? 'application/octet-stream' : 'application/json' ],
 		];
 
@@ -421,7 +449,7 @@ final class Updater {
 			'sections'      => [
 				'description' => ! empty( $release['description'] )
 					? wpautop( esc_html( $release['description'] ) )
-					: __( 'Performance tuning built around Divi. Asset control, media delivery, JavaScript timing and a safety net that switches itself off when something breaks.', 'rc-rocket' ),
+					: __( 'Performance tuning built around Divi. Asset control, media delivery, JavaScript timing and a safety net that switches itself off when something breaks.', 'rhythm-speed-optimizer' ),
 				'changelog'   => wpautop( esc_html( $release['changelog'] ?? '' ) ),
 			],
 		];
@@ -443,13 +471,13 @@ final class Updater {
 		$body = $this->fetch( $package, true );
 
 		if ( null === $body ) {
-			return new \WP_Error( 'rc_rocket_download_failed', __( 'Could not download the Rhythm Speed Optimizer update.', 'rc-rocket' ) );
+			return new \WP_Error( 'rhythm_speed_download_failed', __( 'Could not download the Rhythm Speed Optimizer update.', 'rhythm-speed-optimizer' ) );
 		}
 
-		$temp = wp_tempnam( 'rc-rocket.zip' );
+		$temp = wp_tempnam( 'rhythm-speed-optimizer.zip' );
 
 		if ( ! $temp || false === file_put_contents( $temp, $body ) ) { // phpcs:ignore
-			return new \WP_Error( 'rc_rocket_download_failed', __( 'Could not write the Rhythm Speed Optimizer update to disk.', 'rc-rocket' ) );
+			return new \WP_Error( 'rhythm_speed_download_failed', __( 'Could not write the Rhythm Speed Optimizer update to disk.', 'rhythm-speed-optimizer' ) );
 		}
 
 		return $temp;
@@ -460,11 +488,13 @@ final class Updater {
 	 * would leave a second, deactivated copy of the plugin beside the first.
 	 */
 	public function fix_folder_name( mixed $source, mixed $remote_source, mixed $upgrader, array $hook_extra = [] ): mixed {
-		if ( ! is_string( $source ) || ( $hook_extra['plugin'] ?? '' ) !== $this->basename() ) {
+		if ( ! is_string( $source ) || ! $this->is_ours( (string) ( $hook_extra['plugin'] ?? '' ) ) ) {
 			return $source;
 		}
 
-		$desired = trailingslashit( (string) $remote_source ) . $this->slug();
+		// Always the new name: an update is how a site still in the old
+		// folder moves to the new one.
+		$desired = trailingslashit( (string) $remote_source ) . self::SLUG;
 
 		if ( trailingslashit( $source ) === trailingslashit( $desired ) ) {
 			return $source;
@@ -479,6 +509,33 @@ final class Updater {
 		return $source;
 	}
 
+	private function is_ours( string $plugin ): bool {
+		return $plugin === $this->basename() || in_array( $plugin, Legacy::BASENAMES, true );
+	}
+
+	/**
+	 * After an update that moved the plugin to a new folder, WordPress still
+	 * lists the old path as active and would switch the plugin off on the
+	 * next admin page. Point it at the new path instead.
+	 */
+	public function follow_folder_move( mixed $response, mixed $hook_extra, mixed $result ): mixed {
+		if ( is_wp_error( $response ) || ! is_array( $hook_extra ) || ! is_array( $result ) || ! $this->is_ours( (string) ( $hook_extra['plugin'] ?? '' ) ) ) {
+			return $response;
+		}
+
+		$folder = (string) ( $result['destination_name'] ?? '' );
+
+		if ( '' === $folder || ! is_readable( WP_PLUGIN_DIR . '/' . $folder . '/' . self::SLUG . '.php' ) ) {
+			return $response;
+		}
+
+		$was = (string) $hook_extra['plugin'];
+
+		Legacy::switch_basename( $folder . '/' . self::SLUG . '.php', [ $was, dirname( $was ) . '/' . Legacy::SLUG . '.php' ] );
+
+		return $response;
+	}
+
 	public function allow_auto_update( mixed $update, mixed $item ): mixed {
 		if ( ! is_object( $item ) || ( $item->plugin ?? '' ) !== $this->basename() ) {
 			return $update;
@@ -491,7 +548,7 @@ final class Updater {
 		 *
 		 * @param bool|null $enabled
 		 */
-		$forced = apply_filters( 'rc-rocket/update/auto', null );
+		$forced = apply_filters( 'rhythm-speed/update/auto', null );
 
 		return null === $forced ? $update : (bool) $forced;
 	}
@@ -509,7 +566,7 @@ final class Updater {
 			'configured' => $this->configured(),
 			'source'     => '' !== $this->repository() ? 'github:' . $this->repository() : $this->manifest_url(),
 			'channel'    => $this->channel(),
-			'channel_locked' => defined( 'RC_ROCKET_UPDATE_CHANNEL' ),
+			'channel_locked' => defined( 'RHYTHM_SPEED_UPDATE_CHANNEL' ),
 			'installed'  => $this->version,
 			'available'  => $release['version'] ?? null,
 			'update'     => null !== $release && version_compare( $release['version'], $this->version, '>' ),

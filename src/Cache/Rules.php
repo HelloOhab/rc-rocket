@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Cache;
+namespace RhythmSpeed\Cache;
 
-use RCRocket\Integrations\Divi;
+use RhythmSpeed\Integrations\Divi;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -32,7 +32,7 @@ final class Rules {
 			return 'donotcachepage';
 		}
 
-		if ( \RCRocket\Support\PageOptions::never_cache() ) {
+		if ( \RhythmSpeed\Support\PageOptions::never_cache() ) {
 			return 'page-option';
 		}
 
@@ -93,7 +93,7 @@ final class Rules {
 		 *
 		 * @param string|null $reason
 		 */
-		return apply_filters( 'rc-rocket/cache/bypass_reason', null );
+		return apply_filters( 'rhythm-speed/cache/bypass_reason', null );
 	}
 
 	/**
@@ -186,6 +186,6 @@ final class Rules {
 		/**
 		 * @param string[] $keys
 		 */
-		return array_values( array_unique( (array) apply_filters( 'rc-rocket/cache/surrogate_keys', $keys ) ) );
+		return array_values( array_unique( (array) apply_filters( 'rhythm-speed/cache/surrogate_keys', $keys ) ) );
 	}
 }

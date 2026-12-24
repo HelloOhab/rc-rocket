@@ -1,11 +1,11 @@
 <?php
 declare( strict_types=1 );
 
-namespace RCRocket\Cache;
+namespace RhythmSpeed\Cache;
 
-use RCRocket\Integrations\Divi;
-use RCRocket\Support\Hosting;
-use RCRocket\Support\Logger;
+use RhythmSpeed\Integrations\Divi;
+use RhythmSpeed\Support\Hosting;
+use RhythmSpeed\Support\Logger;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Kinsta (and every other managed host) purges a post's URLs by itself when
  * the post changes, and does it surgically. What it cannot see are the changes
  * that alter every page at once without touching a post: a Divi theme option,
- * a Theme Builder header, a global library layout, an RC Rocket setting, an
+ * a Theme Builder header, a global library layout, a Rhythm Speed Optimizer setting, an
  * automatic rollback. Those are the only purges forwarded here.
  *
  * Forwarding is debounced rather than dropped. A burst of saves inside a
@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class HostBridge {
 
-	public const DEFERRED_HOOK = 'rc-rocket/host/deferred-purge';
+	public const DEFERRED_HOOK = 'rhythm-speed/host/deferred-purge';
 
 	/** Reasons that must not wait out the rate limit. */
 	private const URGENT = [ 'manual', 'safe-mode' ];
@@ -37,9 +37,9 @@ final class HostBridge {
 	) {}
 
 	public function hooks(): void {
-		add_action( 'rc-rocket/purge/all', [ $this, 'purge_all' ], 10, 1 );
-		add_action( 'rc-rocket/purge/key', [ $this, 'purge_key' ], 10, 1 );
-		add_action( 'rc-rocket/purge/url', [ $this, 'purge_url' ], 10, 1 );
+		add_action( 'rhythm-speed/purge/all', [ $this, 'purge_all' ], 10, 1 );
+		add_action( 'rhythm-speed/purge/key', [ $this, 'purge_key' ], 10, 1 );
+		add_action( 'rhythm-speed/purge/url', [ $this, 'purge_url' ], 10, 1 );
 		add_action( self::DEFERRED_HOOK, [ $this, 'deferred' ], 10, 1 );
 
 		// A Divi page cached while Divi was rebuilding its CSS: drop just that
@@ -103,7 +103,7 @@ final class HostBridge {
 			]
 		);
 
-		do_action( 'rc-rocket/host/purged_url', $url );
+		do_action( 'rhythm-speed/host/purged_url', $url );
 
 		return true;
 	}
@@ -134,7 +134,7 @@ final class HostBridge {
 		);
 
 		if ( $handled ) {
-			do_action( 'rc-rocket/host/purged', $reason );
+			do_action( 'rhythm-speed/host/purged', $reason );
 		}
 
 		return $handled;
