@@ -248,7 +248,7 @@ From switching a Divi 4 site from WP Rocket to Rhythm Speed Optimizer.
   still work and take priority.
 
 = 0.12.2 =
-From testing 0.12.1 on rhythmco.com (Divi 5) and americanhomesiding.com (Divi 4).
+From testing 0.12.1 on a Divi 5 site and a Divi 4 site.
 * Fixed: on Divi 5, background videos never got their section's background
   image as a poster. The automatic poster only read Divi 4 shortcodes, and
   without a poster the video loads in full before the hero paints. On a
