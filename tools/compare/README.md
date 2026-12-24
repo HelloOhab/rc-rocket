@@ -10,6 +10,7 @@ three times each, and the medians are compared.
     cd tools/compare
     npm install
     npx playwright install chromium
+    cp sites.example.txt sites.txt      # then list your own pages
     npm run compare                     # pages from sites.txt
     node compare.mjs https://example.com/contact/ --runs 5
 
