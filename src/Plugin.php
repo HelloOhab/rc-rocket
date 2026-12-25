@@ -43,6 +43,8 @@ final class Plugin {
 		'rhythm-speed/host/deferred-purge',
 		'rhythm-speed/safe-mode/expired',
 		Support\Legacy::CLEANUP_HOOK,
+		Support\RemoteLists::HOOK,
+		Admin\SpeedHistory::HOOK,
 	];
 
 	/** Settings schema version; migrate() brings older options up to it. */
@@ -77,6 +79,16 @@ final class Plugin {
 		add_action( 'plugins_loaded', [ $this, 'migrate' ], 4 );
 		add_action( 'plugins_loaded', [ $this, 'refresh_dropin' ], 4 );
 		add_action( 'plugins_loaded', [ $this, 'boot_modules' ], 5 );
+
+		// Both run in safe mode too: neither touches a page.
+		add_action(
+			'plugins_loaded',
+			function (): void {
+				$this->container->get( 'lists' )->hooks();
+				$this->container->get( 'speed_history' )->hooks();
+			},
+			5
+		);
 		add_action( 'init', [ $this, 'load_textdomain' ] );
 
 		// Runs whether or not the cache module is on: the drop-in has to hear
@@ -395,6 +407,16 @@ final class Plugin {
 		);
 
 		$this->container->set(
+			'lists',
+			static fn( Container $c ): Support\RemoteLists => new Support\RemoteLists( $c->get( 'settings' ), $c->get( 'logger' ) )
+		);
+
+		$this->container->set(
+			'speed_history',
+			static fn( Container $c ): Admin\SpeedHistory => new Admin\SpeedHistory( $c->get( 'settings' ), $c->get( 'logger' ) )
+		);
+
+		$this->container->set(
 			'safe_mode',
 			static fn( Container $c ): SafeMode => new SafeMode( $c->get( 'settings' ) )
 		);
@@ -436,6 +458,12 @@ final class Plugin {
 				'preset'                 => 'recommended',
 				// Test sites tick this to get pre-releases first.
 				'beta_updates'           => false,
+				// Shared exclusion lists, fetched daily (Support\RemoteLists).
+				'remote_lists'           => true,
+				// A weekly PageSpeed test of the home page (Admin\SpeedHistory).
+				'speed_history'          => true,
+				// Google PageSpeed Insights API key; keyless tests share one exhausted daily quota.
+				'psi_key'                => '',
 			]
 		);
 

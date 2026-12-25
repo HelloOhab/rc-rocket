@@ -4,7 +4,7 @@ Tags: divi, performance, core web vitals, assets, kinsta
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.14.0
+Stable tag: 0.15.0
 License: GPLv2 or later
 
 Performance tuning built around Divi 4 and Divi 5, including managed hosts that
@@ -108,6 +108,12 @@ database cleanup is marked destructive, so clients ask before running it.
 Switch it off under Safety.
 
 == Changelog ==
+
+= 0.15.0 =
+* New: speed history. The home page is tested with Google PageSpeed every week, on a phone and on a computer, and the Dashboard and Easy view show the latest scores, the main timings, real-visitor data when Google has it, and a chart of past scores. "Test now" runs one on demand. Google needs a free key for this (one key for all sites): Advanced → Housekeeping → Weekly speed test. The key is left out of settings exports.
+* New: shared exclusion lists. Once a day each site fetches a short list from the plugin's repository: scripts that must never be delayed (cookie banners, call tracking), images that must not be lazy-loaded, and CSS classes the unused-CSS step must keep. A fix to the list reaches every site within a day, without a release. The list can only exclude more, never optimize more; a failed fetch keeps the last good copy, and the plugin ships its own copy. Switch: Advanced → Housekeeping.
+* Both appear in the System check and as AI abilities (get-speed-history, get-shared-lists).
+* The plugin folder moves to rhythm-speed-optimizer with this update (on sites that had 0.14.0); WordPress keeps the plugin active.
 
 = 0.14.0 =
 * Renamed everywhere: the old name is gone from the admin, the page source (ids, classes, script types, response headers), wp-config.php, the cache and upload folders, the database, the WP-CLI command (`wp rhythm-speed-optimizer`), the update repository and the release zip.

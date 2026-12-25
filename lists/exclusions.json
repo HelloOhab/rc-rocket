@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "version": "2026.12.25",
+  "note": "Shared exclusions every site adds to its own. Entries are matched as plain text (no patterns). They can only add exclusions: nothing here can make a site optimize more.",
+  "delay_js": [
+    "cookieyes",
+    "cookie-law-info",
+    "complianz",
+    "cookiebot",
+    "cookie-notice",
+    "termly",
+    "iubenda",
+    "usercentrics",
+    "cdn.callrail.com",
+    "callrail-swap"
+  ],
+  "lazy_load": [
+    "dsm-skip-lazyload",
+    "data-no-lazy"
+  ],
+  "unused_css": [
+    "dsm_",
+    "dsm-",
+    "ti-",
+    "cky-",
+    "cmplz-",
+    "lity-",
+    "fancybox-",
+    "dipl_"
+  ]
+}

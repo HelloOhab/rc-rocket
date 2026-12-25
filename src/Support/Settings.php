@@ -142,6 +142,10 @@ final class Settings {
 			$all['assets']['unused_css']['service_key'] = '';
 		}
 
+		if ( isset( $all['general']['psi_key'] ) ) {
+			$all['general']['psi_key'] = '';
+		}
+
 		return (string) wp_json_encode( $all, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
 	}
 
@@ -162,6 +166,7 @@ final class Settings {
 		// Exports leave the CSS service key out: an imported file without
 		// one keeps this site's.
 		$service_key = (string) ( $this->data['assets']['unused_css']['service_key'] ?? '' );
+		$psi_key     = (string) ( $this->data['general']['psi_key'] ?? '' );
 
 		$this->data = self::deep_merge( $this->defaults, $this->conform( $decoded ) );
 
@@ -175,6 +180,10 @@ final class Settings {
 
 		if ( '' !== $service_key && '' === (string) ( $this->data['assets']['unused_css']['service_key'] ?? '' ) && is_array( $this->data['assets']['unused_css'] ?? null ) ) {
 			$this->data['assets']['unused_css']['service_key'] = $service_key;
+		}
+
+		if ( '' !== $psi_key && '' === (string) ( $this->data['general']['psi_key'] ?? '' ) && is_array( $this->data['general'] ?? null ) ) {
+			$this->data['general']['psi_key'] = $psi_key;
 		}
 
 		// Mark as loaded before saving. save() calls load(), and load() would

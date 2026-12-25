@@ -596,6 +596,40 @@ final class SelfTest {
 			}
 		}
 
+		if ( $this->container->has( 'lists' ) ) {
+			$lists = $this->container->get( 'lists' )->report();
+
+			if ( $lists['enabled'] ) {
+				$stale = $lists['fetched'] > 0 && $lists['fetched'] < time() - 3 * DAY_IN_SECONDS;
+				$never = 0 === $lists['fetched'] && '' !== $lists['error'];
+
+				$checks[] = $this->check(
+					'shared_lists',
+					'Shared exclusion lists',
+					$stale || $never ? self::WARN : self::PASS,
+					$stale || $never
+						? sprintf( 'Could not fetch the latest lists (%s). The %s copy stays in use.', $lists['error'] ?: 'no answer', 'fetched' === $lists['using'] ? 'last fetched' : 'built-in' )
+						: sprintf( '%s copy, version %s: %d scripts never delayed, %d images never lazy-loaded, %d CSS classes always kept.', 'fetched' === $lists['using'] ? 'Fetched' : 'Built-in', $lists['version'] ?: 'unknown', $lists['counts']['delay_js'], $lists['counts']['lazy_load'], $lists['counts']['unused_css'] ),
+					$stale || $never ? 'The site could not reach raw.githubusercontent.com. Nothing breaks: the site just misses the newest shared fixes until it can.' : ''
+				);
+			}
+		}
+
+		if ( $this->container->has( 'speed_history' ) ) {
+			$speed  = $this->container->get( 'speed_history' )->report();
+			$mobile = $speed['latest']['mobile'] ?? null;
+
+			if ( $speed['enabled'] && is_array( $mobile ) ) {
+				$checks[] = $this->check(
+					'speed_score',
+					'Phone speed score (Google PageSpeed)',
+					$mobile['score'] >= 50 ? self::PASS : self::WARN,
+					sprintf( '%d out of 100 on %s.', $mobile['score'], wp_date( get_option( 'date_format' ), (int) $mobile['at'] ) ),
+					$mobile['score'] >= 50 ? '' : 'Below 50 on a phone. Try the Recommended or Fastest level, and look at the largest images on the home page.'
+				);
+			}
+		}
+
 		if ( null !== $markup && $settings->enabled( 'assets.fonts.localize' ) ) {
 			$remote = str_contains( $markup, 'fonts.googleapis.com' );
 			$report = $this->container->get( 'assets.fonts' )->report();

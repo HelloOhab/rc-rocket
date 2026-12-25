@@ -154,6 +154,7 @@
     return el(
       Fragment,
       null,
+      el(SharedLists, { settings: props.settings, update: props.update, api: props.api }),
       notice && el(c.Notice, { status: notice.status, onRemove: function () { setNotice(null); } }, notice.text),
       el(
         c.PanelBody,
@@ -543,6 +544,7 @@
       safeMode && el(c.Notice, { status: 'warning', isDismissible: false }, 'Safe mode is on, so Rhythm Speed Optimizer is not speeding up your site right now.'),
 
       el(Health, { api: props.api }),
+      el(SpeedHistory, { api: props.api }),
 
       el('section', { className: 'rso-easy__card' },
         el('h2', null, 'How hard should Rhythm Speed Optimizer work?'),
@@ -601,5 +603,150 @@
     );
   }
 
-  window.RhythmSpeedPanels = { Preload: Preload, Housekeeping: Housekeeping, PresetBar: PresetBar, HeroDetection: HeroDetection, EasyHome: EasyHome };
+  // ------------------------------------------------------- Speed history
+
+  var scoreColor = function (score) {
+    return score >= 90 ? '#0a7d3c' : score >= 50 ? '#b26200' : '#c62828';
+  };
+  var seconds = function (ms) { return ms == null ? '–' : (ms / 1000).toFixed(1) + ' s'; };
+  var millis = function (ms) { return ms == null ? '–' : Math.round(ms) + ' ms'; };
+  var shift = function (cls) { return cls == null ? '–' : cls.toFixed(2); };
+  var day = function (at) { return new Date(at * 1000).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
+
+  function ScoreCard(props) {
+    var e = props.entry;
+    if (!e) {
+      return el('div', { style: { padding: '12px', border: '1px solid #dcdcde', borderRadius: '4px', minWidth: '220px' } },
+        el('strong', null, props.label), el('p', { style: { margin: '8px 0 0', color: '#646970' } }, 'Not tested yet.'));
+    }
+    var f = e.field;
+    return el('div', { style: { padding: '12px', border: '1px solid #dcdcde', borderRadius: '4px', minWidth: '220px', flex: '1' } },
+      el('div', { style: { display: 'flex', alignItems: 'baseline', gap: '10px' } },
+        el('strong', null, props.label),
+        el('span', { style: { fontSize: '28px', fontWeight: 600, color: scoreColor(e.score) } }, e.score),
+        el('span', { style: { color: '#646970' } }, '/ 100')),
+      el('p', { style: { margin: '6px 0', color: '#646970' } }, 'Tested ' + day(e.at) + (e.version ? ' · plugin ' + e.version : '')),
+      el('p', { style: { margin: '4px 0' } }, 'Main image appears (LCP): ', el('strong', null, seconds(e.lab.lcp)),
+        ' · Layout shift (CLS): ', el('strong', null, shift(e.lab.cls)),
+        ' · Blocking time: ', el('strong', null, millis(e.lab.tbt))),
+      f && el('p', { style: { margin: '4px 0', color: '#1d2327' } },
+        'Real visitors' + (f.scope === 'site' ? ' (whole site)' : '') + ': LCP ', el('strong', null, seconds(f.lcp)),
+        ' · INP ', el('strong', null, millis(f.inp)),
+        ' · CLS ', el('strong', null, shift(f.cls))));
+  }
+
+  function ScoreBars(props) {
+    var items = props.history.filter(function (e) { return e.strategy === props.strategy; }).slice(-12);
+    if (items.length < 2) {
+      return null;
+    }
+    var w = 22, gap = 6, h = 60;
+    return el('div', null,
+      el('p', { style: { margin: '12px 0 4px', color: '#646970' } }, props.label + ', last ' + items.length + ' tests'),
+      el('svg', { width: items.length * (w + gap), height: h + 18, role: 'img', 'aria-label': props.label + ' scores: ' + items.map(function (e) { return e.score; }).join(', ') },
+        items.map(function (e, i) {
+          var bh = Math.max(2, Math.round(e.score / 100 * h));
+          return el('g', { key: i },
+            el('title', null, day(e.at) + ': ' + e.score),
+            el('rect', { x: i * (w + gap), y: h - bh, width: w, height: bh, rx: 2, fill: scoreColor(e.score) }),
+            el('text', { x: i * (w + gap) + w / 2, y: h + 14, textAnchor: 'middle', fontSize: '11', fill: '#50575e' }, e.score));
+        })));
+  }
+
+  function SpeedHistory(props) {
+    var _r = useState(null), report = _r[0], setReport = _r[1];
+    var _b = useState(''), busy = _b[0], setBusy = _b[1];
+    var _e = useState(''), error = _e[0], setError = _e[1];
+
+    var load = function () {
+      props.api('/speed').then(setReport).catch(function (e) { setError(e.message); });
+    };
+    useEffect(load, []);
+
+    var test = function (strategy) {
+      setBusy(strategy);
+      setError('');
+      props.api('/speed', { method: 'POST', data: { strategy: strategy } })
+        .then(function (r) { setReport(r.report); })
+        .catch(function (e) { setError(e.message); })
+        .then(function () { setBusy(''); });
+    };
+
+    var latest = (report && report.latest) || {};
+    var history = (report && report.history) || [];
+
+    return el(c.PanelBody, { title: 'Speed (Google PageSpeed)', initialOpen: true },
+      el('p', { style: { marginTop: 0 } }, 'The home page is tested by Google once a week, on a phone and on a computer. 90 or more is good; under 50 needs work. Scores move a few points between tests even when nothing changed.'),
+      error && el(c.Notice, { status: 'error', isDismissible: false }, 'The test could not run: ' + error),
+      report && report.enabled === false && el(c.Notice, { status: 'info', isDismissible: false }, 'Weekly tests are switched off (Housekeeping tab). You can still test now.'),
+      report && report.has_key === false && el(c.Notice, { status: 'warning', isDismissible: false }, 'Add a free Google PageSpeed key in Advanced → Housekeeping → Weekly speed test. Without one, Google refuses most tests.'),
+      el('div', { style: { display: 'flex', gap: '12px', flexWrap: 'wrap' } },
+        el(ScoreCard, { label: 'Phone', entry: latest.mobile }),
+        el(ScoreCard, { label: 'Computer', entry: latest.desktop })),
+      el(ScoreBars, { history: history, strategy: 'mobile', label: 'Phone' }),
+      el('div', { style: { display: 'flex', gap: '8px', marginTop: '12px' } },
+        el(c.Button, { variant: 'secondary', isBusy: busy === 'mobile', disabled: !!busy, onClick: function () { test('mobile'); } }, busy === 'mobile' ? 'Testing… (up to a minute)' : 'Test on a phone now'),
+        el(c.Button, { variant: 'tertiary', isBusy: busy === 'desktop', disabled: !!busy, onClick: function () { test('desktop'); } }, busy === 'desktop' ? 'Testing…' : 'Test on a computer now')));
+  }
+
+  // ------------------------------------------------ Shared exclusion lists
+
+  function SharedLists(props) {
+    var g = props.settings.general || {};
+    var _r = useState(null), report = _r[0], setReport = _r[1];
+    var _b = useState(false), busy = _b[0], setBusy = _b[1];
+    var _m = useState(null), message = _m[0], setMessage = _m[1];
+
+    useEffect(function () { props.api('/lists').then(setReport).catch(function () {}); }, []);
+
+    var refresh = function () {
+      setBusy(true);
+      props.api('/lists', { method: 'POST' })
+        .then(function (r) {
+          setReport(r.report);
+          setMessage(r.result.ok
+            ? { status: 'success', text: r.result.changed ? 'Updated. The cache was cleared so pages use the new lists.' : 'Already up to date.' }
+            : { status: 'warning', text: 'Could not fetch the lists (' + r.result.error + '). The copy in use stays.' });
+        })
+        .catch(function (e) { setMessage({ status: 'error', text: e.message }); })
+        .then(function () { setBusy(false); });
+    };
+
+    var counts = (report && report.counts) || {};
+
+    return el(Fragment, null,
+      el(c.PanelBody, { title: 'Shared exclusion lists', initialOpen: true },
+        el(c.ToggleControl, {
+          label: 'Use the shared lists',
+          help: 'Once a day the site fetches a short list from the plugin\'s repository: scripts that must never be delayed (cookie banners, call tracking), images that must not be lazy-loaded, and CSS classes the unused-CSS step must keep. It fixes problems on every site without an update. It can only exclude more, never optimize more.',
+          checked: g.remote_lists !== false,
+          onChange: function (v) { props.update('general', 'remote_lists', v); },
+        }),
+        message && el(c.Notice, { status: message.status, onRemove: function () { setMessage(null); } }, message.text),
+        report && el('p', null,
+          (report.using === 'fetched' ? 'Fetched ' + day(report.fetched) : 'Built-in copy (not fetched yet)') +
+          (report.version ? ', version ' + report.version : '') + ': ' +
+          (counts.delay_js || 0) + ' scripts, ' + (counts.lazy_load || 0) + ' images, ' + (counts.unused_css || 0) + ' CSS classes.'),
+        el(c.Button, { variant: 'secondary', isBusy: busy, disabled: busy || g.remote_lists === false, onClick: refresh }, 'Check for new lists now')),
+      el(c.PanelBody, { title: 'Weekly speed test', initialOpen: false },
+        el(c.ToggleControl, {
+          label: 'Test the home page with Google PageSpeed every week',
+          help: 'Results appear on the Dashboard and in the Easy view.',
+          checked: g.speed_history !== false,
+          onChange: function (v) { props.update('general', 'speed_history', v); },
+        }),
+        el(c.TextControl, {
+          label: 'Google PageSpeed key',
+          type: 'password',
+          autoComplete: 'off',
+          value: g.psi_key || '',
+          onChange: function (v) { props.update('general', 'psi_key', v.trim()); },
+          help: el(Fragment, null,
+            'Google needs a free key for these tests. Get one at ',
+            el('a', { href: 'https://developers.google.com/speed/docs/insights/v5/get-started#APIKey', target: '_blank', rel: 'noopener noreferrer' }, 'Google PageSpeed: Get a key'),
+            ' (one key covers all your sites, 25,000 tests a day), paste it here and save. It is left out of settings exports.'),
+        })));
+  }
+
+  window.RhythmSpeedPanels = { Preload: Preload, Housekeeping: Housekeeping, PresetBar: PresetBar, HeroDetection: HeroDetection, EasyHome: EasyHome, SpeedHistory: SpeedHistory, SharedLists: SharedLists };
 })();

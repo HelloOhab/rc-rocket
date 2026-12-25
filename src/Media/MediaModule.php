@@ -250,7 +250,7 @@ final class MediaModule implements Module {
 		if ( PageOptions::off( 'lazyload_iframes' ) ) {
 			$config['lazy_iframes'] = false;
 		}
-		$exclusions = array_filter( (array) ( $config['exclusions'] ?? [] ) );
+		$exclusions = array_filter( array_merge( (array) ( $config['exclusions'] ?? [] ), \RhythmSpeed\Support\RemoteLists::get( 'lazy_load' ) ) );
 		$skip_first = max( 0, (int) ( $config['skip_first'] ?? 2 ) );
 
 		// Measured heroes, when there are any. Without a measurement the
