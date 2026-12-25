@@ -66,6 +66,9 @@ final class Updater {
 
 		add_filter( 'pre_set_site_transient_update_plugins', [ $this, 'inject' ] );
 		add_filter( 'plugins_api', [ $this, 'details' ], 10, 3 );
+		// First, before anything is downloaded: WordPress 6.3+ moves the old
+		// folder to a backup before installing starts.
+		add_filter( 'upgrader_pre_download', [ $this, 'load_everything' ], 1, 4 );
 		add_filter( 'upgrader_pre_download', [ $this, 'download_private' ], 10, 4 );
 		add_filter( 'upgrader_source_selection', [ $this, 'fix_folder_name' ], 10, 4 );
 		add_filter( 'upgrader_post_install', [ $this, 'follow_folder_move' ], 10, 3 );
@@ -507,6 +510,49 @@ final class Updater {
 		}
 
 		return $source;
+	}
+
+	/**
+	 * Load every class of this version into memory before an update of this
+	 * plugin replaces its files. WordPress installs an update inside the
+	 * running version, whose code keeps running after the swap
+	 * (upgrader_process_complete, shutdown); a class it had not loaded yet
+	 * would be read from the new files, and a class that was renamed or
+	 * removed there stops the request with "class not found".
+	 */
+	public function load_everything( mixed $reply, mixed $package = '', mixed $upgrader = null, mixed $hook_extra = [] ): mixed {
+		if ( is_array( $hook_extra ) && $this->is_ours( (string) ( $hook_extra['plugin'] ?? '' ) ) ) {
+			self::preload( dirname( $this->file ) . '/src', 'RhythmSpeed' );
+		}
+
+		return $reply;
+	}
+
+	/** @return int How many classes are in memory now. */
+	public static function preload( string $src, string $namespace ): int {
+		$src    = rtrim( $src, '/\\' ) . '/';
+		$loaded = 0;
+
+		if ( ! is_dir( $src ) ) {
+			return 0;
+		}
+
+		$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $src, \FilesystemIterator::SKIP_DOTS ) );
+
+		foreach ( $files as $file ) {
+			/** @var \SplFileInfo $file */
+			if ( 'php' !== $file->getExtension() ) {
+				continue;
+			}
+
+			$class = $namespace . '\\' . str_replace( '/', '\\', substr( $file->getPathname(), strlen( $src ), -4 ) );
+
+			if ( class_exists( $class ) || interface_exists( $class ) || trait_exists( $class ) ) {
+				++$loaded;
+			}
+		}
+
+		return $loaded;
 	}
 
 	private function is_ours( string $plugin ): bool {

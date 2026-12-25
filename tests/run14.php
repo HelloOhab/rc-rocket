@@ -187,4 +187,13 @@ ok( 'key: sent with the test', is_array( $withkey->test( 'desktop' ) ) );
 ok( 'key: the report says a key is set, never what it is', true === $withkey->report()['has_key'] && ! str_contains( json_encode( $withkey->report() ), 'AIzaTestKey123' ) );
 ok( 'key: left out of settings exports', ! str_contains( $keyed->export(), 'AIzaTestKey123' ) );
 
+// ------------------------------------------- updates load all code first
+
+$updater = new RhythmSpeed\Update\Updater( '/wp/wp-content/plugins/rhythm-speed-optimizer/rhythm-speed-optimizer.php', '0.15.0', $logger );
+$count   = RhythmSpeed\Update\Updater::preload( $src, 'RhythmSpeed' );
+$files   = count( iterator_to_array( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $src, FilesystemIterator::SKIP_DOTS ) ) ) );
+ok( 'update: every class file is loaded before the files are replaced', $count === $files, "$count of $files" );
+ok( 'update: hooked first, before the download', str_contains( (string) file_get_contents( "$src/Update/Updater.php" ), "add_filter( 'upgrader_pre_download', [ \$this, 'load_everything' ], 1, 4 );" ) );
+ok( 'update: the download goes ahead unchanged', false === $updater->load_everything( false, 'x.zip', null, [ 'plugin' => 'akismet/akismet.php' ] ) );
+
 report();
