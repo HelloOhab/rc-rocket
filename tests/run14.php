@@ -196,4 +196,16 @@ ok( 'update: every class file is loaded before the files are replaced', $count =
 ok( 'update: hooked first, before the download', str_contains( (string) file_get_contents( "$src/Update/Updater.php" ), "add_filter( 'upgrader_pre_download', [ \$this, 'load_everything' ], 1, 4 );" ) );
 ok( 'update: the download goes ahead unchanged', false === $updater->load_everything( false, 'x.zip', null, [ 'plugin' => 'akismet/akismet.php' ] ) );
 
+// -------------------------------------- scripts that ask to stay on time
+
+$scalewithai = 'data-wp-strategy="defer" defer id="scalewithai-visits-js" data-no-optimize="1" data-no-defer="1" data-cfasync="false" data-pagespeed-no-defer nowprocket data-rcr-no-delay="1" src="https://example.com/wp-content/plugins/scalewithai/assets/visits.js"';
+ok( 'on time: Scale with AI tracking (old attribute name) is never delayed', RhythmSpeed\Js\JsModule::asks_not_to_be_delayed( $scalewithai ) );
+ok( 'on time: the old attribute alone is enough', RhythmSpeed\Js\JsModule::asks_not_to_be_delayed( 'id="x" data-rcr-no-delay="1" src="a.js"' ) );
+ok( 'on time: data-no-optimize="1"', RhythmSpeed\Js\JsModule::asks_not_to_be_delayed( 'id="x" data-no-optimize="1" src="a.js"' ) );
+ok( 'on time: nowprocket', RhythmSpeed\Js\JsModule::asks_not_to_be_delayed( 'id="x" nowprocket src="a.js"' ) );
+ok( 'on time: data-no-optimize="0" does not count', ! RhythmSpeed\Js\JsModule::asks_not_to_be_delayed( 'id="x" data-no-optimize="0" src="a.js"' ) );
+ok( 'on time: a file name containing the word does not count', ! RhythmSpeed\Js\JsModule::asks_not_to_be_delayed( 'id="x" src="/js/nowprocket-like.js"' ) );
+ok( 'on time: an ordinary script can still be delayed', ! RhythmSpeed\Js\JsModule::asks_not_to_be_delayed( 'id="gtag" src="https://www.googletagmanager.com/gtag/js"' ) );
+ok( 'on time: checked before any delay decision', str_contains( (string) file_get_contents( "$src/Js/JsModule.php" ), "if ( self::asks_not_to_be_delayed( \$attributes ) ) {" ) );
+
 report();
