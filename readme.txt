@@ -4,7 +4,7 @@ Tags: divi, performance, core web vitals, assets, kinsta
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.14.1
+Stable tag: 0.13.5
 License: GPLv2 or later
 
 Performance tuning built around Divi 4 and Divi 5, including managed hosts that
@@ -109,7 +109,7 @@ Switch it off under Safety.
 
 == Changelog ==
 
-= 0.14.1 =
+= 0.13.5 =
 * Prepares the next update: when an update of this plugin starts, all of its code is loaded into memory first. The next version (0.15.0) renames the plugin's code, and without this the update stopped with a critical error and was rolled back. No other change.
 
 = 0.13.0 =

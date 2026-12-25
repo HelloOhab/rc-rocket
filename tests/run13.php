@@ -1,6 +1,6 @@
 <?php
 /**
- * 0.14.1: an update of this plugin loads all of its classes before the files
+ * 0.13.5: an update of this plugin loads all of its classes before the files
  * are replaced, so the old code that still runs afterwards (on
  * upgrader_process_complete, at shutdown) never reads a class from the new
  * files. Reproduces the critical error of updating 0.12.9 straight to the
@@ -16,7 +16,7 @@ exec( 'cp -r ' . escapeshellarg( dirname( __DIR__ ) . '/src' ) . ' ' . escapeshe
 require "$dir/src/Autoloader.php";
 RCRocket\Autoloader::register( 'RCRocket', "$dir/src" );
 
-$updater = new RCRocket\Update\Updater( "$dir/rc-rocket.php", '0.14.1', new RCRocket\Support\Logger( '/tmp/rcr.log', false ) );
+$updater = new RCRocket\Update\Updater( "$dir/rc-rocket.php", '0.13.5', new RCRocket\Support\Logger( '/tmp/rcr.log', false ) );
 
 // Another plugin's update: nothing loaded.
 $updater->load_everything( false, 'x.zip', null, [ 'plugin' => 'akismet/akismet.php' ] );
