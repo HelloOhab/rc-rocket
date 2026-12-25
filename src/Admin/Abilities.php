@@ -126,6 +126,26 @@ final class Abilities {
 		);
 
 		$this->ability(
+			'get-speed-history',
+			__( 'Get the speed history', 'rhythm-speed-optimizer' ),
+			__( 'Google PageSpeed results for the home page, on a phone and a computer: the latest score out of 100, lab timings (LCP, CLS, blocking time), real-visitor data when Google has it, and every earlier weekly test with the plugin version and level in use at the time.', 'rhythm-speed-optimizer' ),
+			null,
+			fn() => $this->container->get( 'speed_history' )->report(),
+			$manage,
+			[ 'readonly' => true ]
+		);
+
+		$this->ability(
+			'get-shared-lists',
+			__( 'Get the shared exclusion lists', 'rhythm-speed-optimizer' ),
+			__( 'The exclusion lists every site fetches daily from the plugin\'s repository: scripts never delayed, images never lazy-loaded, CSS classes always kept by the unused-CSS step. Says whether the fetched or the built-in copy is in use, and when it was last fetched.', 'rhythm-speed-optimizer' ),
+			null,
+			fn() => $this->container->get( 'lists' )->report(),
+			$manage,
+			[ 'readonly' => true ]
+		);
+
+		$this->ability(
 			'get-page-options',
 			__( 'Get a page\'s Rhythm Speed Optimizer options', 'rhythm-speed-optimizer' ),
 			__( 'Whether one post or page is excluded from the cache, and which optimizations are switched off for it alone.', 'rhythm-speed-optimizer' ),

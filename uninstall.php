@@ -34,7 +34,7 @@ $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->postmeta} WHERE meta_key IN (
 
 wp_cache_flush();
 
-foreach ( [ 'rhythm-speed/cache/cleanup', 'rhythm-speed/preload/batch', 'rhythm-speed/fonts/refresh', 'rhythm-speed/fonts/localize', 'rhythm-speed/database/cleanup', 'rhythm-speed/host/deferred-purge', 'rhythm-speed/safe-mode/expired', 'rhythm-speed/unused-css/build', 'rhythm-speed/unused-css/cleanup', 'rhythm-speed/legacy/cleanup' ] as $rhythmspeed_hook ) {
+foreach ( [ 'rhythm-speed/cache/cleanup', 'rhythm-speed/preload/batch', 'rhythm-speed/fonts/refresh', 'rhythm-speed/fonts/localize', 'rhythm-speed/database/cleanup', 'rhythm-speed/host/deferred-purge', 'rhythm-speed/safe-mode/expired', 'rhythm-speed/unused-css/build', 'rhythm-speed/unused-css/cleanup', 'rhythm-speed/legacy/cleanup', 'rhythm-speed/lists/refresh', 'rhythm-speed/speed/test' ] as $rhythmspeed_hook ) {
 	wp_unschedule_hook( $rhythmspeed_hook );
 }
 

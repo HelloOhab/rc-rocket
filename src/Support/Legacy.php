@@ -31,6 +31,9 @@ final class Legacy {
 	/** Where releases came from before the repository was renamed. */
 	public const REPOSITORY = 'HelloOhab/rc-rocket';
 
+	/** The shared exclusion lists under the repository's old name. */
+	public const LISTS_SOURCE = 'https://raw.githubusercontent.com/HelloOhab/rc-rocket/main/lists/exclusions.json';
+
 	public const DROPIN_SIGNATURE = 'RC Rocket advanced-cache drop-in';
 	public const WP_CONFIG_MARKER = 'Added by RC Rocket';
 

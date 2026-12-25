@@ -107,6 +107,7 @@ final class UsedCss {
 		add_action( 'rhythm-speed/purge/key', [ $this, 'forget_key' ] );
 		add_action( 'save_post', [ $this, 'forget_post' ] );
 		add_action( 'rhythm-speed/settings/before_save', [ $this, 'forget_on_safelist_change' ], 10, 2 );
+		add_action( 'rhythm-speed/lists/changed', [ $this, 'forget_on_shared_list_change' ], 10, 2 );
 
 		foreach ( [ 'wp_update_nav_menu', 'customize_save_after', 'switch_theme', 'activated_plugin', 'deactivated_plugin', 'upgrader_process_complete', 'update_option_sidebars_widgets' ] as $hook ) {
 			add_action( $hook, [ $this, 'forget_all' ] );
@@ -327,7 +328,7 @@ final class UsedCss {
 			} else {
 				$purger ??= new CssPurger(
 					CssPurger::words( $html . "\n" . $this->scripts_text( $html ) ),
-					array_merge( self::SAFELIST, $this->safelist() )
+					array_merge( self::SAFELIST, $this->safelist(), \RhythmSpeed\Support\RemoteLists::get( 'unused_css' ) )
 				);
 				$used     = $purger->purge( CssPurger::absolutize_urls( $css, $link['href'] ) );
 			}
@@ -388,7 +389,7 @@ final class UsedCss {
 				'body'    => (string) wp_json_encode(
 					[
 						'url'      => add_query_arg( [ self::SKIP_ARG => '1' ], $url ),
-						'safelist' => array_values( $this->safelist() ),
+						'safelist' => array_values( array_unique( array_merge( $this->safelist(), \RhythmSpeed\Support\RemoteLists::get( 'unused_css' ) ) ) ),
 					]
 				),
 			]
@@ -520,6 +521,15 @@ final class UsedCss {
 	 */
 	public function forget_on_purge( mixed $reason = '' ): void {
 		if ( in_array( $reason, [ 'divi-theme-builder', 'divi-library' ], true ) ) {
+			$this->forget_all();
+		}
+	}
+
+	/** The shared list of classes to keep changed: every page keeps something new. */
+	public function forget_on_shared_list_change( mixed $before, mixed $after ): void {
+		$classes = static fn ( $lists ): array => is_array( $lists ) ? array_values( (array) ( $lists['unused_css'] ?? [] ) ) : [];
+
+		if ( $classes( $before ) !== $classes( $after ) ) {
 			$this->forget_all();
 		}
 	}

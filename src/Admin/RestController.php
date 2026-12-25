@@ -267,6 +267,47 @@ final class RestController {
 
 		register_rest_route(
 			self::NAMESPACE,
+			'/speed',
+			[
+				[
+					'methods'             => 'GET',
+					'callback'            => fn() => rest_ensure_response( $this->container->get( 'speed_history' )->report() ),
+					'permission_callback' => $manage,
+				],
+				[
+					'methods'             => 'POST',
+					'callback'            => [ $this, 'run_speed_test' ],
+					'permission_callback' => $manage,
+					'args'                => [
+						'strategy' => [
+							'type'    => 'string',
+							'enum'    => [ 'mobile', 'desktop' ],
+							'default' => 'mobile',
+						],
+					],
+				],
+			]
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/lists',
+			[
+				[
+					'methods'             => 'GET',
+					'callback'            => fn() => rest_ensure_response( $this->container->get( 'lists' )->report() ),
+					'permission_callback' => $manage,
+				],
+				[
+					'methods'             => 'POST',
+					'callback'            => [ $this, 'refresh_lists' ],
+					'permission_callback' => $manage,
+				],
+			]
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
 			'/lcp/measurements',
 			[
 				[
@@ -386,6 +427,23 @@ final class RestController {
 		$used->clear();
 
 		return rest_ensure_response( [ 'cleared' => true, 'report' => $used->report() ] );
+	}
+
+	public function run_speed_test( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
+		$entry = $this->container->get( 'speed_history' )->test( (string) $request->get_param( 'strategy' ) );
+
+		if ( is_wp_error( $entry ) ) {
+			return new \WP_Error( $entry->get_error_code(), $entry->get_error_message(), [ 'status' => 502 ] );
+		}
+
+		return rest_ensure_response( [ 'entry' => $entry, 'report' => $this->container->get( 'speed_history' )->report() ] );
+	}
+
+	public function refresh_lists(): \WP_REST_Response {
+		$lists  = $this->container->get( 'lists' );
+		$result = $lists->refresh();
+
+		return rest_ensure_response( [ 'result' => $result, 'report' => $lists->report() ] );
 	}
 
 	public function self_test(): \WP_REST_Response {

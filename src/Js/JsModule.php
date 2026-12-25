@@ -1005,7 +1005,8 @@ HTML;
 	// ------------------------------------------------------------ shared
 
 	private function excluded( string $haystack, Settings $settings ): bool {
-		$exclusions = (array) $settings->get( 'js.exclusions', [] );
+		// The site's own list, plus the shared one every site fetches.
+		$exclusions = array_merge( (array) $settings->get( 'js.exclusions', [] ), \RhythmSpeed\Support\RemoteLists::get( 'delay_js' ) );
 
 		foreach ( $exclusions as $needle ) {
 			$needle = trim( (string) $needle );

@@ -2042,6 +2042,10 @@
                 },
               }),
             g.name === "dashboard" &&
+              window.RhythmSpeedPanels &&
+              window.RhythmSpeedPanels.SpeedHistory &&
+              wp.element.createElement(window.RhythmSpeedPanels.SpeedHistory, { api: C }),
+            g.name === "dashboard" &&
               wp.element.createElement(F, {
                 status: s,
                 busy: c,
