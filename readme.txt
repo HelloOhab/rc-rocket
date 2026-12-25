@@ -4,7 +4,7 @@ Tags: divi, performance, core web vitals, assets, kinsta
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.13.0
+Stable tag: 0.14.1
 License: GPLv2 or later
 
 Performance tuning built around Divi 4 and Divi 5, including managed hosts that
@@ -108,6 +108,9 @@ database cleanup is marked destructive, so clients ask before running it.
 Switch it off under Safety.
 
 == Changelog ==
+
+= 0.14.1 =
+* Prepares the next update: when an update of this plugin starts, all of its code is loaded into memory first. The next version (0.15.0) renames the plugin's code, and without this the update stopped with a critical error and was rolled back. No other change.
 
 = 0.13.0 =
 * New: other plugins can send certain user agents past the page cache with the `rcrocket_cache_reject_user_agents` filter (for example Scale with AI, so AI bots reach WordPress and are counted). Each entry says who asked, and Caching → Exclusions shows the list and who added it. The agents are written into the drop-in config and checked on every request, so no cache purge is needed; the other plugin calls `do_action( 'rcrocket_refresh_cache_config' )` when its list changes. The site's own excluded agents setting is never edited.

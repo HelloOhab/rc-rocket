@@ -62,6 +62,9 @@ final class Updater {
 
 		add_filter( 'pre_set_site_transient_update_plugins', [ $this, 'inject' ] );
 		add_filter( 'plugins_api', [ $this, 'details' ], 10, 3 );
+		// First, before anything is downloaded: the old folder is moved
+		// away (WordPress 6.3+ keeps it as a backup) before installing starts.
+		add_filter( 'upgrader_pre_download', [ $this, 'load_everything' ], 1, 4 );
 		add_filter( 'upgrader_pre_download', [ $this, 'download_private' ], 10, 4 );
 		add_filter( 'upgrader_source_selection', [ $this, 'fix_folder_name' ], 10, 4 );
 		add_action( 'rc-rocket/update/flush', [ $this, 'flush' ] );
@@ -453,6 +456,55 @@ final class Updater {
 		}
 
 		return $temp;
+	}
+
+	/**
+	 * Load every class of this version into memory before an update of this
+	 * plugin replaces its files.
+	 *
+	 * WordPress installs an update inside the running (old) version. After
+	 * the files are swapped, the old code still runs: on
+	 * upgrader_process_complete and at shutdown. Any class it had not loaded
+	 * yet would be read from the new files, and a new version whose classes
+	 * have other names (the rename to Rhythm Speed Optimizer, 0.15.0) stops
+	 * that request with "class not found". WordPress then rolls the update
+	 * back. With everything already in memory, nothing is read from disk.
+	 */
+	public function load_everything( mixed $reply, mixed $package = '', mixed $upgrader = null, mixed $hook_extra = [] ): mixed {
+		if ( ! is_array( $hook_extra ) || ( $hook_extra['plugin'] ?? '' ) !== $this->basename() ) {
+			return $reply;
+		}
+
+		self::preload( dirname( $this->file ) . '/src', 'RCRocket' );
+
+		return $reply;
+	}
+
+	/** @return int How many classes are in memory now. */
+	public static function preload( string $src, string $namespace ): int {
+		$src    = rtrim( $src, '/\\' ) . '/';
+		$loaded = 0;
+
+		if ( ! is_dir( $src ) ) {
+			return 0;
+		}
+
+		$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $src, \FilesystemIterator::SKIP_DOTS ) );
+
+		foreach ( $files as $file ) {
+			/** @var \SplFileInfo $file */
+			if ( 'php' !== $file->getExtension() ) {
+				continue;
+			}
+
+			$class = $namespace . '\\' . str_replace( '/', '\\', substr( $file->getPathname(), strlen( $src ), -4 ) );
+
+			if ( class_exists( $class ) || interface_exists( $class ) || trait_exists( $class ) ) {
+				++$loaded;
+			}
+		}
+
+		return $loaded;
 	}
 
 	/**
