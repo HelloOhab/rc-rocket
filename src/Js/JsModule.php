@@ -466,6 +466,13 @@ final class JsModule implements Module {
 			}
 		}
 
+		// Another plugin asked for its script to load on time: with our
+		// attribute (also under its old name; Scale with AI prints it on its
+		// visit and lead tracking) or with the markers every optimizer knows.
+		if ( self::asks_not_to_be_delayed( $attributes ) ) {
+			return 'keep';
+		}
+
 		// A nomodule script is skipped by every browser that supports modules,
 		// and never fires load or error when added later: nothing to gain.
 		// document.write() run after the page has loaded replaces the page.
@@ -1003,6 +1010,15 @@ HTML;
 	}
 
 	// ------------------------------------------------------------ shared
+
+	/** data-rso-no-delay (or its old name), data-no-optimize="1", nowprocket. */
+	public static function asks_not_to_be_delayed( string $attributes ): bool {
+		if ( str_contains( $attributes, \RhythmSpeed\Support\Legacy::NO_DELAY_ATTRIBUTE ) ) {
+			return true;
+		}
+
+		return 1 === preg_match( '#(?<![\w-])(?:nowprocket(?![\w.-])|data-no-optimize\s*=\s*["\']?(?:1|true)\b)#i', $attributes );
+	}
 
 	private function excluded( string $haystack, Settings $settings ): bool {
 		// The site's own list, plus the shared one every site fetches.

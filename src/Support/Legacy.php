@@ -43,6 +43,9 @@ final class Legacy {
 
 	public const SAFE_ARG = 'rcr_safe';
 
+	/** Other plugins print this to keep a script on time (Scale with AI does). */
+	public const NO_DELAY_ATTRIBUTE = 'data-rcr-no-delay';
+
 	public const REJECT_AGENTS_FILTER  = 'rcrocket_cache_reject_user_agents';
 	public const REFRESH_CONFIG_ACTION = 'rcrocket_refresh_cache_config';
 
