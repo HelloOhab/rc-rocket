@@ -69,4 +69,3 @@ jobs:
         with:
           files: dist/rc-rocket-${{ env.VERSION }}.zip
           generate_release_notes: true
-          prerelease: true
