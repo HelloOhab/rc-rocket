@@ -195,6 +195,7 @@ $files   = count( iterator_to_array( new RecursiveIteratorIterator( new Recursiv
 ok( 'update: every class file is loaded before the files are replaced', $count === $files, "$count of $files" );
 ok( 'update: hooked first, before the download', str_contains( (string) file_get_contents( "$src/Update/Updater.php" ), "add_filter( 'upgrader_pre_download', [ \$this, 'load_everything' ], 1, 4 );" ) );
 ok( 'update: the download goes ahead unchanged', false === $updater->load_everything( false, 'x.zip', null, [ 'plugin' => 'akismet/akismet.php' ] ) );
+ok( 'update: also before an uploaded zip replaces the plugin (no plugin name given)', str_contains( (string) file_get_contents( "$src/Update/Updater.php" ), "if ( '' === \$type || 'plugin' === \$type ) {" ) );
 
 // -------------------------------------- scripts that ask to stay on time
 

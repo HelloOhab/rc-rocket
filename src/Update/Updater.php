@@ -521,7 +521,12 @@ final class Updater {
 	 * removed there stops the request with "class not found".
 	 */
 	public function load_everything( mixed $reply, mixed $package = '', mixed $upgrader = null, mixed $hook_extra = [] ): mixed {
-		if ( is_array( $hook_extra ) && $this->is_ours( (string) ( $hook_extra['plugin'] ?? '' ) ) ) {
+		// Any plugin install or update, not only ours: a zip uploaded over
+		// this plugin ("Replace current with uploaded") carries no plugin
+		// name. Loading a few dozen classes costs milliseconds.
+		$type = is_array( $hook_extra ) ? (string) ( $hook_extra['type'] ?? '' ) : '';
+
+		if ( '' === $type || 'plugin' === $type ) {
 			self::preload( dirname( $this->file ) . '/src', 'RhythmSpeed' );
 		}
 
